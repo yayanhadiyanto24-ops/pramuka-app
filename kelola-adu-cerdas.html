@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RUANG TEGAK · Kelola Adu Cerdas</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{--brown:#3b2619;--gold:#ffd400;--red:#c62828}
+body{background:#f7f2e9;color:#29231d}
+header{background:linear-gradient(115deg,#24150e,#60402a 55%,#2b1b12);color:#fff;border-bottom:6px solid var(--red)}
+.panel{background:#fff;border:1px solid #e9ddc9;border-radius:16px;box-shadow:0 5px 18px #3b26190d}
+.btn{background:linear-gradient(115deg,#d99c00,#ffd400 48%,#e3ad00);color:#261b0b;font-weight:800;border-radius:10px;padding:11px 14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.field{width:100%;border:1px solid #d8cbb8;border-radius:10px;padding:11px;background:#fff}
+.pill{display:inline-block;border-radius:999px;padding:4px 10px;background:#fff2bd;color:#5a3b12;font-size:11px;font-weight:800}
+</style>
+</head>
+<body class="min-h-screen">
+<header class="px-4 py-4"><div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
+<div class="flex items-center gap-3"><img src="https://bopxmtxfrlrnywwhywne.supabase.co/storage/v1/object/public/ruang-tegak-brand/brand/logo.png" class="w-12 h-12 object-contain" alt="Logo Ruang Tegak"><div><div class="text-xs tracking-widest font-black text-amber-200">RUANG TEGAK</div><h1 class="font-black text-lg sm:text-xl">KELOLA ADU CERDAS</h1><p class="text-xs text-amber-100">Ruang Pembina · Pertandingan antarsangga</p></div></div>
+<a href="belajar.html" class="rounded-lg border border-amber-200/50 px-3 py-2 text-xs font-bold">← Ruang Belajar</a>
+</div></header>
+<main class="max-w-4xl mx-auto p-4 md:p-6 space-y-5">
+<section id="loading" class="panel p-5 text-center text-sm">Memeriksa akun Pembina...</section>
+<section id="denied" class="hidden panel p-5 text-center"><h2 class="font-black text-lg">Akses tidak tersedia</h2><p id="denied-msg" class="text-sm text-slate-600 mt-2"></p><a href="belajar.html" class="btn inline-block mt-4">Kembali</a></section>
+<div id="app" class="hidden space-y-5">
+<section class="panel p-5 space-y-4">
+<div><span class="pill">BUAT PERTANDINGAN</span><h2 class="text-xl font-black text-amber-950 mt-2">Tantang Dua Sangga</h2><p id="base-name" class="text-sm text-slate-600 mt-1">Pangkalan Pembina</p></div>
+<div class="grid sm:grid-cols-2 gap-3">
+<label class="text-sm font-bold">Sangga A<select id="sangga-a" class="field mt-1"><option value="">Pilih sangga pertama</option></select></label>
+<label class="text-sm font-bold">Sangga B<select id="sangga-b" class="field mt-1"><option value="">Pilih sangga kedua</option></select></label>
+</div>
+<div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-950">Sistem menyiapkan 20 soal (5 mudah, 10 sedang, 5 sulit). Peserta masuk dari menu Adu Cerdas menggunakan kode undangan. Kapten otomatis ditetapkan kepada peserta pertama pada masing-masing sangga.</div>
+<button id="create" class="btn w-full">＋ Buat Ruang Pertandingan</button><p id="create-msg" class="text-sm" role="status"></p>
+</section>
+<section class="panel p-5 space-y-3">
+<div class="flex items-center justify-between gap-3"><div><h2 class="font-black text-lg text-amber-950">Pertandingan yang Dikelola</h2><p class="text-xs text-slate-500">Pantau peserta yang sudah bergabung dan mulai pertandingan saat kedua sangga siap.</p></div><button id="refresh" class="rounded-lg border px-3 py-2 text-sm font-bold">↻</button></div>
+<div id="match-list" class="space-y-3"><p class="text-sm text-slate-500">Memuat pertandingan...</p></div>
+</section>
+</div>
+</main>
+<script>
+const SUPABASE_URL='https://bopxmtxfrlrnywwhywne.supabase.co';
+const SUPABASE_KEY='sb_publishable_cVuaKtOM6yrSsQr1MNmzFg_HUv8mxw0';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'sb-bopxmtxfrlrnywwhywne-auth-token'}});
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const statusLabel=s=>({menunggu:'Menunggu peserta',berjalan:'Sedang berlangsung',selesai:'Selesai',dibatalkan:'Dibatalkan'}[s]||s);
+let matchRows=[];
+async function rpc(name,args={}){const {data,error}=await sb.rpc(name,args);if(error)throw error;return data;}
+function deny(msg){$('loading').classList.add('hidden');$('denied').classList.remove('hidden');$('denied-msg').textContent=msg;}
+function renderMatches(){
+ const root=$('match-list');
+ if(!matchRows.length){root.innerHTML='<p class="text-sm text-slate-500">Belum ada pertandingan yang dibuat. Buat ruang pertama di atas.</p>';return;}
+ root.innerHTML=matchRows.map(m=>{
+  const teams=m.teams||[],ready=teams.length===2&&teams.every(t=>Number(t.players)>0);
+  const teamHtml=teams.map(t=>'<div class="rounded-lg bg-stone-50 border p-3"><div class="font-bold text-sm">'+esc(t.team_name)+'</div><div class="text-xs text-slate-600 mt-1">'+Number(t.players)+' peserta bergabung'+(t.captain_ready?' · Kapten siap':' · Menunggu kapten')+'</div></div>').join('');
+  const action=m.status==='menunggu'?'<button data-start="'+esc(m.match_id)+'" '+(ready?'':'disabled')+' class="btn flex-1">Mulai 20 Soal</button>':(m.status==='berjalan'?'<span class="pill">Soal '+Math.min(20,Number(m.current_question))+' dari 20</span>':'<span class="pill">Hasil tersimpan</span>');
+  return '<article class="rounded-xl border border-amber-100 p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><b class="text-amber-950">'+esc(m.invite_code)+'</b><span class="pill">'+esc(statusLabel(m.status))+'</span></div><div class="text-xs text-slate-500">Dibuat '+esc(new Date(m.created_at).toLocaleString('id-ID'))+'</div><div class="grid sm:grid-cols-2 gap-2">'+teamHtml+'</div><div class="flex flex-wrap gap-2"><button data-copy="'+esc(m.invite_code)+'" class="rounded-lg border px-3 py-2 text-sm font-bold">Salin kode undangan</button>'+action+'</div>'+(m.status==='menunggu'&&!ready?'<p class="text-xs text-amber-800">Tombol mulai aktif setelah masing-masing sangga memiliki minimal satu peserta.</p>':'')+'</article>';
+ }).join('');
+ root.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Tersalin ✓';}catch(e){b.textContent='Kode: '+b.dataset.copy;}}));
+ root.querySelectorAll('[data-start]').forEach(b=>b.addEventListener('click',()=>startMatch(b.dataset.start,b)));
+}
+async function refreshMatches(){try{matchRows=await rpc('adu_cerdas_teacher_list_matches')||[];renderMatches();}catch(e){$('match-list').textContent='Gagal memuat: '+e.message;}}
+async function startMatch(id,button){if(!confirm('Mulai pertandingan ini sekarang? Setelah dimulai, kedua sangga akan menjawab 20 soal.'))return;button.disabled=true;button.textContent='Memulai...';try{await rpc('adu_cerdas_start_match',{p_match_id:id});await refreshMatches();}catch(e){button.disabled=false;button.textContent='Mulai 20 Soal';alert('Pertandingan belum dapat dimulai: '+e.message);}}
+$('create').addEventListener('click',async()=>{
+ const a=$('sangga-a').value,b=$('sangga-b').value;
+ if(!a||!b){$('create-msg').textContent='Pilih kedua sangga terlebih dahulu.';return;}
+ if(a===b){$('create-msg').textContent='Sangga A dan Sangga B harus berbeda.';return;}
+ $('create').disabled=true;$('create-msg').textContent='Menyiapkan ruang pertandingan...';
+ try{const d=await rpc('adu_cerdas_teacher_create_match',{p_sangga_a:Number(a),p_sangga_b:Number(b)});$('create-msg').textContent='Ruang berhasil dibuat. Kode undangan: '+d.invite_code;await refreshMatches();}
+ catch(e){$('create-msg').textContent='Gagal membuat ruang: '+e.message;}
+ finally{$('create').disabled=false;}
+});
+$('refresh').addEventListener('click',refreshMatches);
+(async()=>{
+ try{
+  const {data:{session},error}=await sb.auth.getSession();if(error)throw error;
+  if(!session?.user){deny('Silakan masuk melalui akun Pembina RUANG TEGAK.');return;}
+  const {data:account,error:accountError}=await sb.from('users').select('role,status_akun').eq('id_user',session.user.id).maybeSingle();
+  if(accountError||!account){deny('Data akun tidak ditemukan.');return;}
+  if(account.role!=='pembina'||account.status_akun!=='aktif'){deny('Halaman ini khusus Pembina aktif.');return;}
+  const data=await rpc('adu_cerdas_teacher_options');
+  $('base-name').textContent='Pangkalan: '+data.nama_pangkalan;
+  const opts=(data.sanggas||[]).map(s=>'<option value="'+esc(s.id_sangga)+'">'+esc(s.nama_sangga)+' · '+esc(s.jenis_kelamin)+'</option>').join('');
+  $('sangga-a').insertAdjacentHTML('beforeend',opts);$('sangga-b').insertAdjacentHTML('beforeend',opts);
+  $('loading').classList.add('hidden');$('app').classList.remove('hidden');await refreshMatches();
+  setInterval(refreshMatches,7000);
+ }catch(e){deny('Tidak dapat membuka pengelolaan pertandingan: '+e.message);}
+})();
+</script>
+</body></html>
