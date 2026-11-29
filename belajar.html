@@ -811,7 +811,14 @@ async function boot(user){
   showTab('pantau');
   const filter=$('readinessSkuFilter');
   if(filter){filter.value='sub:1';renderSkuReadinessList();}
-  setMsg('Mode penilaian SKU Bantara Butir 1 aktif. Pilih enam subpoin satu per satu untuk memeriksa peserta dan mencatat hasil pengujian.');
+  setMsg('Mode penilaian SKU Bantara Butir 1 Agama Islam aktif. Pilih enam subpoin untuk memeriksa peserta dan mencatat hasil pengujian.');
+ }else if(assessmentMode==='bantara'&&['pembina','admin_utama'].includes(account.role)){
+  const requestedNo=params.get('item')||'2';
+  const targetItem=items.find(it=>it.tingkat==='Bantara'&&String(it.nomor_butir)===requestedNo);
+  showTab('pantau');
+  const filter=$('readinessSkuFilter');
+  if(filter&&targetItem){filter.value=requestedNo==='1'?'sub:1':'item:'+targetItem.id_sku_item;renderSkuReadinessList();}
+  setMsg(targetItem?'Penilaian digital SKU Bantara butir '+requestedNo+' aktif. Periksa jawaban dan bukti peserta, lalu lakukan pengujian perorangan.':'Butir Bantara yang diminta belum aktif pada data SKU. Pilih butir Bantara dari daftar Kesiapan SKU.');
  }else if(assessmentMode==='laksana'&&['pembina','admin_utama'].includes(account.role)){
   const requestedNo=params.get('item')||'1.a';
   const targetItem=items.find(it=>it.tingkat==='Laksana'&&String(it.nomor_butir)===requestedNo);
@@ -1240,7 +1247,9 @@ function openSku(id){
  }
 
  if(x.tingkat==='Bantara'&&String(x.nomor_butir)==='1'){
-  html+='<section class="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4"><div class="flex items-center gap-2"><span class="text-xl">📚</span><h4 class="font-bold text-amber-950">Paket Belajar Butir 1 — Agama Islam</h4></div><p class="text-sm mt-2">Materi pembelajaran, lembar kerja peserta, dan format kegiatan yang dapat diunduh serta diedit.</p><a href="sku-bantara-butir-1-islam.html" class="inline-flex mt-3 rounded-lg bg-amber-800 px-4 py-2 text-sm font-bold text-white">Buka Paket Belajar & Unduh Dokumen →</a></section>';
+  html+='<section class="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4"><div class="flex items-center gap-2"><span class="text-xl">📚</span><h4 class="font-bold text-amber-950">Paket Belajar Butir 1 — Agama Islam</h4></div><p class="text-sm mt-2">Materi pembelajaran, lembar kerja peserta, format kegiatan, dan penilaian Pembina yang dapat diunduh serta diedit.</p><div class="flex flex-wrap gap-2 mt-3"><a href="sku-bantara-butir-1-islam.html" class="inline-flex rounded-lg bg-amber-800 px-4 py-2 text-sm font-bold text-white">Buka Paket Belajar & Unduh Dokumen →</a>'+(['pembina','admin_utama'].includes(account.role)?'<a href="belajar.html?sku-assessment=bantara-1" class="inline-flex rounded-lg border border-amber-800 px-4 py-2 text-sm font-bold text-amber-900">Penilaian Digital →</a>':'')+'</div></section>';
+ }else if(x.tingkat==='Bantara'){
+  html+='<section class="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4"><div class="flex items-center gap-2"><span class="text-xl">📚</span><h4 class="font-bold text-amber-950">Paket Belajar Penegak Bantara — Butir '+esc(x.nomor_butir)+'</h4></div><p class="text-sm mt-2">Materi, lembar kerja editable, format kegiatan/bukti pencapaian, dan lembar penilaian Pembina untuk butir ini.</p><div class="flex flex-wrap gap-2 mt-3"><a href="sku-penegak-bantara.html#bantara-'+esc(x.nomor_butir)+'" class="inline-flex rounded-lg bg-amber-800 px-4 py-2 text-sm font-bold text-white">Buka Paket Belajar & Unduh Dokumen →</a>'+(['pembina','admin_utama'].includes(account.role)?'<a href="belajar.html?sku-assessment=bantara&item='+encodeURIComponent(x.nomor_butir)+'" class="inline-flex rounded-lg border border-amber-800 px-4 py-2 text-sm font-bold text-amber-900">Penilaian Digital →</a>':'')+'</div></section>';
  }
  if(x.tingkat==='Laksana'){
   const laksanaAnchor=String(x.nomor_butir||'').replace('.','-');
