@@ -255,7 +255,7 @@
                 </div>
 
                 <p class="text-amber-100/85 text-xs sm:text-sm max-w-xl mx-auto mb-6 leading-relaxed">
-                    Uji wawasan dan pemahamanmu tentang pembinaan <b>Pramuka Penegak</b> melalui 15 pertanyaan berjenjang dari <b>Tamu Ambalan</b> hingga <b>Penegak Garuda</b>!
+                    Uji wawasan dan pemahamanmu melalui <b>50 pertanyaan berjenjang</b> dari <b>Tamu Ambalan</b> hingga <b>Penegak Garuda</b> — masing-masing tahap berisi 10 soal dari mudah hingga menantang!
                 </p>
 
                 <!-- Form Pengaturan Pemain -->
@@ -533,7 +533,7 @@
                     <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-6 text-center">
                         <div class="bg-white/70 rounded-xl p-2.5 border border-amber-800/20">
                             <span class="block text-[10px] uppercase font-bold text-stone-500">Soal Dijawab</span>
-                            <span id="stat-answered" class="font-display font-black text-lg sm:text-xl text-amber-950">0 / 15</span>
+                            <span id="stat-answered" class="font-display font-black text-lg sm:text-xl text-amber-950">0 / 50</span>
                         </div>
                         <div class="bg-white/70 rounded-xl p-2.5 border border-amber-800/20">
                             <span class="block text-[10px] uppercase font-bold text-stone-500">Akurasi</span>
@@ -628,8 +628,8 @@
         <div class="scout-card rounded-3xl max-w-lg w-full p-6 border-2 border-amber-400">
             <h3 class="font-display font-black text-xl text-amber-300 mb-3">📖 Panduan & Aturan Main</h3>
             <ul class="text-xs sm:text-sm text-amber-100/90 space-y-2.5 list-disc pl-5 mb-5 leading-relaxed">
-                <li><b>15 Level Khusus Penegak:</b> Setiap tiga soal membahas satu tahap: Tamu Ambalan (1–3), Calon Penegak (4–6), Penegak Bantara (7–9), Penegak Laksana (10–12), dan Penegak Garuda (13–15).</li>
-                <li><b>Tahap Tuntas:</b> Level 3, 6, 9, 12, dan 15 menjadi titik aman. Jika permainan terhenti, pencapaian kembali ke tahap terakhir yang sudah dituntaskan.</li>
+                <li><b>50 Soal Khusus Penegak:</b> Setiap tahap memiliki 10 soal: Tamu Ambalan (1–10), Calon Penegak (11–20), Penegak Bantara (21–30), Penegak Laksana (31–40), dan Penegak Garuda (41–50). Soal meningkat dari pemahaman dasar menuju penerapan dan analisis.</li>
+                <li><b>Tahap Tuntas:</b> Level 10, 20, 30, 40, dan 50 menjadi titik aman. Jika permainan terhenti, pencapaian kembali ke tahap terakhir yang sudah dituntaskan.</li>
                 <li><b>3 Bantuan Khas Pramuka:</b>
                     <br>• <b>50:50 (Sandi Setengah):</b> Menghapus 2 pilihan salah.
                     <br>• <b>Tanya Kakak Pembina:</b> Mendapat petunjuk dari pembina.
@@ -670,21 +670,56 @@
            1. TANGGA 15 LEVEL PENCAPAIAN KHUSUS PRAMUKA PENEGAK
            ========================================================================= */
         const PRIZE_LADDER = [
-            { level: 1,  tier: "PENEGAK", rank: "Tamu Ambalan",       prize: "Tahap 1/3", safe: false, difficulty: "easy" },
-            { level: 2,  tier: "PENEGAK", rank: "Tamu Ambalan",       prize: "Tahap 2/3", safe: false, difficulty: "easy" },
-            { level: 3,  tier: "PENEGAK", rank: "Tamu Ambalan",       prize: "Tahap 3/3", safe: true,  difficulty: "easy" },
-            { level: 4,  tier: "PENEGAK", rank: "Calon Penegak",      prize: "Tahap 1/3", safe: false, difficulty: "easy" },
-            { level: 5,  tier: "PENEGAK", rank: "Calon Penegak",      prize: "Tahap 2/3", safe: false, difficulty: "easy" },
-            { level: 6,  tier: "PENEGAK", rank: "Calon Penegak",      prize: "Tahap 3/3", safe: true,  difficulty: "medium" },
-            { level: 7,  tier: "PENEGAK", rank: "Penegak Bantara",    prize: "Tahap 1/3", safe: false, difficulty: "medium" },
-            { level: 8,  tier: "PENEGAK", rank: "Penegak Bantara",    prize: "Tahap 2/3", safe: false, difficulty: "medium" },
-            { level: 9,  tier: "PENEGAK", rank: "Penegak Bantara",    prize: "Tahap 3/3", safe: true,  difficulty: "medium" },
-            { level: 10, tier: "PENEGAK", rank: "Penegak Laksana",    prize: "Tahap 1/3", safe: false, difficulty: "hard" },
-            { level: 11, tier: "PENEGAK", rank: "Penegak Laksana",    prize: "Tahap 2/3", safe: false, difficulty: "hard" },
-            { level: 12, tier: "PENEGAK", rank: "Penegak Laksana",    prize: "Tahap 3/3", safe: true,  difficulty: "hard" },
-            { level: 13, tier: "PENEGAK", rank: "Penegak Garuda",     prize: "Tahap 1/3", safe: false, difficulty: "hard" },
-            { level: 14, tier: "PENEGAK", rank: "Penegak Garuda",     prize: "Tahap 2/3", safe: false, difficulty: "hard" },
-            { level: 15, tier: "PENEGAK", rank: "Penegak Garuda",     prize: "Tahap 3/3", safe: true,  difficulty: "hard" }
+            { level: 1, tier: "PENEGAK", rank: "Tamu Ambalan", prize: "Soal 1/10", safe: false, difficulty: "easy" },
+            { level: 2, tier: "PENEGAK", rank: "Tamu Ambalan", prize: "Soal 2/10", safe: false, difficulty: "easy" },
+            { level: 3, tier: "PENEGAK", rank: "Tamu Ambalan", prize: "Soal 3/10", safe: false, difficulty: "easy" },
+            { level: 4, tier: "PENEGAK", rank: "Tamu Ambalan", prize: "Soal 4/10", safe: false, difficulty: "easy" },
+            { level: 5, tier: "PENEGAK", rank: "Tamu Ambalan", prize: "Soal 5/10", safe: false, difficulty: "easy" },
+            { level: 6, tier: "PENEGAK", rank: "Tamu Ambalan", prize: "Soal 6/10", safe: false, difficulty: "easy" },
+            { level: 7, tier: "PENEGAK", rank: "Tamu Ambalan", prize: "Soal 7/10", safe: false, difficulty: "easy" },
+            { level: 8, tier: "PENEGAK", rank: "Tamu Ambalan", prize: "Soal 8/10", safe: false, difficulty: "easy" },
+            { level: 9, tier: "PENEGAK", rank: "Tamu Ambalan", prize: "Soal 9/10", safe: false, difficulty: "easy" },
+            { level: 10, tier: "PENEGAK", rank: "Tamu Ambalan", prize: "Soal 10/10", safe: true, difficulty: "easy" },
+            { level: 11, tier: "PENEGAK", rank: "Calon Penegak", prize: "Soal 1/10", safe: false, difficulty: "easy" },
+            { level: 12, tier: "PENEGAK", rank: "Calon Penegak", prize: "Soal 2/10", safe: false, difficulty: "easy" },
+            { level: 13, tier: "PENEGAK", rank: "Calon Penegak", prize: "Soal 3/10", safe: false, difficulty: "easy" },
+            { level: 14, tier: "PENEGAK", rank: "Calon Penegak", prize: "Soal 4/10", safe: false, difficulty: "easy" },
+            { level: 15, tier: "PENEGAK", rank: "Calon Penegak", prize: "Soal 5/10", safe: false, difficulty: "easy" },
+            { level: 16, tier: "PENEGAK", rank: "Calon Penegak", prize: "Soal 6/10", safe: false, difficulty: "easy" },
+            { level: 17, tier: "PENEGAK", rank: "Calon Penegak", prize: "Soal 7/10", safe: false, difficulty: "easy" },
+            { level: 18, tier: "PENEGAK", rank: "Calon Penegak", prize: "Soal 8/10", safe: false, difficulty: "easy" },
+            { level: 19, tier: "PENEGAK", rank: "Calon Penegak", prize: "Soal 9/10", safe: false, difficulty: "easy" },
+            { level: 20, tier: "PENEGAK", rank: "Calon Penegak", prize: "Soal 10/10", safe: true, difficulty: "easy" },
+            { level: 21, tier: "PENEGAK", rank: "Penegak Bantara", prize: "Soal 1/10", safe: false, difficulty: "medium" },
+            { level: 22, tier: "PENEGAK", rank: "Penegak Bantara", prize: "Soal 2/10", safe: false, difficulty: "medium" },
+            { level: 23, tier: "PENEGAK", rank: "Penegak Bantara", prize: "Soal 3/10", safe: false, difficulty: "medium" },
+            { level: 24, tier: "PENEGAK", rank: "Penegak Bantara", prize: "Soal 4/10", safe: false, difficulty: "medium" },
+            { level: 25, tier: "PENEGAK", rank: "Penegak Bantara", prize: "Soal 5/10", safe: false, difficulty: "medium" },
+            { level: 26, tier: "PENEGAK", rank: "Penegak Bantara", prize: "Soal 6/10", safe: false, difficulty: "medium" },
+            { level: 27, tier: "PENEGAK", rank: "Penegak Bantara", prize: "Soal 7/10", safe: false, difficulty: "medium" },
+            { level: 28, tier: "PENEGAK", rank: "Penegak Bantara", prize: "Soal 8/10", safe: false, difficulty: "medium" },
+            { level: 29, tier: "PENEGAK", rank: "Penegak Bantara", prize: "Soal 9/10", safe: false, difficulty: "medium" },
+            { level: 30, tier: "PENEGAK", rank: "Penegak Bantara", prize: "Soal 10/10", safe: true, difficulty: "medium" },
+            { level: 31, tier: "PENEGAK", rank: "Penegak Laksana", prize: "Soal 1/10", safe: false, difficulty: "hard" },
+            { level: 32, tier: "PENEGAK", rank: "Penegak Laksana", prize: "Soal 2/10", safe: false, difficulty: "hard" },
+            { level: 33, tier: "PENEGAK", rank: "Penegak Laksana", prize: "Soal 3/10", safe: false, difficulty: "hard" },
+            { level: 34, tier: "PENEGAK", rank: "Penegak Laksana", prize: "Soal 4/10", safe: false, difficulty: "hard" },
+            { level: 35, tier: "PENEGAK", rank: "Penegak Laksana", prize: "Soal 5/10", safe: false, difficulty: "hard" },
+            { level: 36, tier: "PENEGAK", rank: "Penegak Laksana", prize: "Soal 6/10", safe: false, difficulty: "hard" },
+            { level: 37, tier: "PENEGAK", rank: "Penegak Laksana", prize: "Soal 7/10", safe: false, difficulty: "hard" },
+            { level: 38, tier: "PENEGAK", rank: "Penegak Laksana", prize: "Soal 8/10", safe: false, difficulty: "hard" },
+            { level: 39, tier: "PENEGAK", rank: "Penegak Laksana", prize: "Soal 9/10", safe: false, difficulty: "hard" },
+            { level: 40, tier: "PENEGAK", rank: "Penegak Laksana", prize: "Soal 10/10", safe: true, difficulty: "hard" },
+            { level: 41, tier: "PENEGAK", rank: "Penegak Garuda", prize: "Soal 1/10", safe: false, difficulty: "hard" },
+            { level: 42, tier: "PENEGAK", rank: "Penegak Garuda", prize: "Soal 2/10", safe: false, difficulty: "hard" },
+            { level: 43, tier: "PENEGAK", rank: "Penegak Garuda", prize: "Soal 3/10", safe: false, difficulty: "hard" },
+            { level: 44, tier: "PENEGAK", rank: "Penegak Garuda", prize: "Soal 4/10", safe: false, difficulty: "hard" },
+            { level: 45, tier: "PENEGAK", rank: "Penegak Garuda", prize: "Soal 5/10", safe: false, difficulty: "hard" },
+            { level: 46, tier: "PENEGAK", rank: "Penegak Garuda", prize: "Soal 6/10", safe: false, difficulty: "hard" },
+            { level: 47, tier: "PENEGAK", rank: "Penegak Garuda", prize: "Soal 7/10", safe: false, difficulty: "hard" },
+            { level: 48, tier: "PENEGAK", rank: "Penegak Garuda", prize: "Soal 8/10", safe: false, difficulty: "hard" },
+            { level: 49, tier: "PENEGAK", rank: "Penegak Garuda", prize: "Soal 9/10", safe: false, difficulty: "hard" },
+            { level: 50, tier: "PENEGAK", rank: "Penegak Garuda", prize: "Soal 10/10", safe: true, difficulty: "hard" }
         ];
 
         /* =========================================================================
@@ -1319,35 +1354,60 @@
                 { cat:"Tamu Ambalan • Adaptasi", q:"Apa kewajiban utama Tamu Ambalan selama masa penyesuaian?", options:["Memimpin Dewan Ambalan","Mengikuti latihan rutin dan menyesuaikan diri dengan adat Ambalan","Menguji SKU anggota lain","Menjadi Pradana"], answer:1, info:"Tamu Ambalan mengikuti latihan rutin dan diberi kesempatan menyesuaikan diri dengan adat istiadat Ambalan." },
                 { cat:"Tamu Ambalan • Masa Adaptasi", q:"Menurut Jukran Pola dan Mekanisme Pembinaan Penegak, masa adaptasi Tamu Ambalan paling lama adalah...", options:["Satu minggu","Satu bulan","Tiga bulan","Enam bulan"], answer:2, info:"SK Kwarnas No. 176 Tahun 2013 menyebut masa adaptasi Tamu Ambalan paling lama tiga bulan sebelum menjadi Calon Penegak." },
                 { cat:"Tamu Ambalan • Satuan", q:"Satuan besar bagi Pramuka Penegak disebut...", options:["Barung","Regu","Ambalan","Racana"], answer:2, info:"Satuan besar Pramuka Penegak adalah Ambalan; satuan kecil di dalamnya disebut Sangga." },
-                { cat:"Tamu Ambalan • Pengenalan", q:"Dalam masa menjadi Tamu Ambalan, anggota Ambalan lainnya diberi kesempatan untuk...", options:["Mengenal dan menilai Tamu Ambalan","Langsung melantik sebagai Laksana","Menentukan hasil ujian Garuda","Menghapus adat Ambalan"], answer:0, info:"Pola pembinaan memberi kesempatan kepada anggota Ambalan untuk mengenal dan menilai Tamu Ambalan." }
+                { cat:"Tamu Ambalan • Pengenalan", q:"Dalam masa menjadi Tamu Ambalan, anggota Ambalan lainnya diberi kesempatan untuk...", options:["Mengenal dan menilai Tamu Ambalan","Langsung melantik sebagai Laksana","Menentukan hasil ujian Garuda","Menghapus adat Ambalan"], answer:0, info:"Pola pembinaan memberi kesempatan kepada anggota Ambalan untuk mengenal dan menilai Tamu Ambalan." },
+                {"cat":"Tamu Ambalan • Tata Kehidupan","q":"Seorang Tamu Ambalan baru pertama kali hadir. Sikap yang paling tepat selama mengikuti kegiatan adalah...","options":["Mengamati kebiasaan Ambalan, mengikuti latihan, dan bertanya dengan santun ketika belum memahami aturan","Meminta hak memimpin kegiatan karena sudah pernah aktif di golongan sebelumnya","Mengubah tata cara latihan agar seluruh anggota mengikuti kebiasaan pribadinya","Menunggu sampai masa adaptasi berakhir sebelum ikut kegiatan bersama anggota"],"answer":0,"info":"Tamu Ambalan mengikuti latihan rutin dan menyesuaikan diri dengan adat serta kehidupan Ambalan."},
+                {"cat":"Tamu Ambalan • Proses Penerimaan","q":"Mengapa anggota Ambalan diberi kesempatan mengenal dan menilai Tamu Ambalan?","options":["Agar anggota dapat menentukan apakah calon sudah layak menjadi Pembina Ambalan","Agar terbangun saling mengenal sebelum calon menyatakan kesanggupan menjadi Calon Penegak","Agar Tamu Ambalan dapat langsung memperoleh hak suara dalam musyawarah","Agar masa adaptasi dapat dihapus jika calon memiliki pengalaman organisasi"],"answer":1,"info":"Masa Tamu Ambalan memberi ruang bagi kedua pihak untuk saling mengenal dan menilai kesiapan mengikuti adat Ambalan."},
+                {"cat":"Tamu Ambalan • Struktur","q":"Jika beberapa anggota Penegak membentuk satuan kecil untuk berlatih dan bekerja sama, satuan tersebut disebut...","options":["Barung yang dipimpin oleh Pemimpin Barung dan dibina secara terpisah","Regu yang menjadi satuan kecil khas golongan Penggalang","Sangga yang menjadi satuan kecil dalam Ambalan Penegak","Racana yang menjadi satuan kecil bagi Pramuka Pandega"],"answer":2,"info":"Satuan kecil dalam Ambalan Penegak disebut Sangga."},
+                {"cat":"Tamu Ambalan • Masa Adaptasi","q":"Seorang Tamu Ambalan telah mengikuti latihan rutin selama dua bulan. Apa yang perlu diperhatikan menjelang batas masa adaptasi?","options":["Ia otomatis menjadi Penegak Laksana setelah hadir dalam sejumlah latihan","Ia perlu menyelesaikan seluruh SKU Laksana sebelum dibahas oleh Ambalan","Ia dapat melewati proses penerimaan karena masa adaptasi hampir selesai","Proses pengenalan dan kesediaan menaati adat perlu ditindaklanjuti sesuai ketentuan Ambalan"],"answer":3,"info":"Masa Tamu Ambalan paling lama tiga bulan; proses berikutnya tetap memperhatikan kesediaan calon dan penerimaan Ambalan."},
+                {"cat":"Tamu Ambalan • Sikap","q":"Ketika belum memahami salah satu adat Ambalan, tindakan yang paling mencerminkan sikap seorang Tamu Ambalan adalah...","options":["Mengabaikan aturan tersebut sampai ada teguran dari Pembina","Meminta penjelasan kepada anggota atau Pembina dan berusaha menyesuaikan diri","Menganggap adat Ambalan tidak berlaku bagi anggota yang baru datang","Membuat aturan pengganti tanpa bermusyawarah dengan anggota Ambalan"],"answer":1,"info":"Tamu Ambalan perlu mengenal adat Ambalan dan menunjukkan kemauan untuk menyesuaikan diri."}
             ],
             calon: [
                 { cat:"Calon Penegak • Pengertian", q:"Calon Penegak adalah Tamu Ambalan yang...", options:["Ditunjuk otomatis oleh sekolah","Dengan sukarela menyatakan sanggup menaati aturan dan adat Ambalan serta diterima anggotanya","Sudah menyelesaikan SKU Laksana","Telah memperoleh Tanda Pramuka Garuda"], answer:1, info:"Calon Penegak berasal dari Tamu Ambalan yang secara sukarela sanggup menaati peraturan dan adat Ambalan serta diterima oleh anggota Ambalan." },
                 { cat:"Calon Penegak • Masa Pembinaan", q:"Berapa lama masa menjadi Calon Penegak menurut Jukran Kwarnas No. 176 Tahun 2013?", options:["Sedikitnya tiga bulan","Sedikitnya enam bulan","Paling lama satu minggu","Tepat satu tahun"], answer:1, info:"Jukran Pola dan Mekanisme Pembinaan Penegak menyebut masa Calon Penegak sedikitnya enam bulan." },
                 { cat:"Calon Penegak • Hak", q:"Dalam musyawarah Ambalan, Calon Penegak memiliki hak...", options:["Hak suara penuh","Tidak memiliki hak bicara","Hak bicara, tetapi tidak mempunyai hak suara","Menjadi pemimpin sidang secara otomatis"], answer:2, info:"Calon Penegak tidak mempunyai hak suara dalam musyawarah, tetapi mempunyai hak bicara dalam diskusi, pertemuan, dan musyawarah." },
                 { cat:"Calon Penegak • Kewajiban", q:"Salah satu kewajiban utama Calon Penegak adalah menyelesaikan...", options:["SKU Penegak Bantara","SKU Penegak Laksana terlebih dahulu","Kursus Pembina Mahir","Syarat Pramuka Pandega"], answer:0, info:"Calon Penegak berkewajiban menyelesaikan SKU tingkat Penegak Bantara." },
-                { cat:"Calon Penegak • Pendampingan", q:"Dalam proses pembinaan, Calon Penegak didampingi oleh...", options:["Dua Penegak Bantara atau Laksana dari Ambalan","Dua anggota Siaga","Satu orang peserta Tamu Ambalan","Hanya orang tua"], answer:0, info:"Pola pembinaan menyebut Calon Penegak didampingi dua Penegak Bantara/Laksana dari Ambalan yang bersangkutan." }
+                { cat:"Calon Penegak • Pendampingan", q:"Dalam proses pembinaan, Calon Penegak didampingi oleh...", options:["Dua Penegak Bantara atau Laksana dari Ambalan","Dua anggota Siaga","Satu orang peserta Tamu Ambalan","Hanya orang tua"], answer:0, info:"Pola pembinaan menyebut Calon Penegak didampingi dua Penegak Bantara/Laksana dari Ambalan yang bersangkutan." },
+                {"cat":"Calon Penegak • Komitmen","q":"Apa yang membedakan Calon Penegak dari Tamu Ambalan dalam proses pembinaan?","options":["Calon Penegak telah menyatakan secara sukarela kesanggupan menaati aturan dan adat Ambalan serta diterima anggotanya","Calon Penegak otomatis memperoleh hak suara setelah mengikuti satu kali latihan rutin","Calon Penegak tidak lagi perlu mengikuti latihan karena sudah melewati masa pengenalan","Calon Penegak telah memenuhi SKU Laksana dan dapat langsung menguji anggota lain"],"answer":0,"info":"Calon Penegak menyatakan kesanggupan secara sukarela untuk menaati aturan dan adat Ambalan serta diterima oleh anggota Ambalan."},
+                {"cat":"Calon Penegak • Hak Musyawarah","q":"Dalam musyawarah Ambalan, seorang Calon Penegak ingin menyampaikan pendapat. Bagaimana ketentuan haknya?","options":["Ia boleh berbicara dan memberikan suara dalam seluruh keputusan Ambalan","Ia boleh menyampaikan pendapat, tetapi belum mempunyai hak suara dalam musyawarah","Ia hanya boleh hadir sebagai pengamat dan tidak boleh menyampaikan pendapat","Ia berhak memimpin musyawarah apabila telah menyelesaikan sebagian SKU Bantara"],"answer":1,"info":"Calon Penegak mempunyai hak bicara, tetapi tidak mempunyai hak suara dalam musyawarah."},
+                {"cat":"Calon Penegak • Pendampingan","q":"Mengapa Calon Penegak didampingi oleh dua Penegak Bantara atau Laksana dari Ambalan yang bersangkutan?","options":["Agar kedua pendamping dapat menggantikan seluruh tugas Pembina dalam pengujian SKU","Agar Calon Penegak tidak perlu mengikuti kegiatan bersama anggota Sangga","Agar proses pembinaan dan penyesuaian dapat berlangsung melalui pendampingan sesama anggota Penegak","Agar pendamping dapat menetapkan kelulusan Garuda tanpa tim penguji Kwartir"],"answer":2,"info":"Pendampingan oleh dua Penegak Bantara/Laksana merupakan bagian dari proses pembinaan Calon Penegak."},
+                {"cat":"Calon Penegak • Masa Pembinaan","q":"Masa menjadi Calon Penegak berlangsung sedikitnya enam bulan. Apa makna ketentuan waktu tersebut?","options":["Setiap calon harus dilantik tepat pada hari terakhir bulan keenam tanpa melihat kesiapan","Calon boleh melewati seluruh proses SKU selama telah terdaftar selama enam bulan","Masa enam bulan merupakan batas maksimal untuk menjadi Tamu Ambalan","Pembinaan memerlukan waktu yang cukup dan tidak semata-mata ditentukan oleh kehadiran atau lamanya terdaftar"],"answer":3,"info":"Ketentuan sedikitnya enam bulan menegaskan adanya proses pembinaan, bukan pelantikan otomatis hanya berdasarkan waktu."},
+                {"cat":"Calon Penegak • SKU Bantara","q":"Seorang Calon Penegak telah aktif mengikuti latihan, tetapi belum menyelesaikan SKU Bantara. Langkah yang sesuai dengan proses pembinaan adalah...","options":["Langsung mengajukan diri sebagai Penegak Laksana karena masa Calon Penegak telah cukup","Melanjutkan pembinaan dan menyelesaikan SKU Bantara bersama Pembina sebelum proses pelantikan","Mengganti SKU Bantara dengan sejumlah TKK yang dipilih sendiri","Meminta Sangga menetapkan tingkat Bantara melalui pemungutan suara"],"answer":1,"info":"Calon Penegak berkewajiban menyelesaikan SKU Penegak Bantara sebelum dilantik menjadi Bantara."}
             ],
             bantara: [
                 { cat:"Penegak Bantara • SKU", q:"Apa syarat utama seorang Calon Penegak untuk menjadi Penegak Bantara?", options:["Memenangkan lomba Ambalan","Memenuhi SKU Penegak Bantara dan menaati Adat Ambalan","Mengumpulkan semua TKK","Menjadi Pradana"], answer:1, info:"Penegak Bantara adalah Calon Penegak yang telah memenuhi SKU Bantara dan menaati Adat Ambalan." },
                 { cat:"Penegak Bantara • Pelantikan", q:"Pada pelantikan menjadi Penegak Bantara, peserta didik mengucapkan...", options:["Dwisatya","Trisatya dengan sukarela","Sumpah jabatan","Janji Pandega"], answer:1, info:"Perpindahan Calon Penegak menjadi Bantara dilaksanakan melalui pelantikan dan pengucapan Trisatya secara sukarela." },
                 { cat:"Penegak Bantara • SESOSIF", q:"Manakah susunan lima ranah pengembangan peserta didik yang dikenal sebagai SESOSIF?", options:["Spiritual, emosional, sosial, intelektual, fisik","Sejarah, ekonomi, sosial, organisasi, fisik","Seni, olahraga, sains, organisasi, finansial","Spiritual, ekonomi, seni, olahraga, formal"], answer:0, info:"SESOSIF mencakup ranah spiritual, emosional, sosial, intelektual, dan fisik." },
                 { cat:"Penegak Bantara • Keterampilan", q:"Kecakapan pionering dalam SKU Bantara diarahkan agar Penegak mampu...", options:["Menghafal istilah saja","Menerapkan simpul dan ikatan untuk kebutuhan sehari-hari","Membuat hiasan tanpa fungsi","Menghindari kerja kelompok"], answer:1, info:"SKU Bantara menekankan penerapan simpul dan ikatan dalam kehidupan sehari-hari." },
-                { cat:"Penegak Bantara • Kegiatan", q:"Salah satu pengalaman perkemahan yang dicantumkan dalam panduan SKU Bantara berlangsung selama...", options:["Satu hari","Dua hari","Tiga hari berturut-turut","Sepuluh hari"], answer:2, info:"Panduan penyelesaian SKU Bantara memuat keikutsertaan aktif dalam perkemahan selama tiga hari berturut-turut." }
+                { cat:"Penegak Bantara • Kegiatan", q:"Salah satu pengalaman perkemahan yang dicantumkan dalam panduan SKU Bantara berlangsung selama...", options:["Satu hari","Dua hari","Tiga hari berturut-turut","Sepuluh hari"], answer:2, info:"Panduan penyelesaian SKU Bantara memuat keikutsertaan aktif dalam perkemahan selama tiga hari berturut-turut." },
+                {"cat":"Penegak Bantara • Penerapan SKU","q":"Seorang calon telah menyelesaikan sebagian besar SKU Bantara, tetapi masih ada butir yang belum diuji. Apa keputusan yang tepat?","options":["Menyatakan dirinya Bantara karena sebagian besar butir telah dipenuhi","Meminta Sangga mengesahkan semua butir tanpa proses pengujian","Melanjutkan penyelesaian dan pengujian butir SKU yang belum tuntas bersama Pembina","Mengganti butir yang belum selesai dengan keikutsertaan dalam satu perlombaan"],"answer":2,"info":"Pencapaian SKU harus melalui penyelesaian dan pengujian; tidak cukup hanya berdasarkan perkiraan atau pengakuan pribadi."},
+                {"cat":"Penegak Bantara • Kode Kehormatan","q":"Mengapa pengucapan Trisatya dilakukan secara sukarela pada pelantikan Penegak Bantara?","options":["Karena Trisatya hanya berlaku ketika anggota sedang mengikuti upacara resmi","Karena Trisatya merupakan pengganti seluruh ketentuan Adat Ambalan","Karena pengucapan tersebut hanya menjadi formalitas untuk memperoleh tanda tingkat","Karena janji itu merupakan komitmen pribadi untuk mengamalkan kode kehormatan Pramuka"],"answer":3,"info":"Pelantikan Bantara disertai pengucapan Trisatya secara sukarela sebagai komitmen kode kehormatan."},
+                {"cat":"Penegak Bantara • SESOSIF","q":"Sebuah program Ambalan menggabungkan pembinaan rohani, pengendalian emosi, kerja sama, pemecahan masalah, dan kebugaran. Kerangka pengembangan yang paling sesuai adalah...","options":["SESOSIF, yang mencakup ranah spiritual, emosional, sosial, intelektual, dan fisik","Sistem administrasi Ambalan yang hanya mengatur pencatatan kehadiran anggota","Pola latihan teknis yang berfokus pada keterampilan tali-temali dan perkemahan","Tahapan pengujian tanda kecakapan khusus yang menggantikan pembinaan menyeluruh"],"answer":0,"info":"SESOSIF merupakan lima ranah pengembangan: spiritual, emosional, sosial, intelektual, dan fisik."},
+                {"cat":"Penegak Bantara • Pionering","q":"Dalam kegiatan pionering, Sangga diminta membuat konstruksi sederhana yang aman dan bermanfaat. Kecakapan yang paling penting ditunjukkan melalui...","options":["Kemampuan menghafal nama simpul tanpa perlu mencoba penggunaannya","Kemampuan memilih dan menerapkan simpul serta ikatan sesuai fungsi dan kondisi bahan","Kemampuan membuat bentuk paling rumit meskipun tidak stabil saat digunakan","Kemampuan menyerahkan seluruh pekerjaan teknis kepada satu anggota yang paling mahir"],"answer":1,"info":"Pionering menekankan penerapan simpul dan ikatan secara tepat guna, bukan sekadar menghafal istilah."},
+                {"cat":"Penegak Bantara • Refleksi Kegiatan","q":"Setelah mengikuti perkemahan tiga hari berturut-turut, cara terbaik menunjukkan hasil pembelajaran adalah...","options":["Menganggap kegiatan selesai ketika perlengkapan sudah dikemas dan dibawa pulang","Menilai keberhasilan hanya dari banyaknya permainan yang berhasil dimenangkan","Merefleksikan tanggung jawab, kerja sama, kemandirian, dan pengalaman yang diperoleh selama kegiatan","Membandingkan hasil setiap peserta untuk menentukan siapa yang paling layak menjadi pemimpin"],"answer":2,"info":"Pengalaman perkemahan menjadi sarana pembentukan karakter, kemandirian, tanggung jawab, dan kerja sama."}
             ],
             laksana: [
                 { cat:"Penegak Laksana • SKU", q:"Penegak Laksana adalah Penegak Bantara yang...", options:["Telah memenuhi SKU Penegak Laksana dan menaati Adat Ambalan","Baru mengikuti latihan pertama","Hanya memiliki satu TKK","Telah menjadi Pembina"], answer:0, info:"Penegak Laksana merupakan Penegak Bantara yang memenuhi SKU Laksana dan menaati Adat Ambalan." },
                 { cat:"Penegak Laksana • Kepemimpinan", q:"Kecakapan memimpin diskusi Ambalan dan mengambil keputusan termasuk materi SKU tingkat...", options:["Tamu Ambalan","Calon Penegak","Penegak Bantara saja","Penegak Laksana"], answer:3, info:"Panduan SKU Laksana memuat kecakapan memimpin diskusi Ambalan dan mengambil keputusan." },
                 { cat:"Penegak Laksana • Administrasi", q:"Dokumen yang mencatat jalannya dan hasil rapat Ambalan disebut...", options:["Peta pita","Risalah rapat","Peta panorama","Buku tabungan"], answer:1, info:"SKU Laksana memuat kecakapan memimpin rapat dan membuat risalah rapat." },
                 { cat:"Penegak Laksana • Bakti Masyarakat", q:"Dalam butir SKU Laksana, pengalaman memimpin kerja bakti di masyarakat sekurang-kurangnya...", options:["Satu kali","Dua kali","Lima kali","Sepuluh kali"], answer:1, info:"Butir SKU Laksana mencantumkan pengalaman memimpin kerja bakti di lingkungan masyarakat minimal dua kali." },
-                { cat:"Penegak Laksana • Wawasan", q:"Menurut panduan SKU Laksana, Penegak perlu mampu menjelaskan peran Indonesia dalam...", options:["ASEAN dan PBB","FIFA dan IOC","Organisasi sekolah saja","Organisasi perdagangan lokal saja"], answer:0, info:"Salah satu butir SKU Laksana meminta Penegak menjelaskan peran Indonesia dalam ASEAN dan PBB." }
+                { cat:"Penegak Laksana • Wawasan", q:"Menurut panduan SKU Laksana, Penegak perlu mampu menjelaskan peran Indonesia dalam...", options:["ASEAN dan PBB","FIFA dan IOC","Organisasi sekolah saja","Organisasi perdagangan lokal saja"], answer:0, info:"Salah satu butir SKU Laksana meminta Penegak menjelaskan peran Indonesia dalam ASEAN dan PBB." },
+                {"cat":"Penegak Laksana • Kepemimpinan","q":"Dalam musyawarah Ambalan terjadi perbedaan pendapat yang tajam. Sikap pemimpin diskusi yang paling tepat adalah...","options":["Segera memilih pendapat yang paling banyak didukung tanpa mendengar alasan lain","Menunda pembahasan tanpa batas agar tidak ada anggota yang merasa berbeda","Menetapkan pendapat pribadi karena pemimpin bertanggung jawab atas seluruh keputusan","Mengatur giliran bicara, merangkum alasan, lalu membantu forum mengambil keputusan bersama"],"answer":3,"info":"Kecakapan Laksana mencakup memimpin diskusi dan mengambil keputusan dengan mempertimbangkan pendapat peserta."},
+                {"cat":"Penegak Laksana • Administrasi","q":"Setelah rapat Ambalan, sekretaris menyusun risalah rapat. Informasi yang paling penting dicantumkan adalah...","options":["Waktu dan peserta rapat, pokok pembahasan, keputusan, serta tindak lanjut yang disepakati","Daftar pendapat pribadi sekretaris tentang anggota yang paling aktif berbicara","Hanya judul rapat dan nama pemimpin tanpa mencatat keputusan forum","Seluruh percakapan secara harfiah tanpa membedakan pembahasan dan keputusan"],"answer":0,"info":"Risalah rapat merangkum jalannya pembahasan dan keputusan agar dapat menjadi acuan tindak lanjut."},
+                {"cat":"Penegak Laksana • Bakti Masyarakat","q":"Seorang Penegak diminta memimpin kerja bakti masyarakat untuk kedua kalinya. Hal yang menunjukkan kepemimpinan yang baik adalah...","options":["Mengerjakan seluruh tugas sendiri agar hasil kegiatan sepenuhnya sesuai keinginannya","Membagi peran, berkoordinasi dengan warga, memperhatikan keselamatan, dan mengevaluasi hasil kegiatan","Menyerahkan semua keputusan kepada peserta tanpa menjelaskan tujuan kegiatan","Mengutamakan dokumentasi kegiatan dibanding kebutuhan warga yang menjadi sasaran bakti"],"answer":1,"info":"Kepemimpinan kerja bakti menuntut perencanaan, koordinasi, pembagian tugas, dan evaluasi manfaat bagi masyarakat."},
+                {"cat":"Penegak Laksana • Wawasan Kebangsaan","q":"Ketika menjelaskan peran Indonesia di ASEAN dan PBB, pendekatan yang paling tepat adalah...","options":["Menyebutkan bahwa kedua organisasi memiliki keanggotaan dan tujuan yang sama persis","Menjelaskan peran Indonesia hanya berdasarkan kegiatan organisasi di lingkungan sekolah","Membedakan lingkup kerja sama regional ASEAN dan forum global PBB serta memberi contoh peran Indonesia","Menganggap keterlibatan Indonesia terbatas pada kehadiran dalam pertemuan tanpa kontribusi diplomasi"],"answer":2,"info":"Penegak perlu memahami peran Indonesia dalam kerja sama regional ASEAN dan organisasi internasional PBB."},
+                {"cat":"Penegak Laksana • Evaluasi","q":"Program bakti Ambalan telah selesai, tetapi tujuan kegiatan belum seluruhnya tercapai. Tindakan pemimpin yang paling bertanggung jawab adalah...","options":["Mengubah laporan agar seluruh target tampak tercapai demi menjaga nama baik Ambalan","Menghentikan evaluasi karena kegiatan sudah selesai dilaksanakan","Menyalahkan anggota yang tidak hadir tanpa meninjau perencanaan dan pembagian tugas","Mencatat hasil secara jujur, mengidentifikasi kendala, dan menyusun perbaikan untuk kegiatan berikutnya"],"answer":3,"info":"Evaluasi yang jujur membantu Ambalan memperbaiki perencanaan, pelaksanaan, dan dampak kegiatan."}
             ],
             garuda: [
                 { cat:"Penegak Garuda • Prasyarat", q:"Dari tingkat Penegak manakah seorang Pramuka dapat menempuh Syarat Pramuka Garuda?", options:["Tamu Ambalan","Calon Penegak","Penegak Bantara","Penegak Laksana"], answer:3, info:"Petunjuk Kwarnas menyebut SPG Penegak dapat ditempuh oleh Pramuka Penegak Laksana." },
                 { cat:"Penegak Garuda • Landasan", q:"Apa kepanjangan SPG dalam proses pencapaian Pramuka Garuda?", options:["Syarat Penegak Garuda","Syarat Pramuka Garuda","Sistem Penilaian Gugusdepan","Standar Pembinaan Golongan"], answer:1, info:"SPG adalah Syarat Pramuka Garuda, yaitu persyaratan khusus untuk memperoleh Tanda Pramuka Garuda." },
                 { cat:"Penegak Garuda • Penilaian", q:"Siapa yang mengangkat tim penguji Syarat Pramuka Garuda?", options:["Ketua Kwartir","Ketua Sangga","Peserta sendiri","Ketua kelas"], answer:0, info:"Petunjuk Kwarnas menyebut tim penguji SPG diangkat oleh Ketua Kwartir." },
                 { cat:"Penegak Garuda • Keteladanan", q:"Setelah menjadi Pramuka Garuda, seorang anggota diharapkan...", options:["Berhenti mengikuti kegiatan","Menjadi teladan dan menjaga nama baik pribadi","Tidak perlu mengembangkan kemampuan","Menghindari kegiatan masyarakat"], answer:1, info:"Pramuka Garuda berkewajiban menjaga nama baik pribadi, meningkatkan kemampuan, dan menjadi teladan bagi Pramuka serta masyarakat." },
-                { cat:"Penegak Garuda • Pengembangan", q:"Salah satu kewajiban Pramuka Garuda terhadap teman-temannya adalah...", options:["Membatasi kesempatan mereka","Mendorong dan membantu teman mencapai syarat Pramuka Garuda","Menggantikan seluruh tugas Pembina","Menentukan kelulusan SKU tanpa ujian"], answer:1, info:"Pramuka Garuda didorong untuk membantu dan menggiatkan teman-teman Pramuka lainnya mencapai syarat Pramuka Garuda." }
+                { cat:"Penegak Garuda • Pengembangan", q:"Salah satu kewajiban Pramuka Garuda terhadap teman-temannya adalah...", options:["Membatasi kesempatan mereka","Mendorong dan membantu teman mencapai syarat Pramuka Garuda","Menggantikan seluruh tugas Pembina","Menentukan kelulusan SKU tanpa ujian"], answer:1, info:"Pramuka Garuda didorong untuk membantu dan menggiatkan teman-teman Pramuka lainnya mencapai syarat Pramuka Garuda." },
+                {"cat":"Penegak Garuda • Kelayakan","q":"Seorang Penegak Laksana ingin mengajukan pencapaian Pramuka Garuda. Apa pemahaman yang paling tepat tentang proses tersebut?","options":["Ia dapat menempuh Syarat Pramuka Garuda dan harus memenuhi persyaratan serta mengikuti penilaian sesuai ketentuan","Ia otomatis menjadi Garuda setelah menerima TKU Laksana tanpa proses tambahan","Ia cukup memperoleh rekomendasi Sangga tanpa memenuhi persyaratan khusus","Ia dapat meminta teman satu Ambalan menerbitkan tanda Garuda setelah pemungutan suara"],"answer":0,"info":"Pramuka Garuda ditempuh oleh Penegak Laksana melalui pemenuhan Syarat Pramuka Garuda dan proses penilaian."},
+                {"cat":"Penegak Garuda • Tim Penguji","q":"Mengapa tim penguji Syarat Pramuka Garuda tidak ditetapkan sendiri oleh peserta yang diuji?","options":["Agar peserta dapat memilih penguji yang paling mudah memberikan kelulusan","Agar penilaian dilakukan oleh tim yang diangkat oleh Ketua Kwartir sesuai ketentuan","Agar Pembina Gugusdepan tidak perlu terlibat dalam proses pembinaan peserta","Agar hasil pengujian dapat ditentukan hanya berdasarkan jumlah sertifikat peserta"],"answer":1,"info":"Tim penguji Syarat Pramuka Garuda diangkat oleh Ketua Kwartir sesuai petunjuk penyelenggaraan."},
+                {"cat":"Penegak Garuda • Keteladanan","q":"Seorang Pramuka Garuda melihat anggota yang lebih muda kesulitan menyelesaikan kecakapan. Sikap yang paling mencerminkan tanggung jawabnya adalah...","options":["Menyelesaikan semua tugas anggota tersebut agar prosesnya lebih cepat","Membiarkan kesulitan itu karena setiap anggota harus belajar sendiri","Memberi contoh, membimbing, dan mendorongnya berlatih tanpa mengambil alih proses pencapaian","Meminta anggota tersebut menunda latihan sampai ada kegiatan besar berikutnya"],"answer":2,"info":"Pramuka Garuda diharapkan menjadi teladan dan membantu Pramuka lain mengembangkan diri serta mencapai kecakapan."},
+                {"cat":"Penegak Garuda • Integritas","q":"Jika seorang calon Garuda belum memenuhi salah satu persyaratan, tindakan yang paling sesuai dengan nilai integritas adalah...","options":["Meminta persyaratan tersebut dianggap selesai karena pencapaian lainnya sudah banyak","Mengganti bukti yang belum ada dengan pernyataan lisan dari teman dekat","Menghindari pemeriksaan agar proses penganugerahan tidak tertunda","Mengakui kekurangan, melengkapi persyaratan, dan mengikuti penilaian secara jujur"],"answer":3,"info":"Pencapaian Pramuka Garuda harus dilandasi kejujuran dan pemenuhan persyaratan, bukan sekadar mengejar tanda."},
+                {"cat":"Penegak Garuda • Pengabdian","q":"Setelah memperoleh Tanda Pramuka Garuda, seorang anggota sebaiknya memaknai pencapaian itu sebagai...","options":["Tanggung jawab untuk terus menjadi teladan, mengembangkan kemampuan, dan menggiatkan Pramuka lain","Akhir dari kewajiban mengikuti kegiatan dan mengembangkan kecakapan kepramukaan","Hak untuk menentukan kelulusan SKU anggota lain tanpa proses pengujian","Kesempatan untuk memperoleh kedudukan khusus yang membebaskannya dari aturan Ambalan"],"answer":0,"info":"Pramuka Garuda diharapkan menjaga nama baik, menjadi teladan, terus mengembangkan diri, dan membantu anggota lain."}
             ]
         };
 
@@ -1677,11 +1737,9 @@
         }
 
         function buildSessionQuestions() {
-            // Setiap tahap Penegak mendapat tiga soal yang sesuai dengan tahap pembinaannya.
+            // Semua 10 soal dari setiap tahap dimainkan; urutan soal dan opsi diacak.
             const stageKeys = ['tamu', 'calon', 'bantara', 'laksana', 'garuda'];
-            const selectedQuestions = stageKeys.flatMap(key =>
-                shuffleArray(QUESTION_BANK.stages[key]).slice(0, 3)
-            );
+            const selectedQuestions = stageKeys.flatMap(key => shuffleArray(QUESTION_BANK.stages[key]));
 
             // Acak posisi opsi A, B, C, D agar permainan tidak mudah dihafal.
             return selectedQuestions.map(qObj => {
@@ -1867,7 +1925,7 @@
 
             // Update HUD
             const tierBadge = document.getElementById('hud-tier-badge');
-            tierBadge.textContent = `TINGKAT ${ladderInfo.tier} • LEVEL ${ladderInfo.level}/15`;
+            tierBadge.textContent = `TINGKAT ${ladderInfo.tier} • LEVEL ${ladderInfo.level}/50`;
             if (ladderInfo.tier === 'SIAGA') {
                 tierBadge.className = 'inline-block text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-900/90 border border-emerald-400/50 text-emerald-300';
             } else if (ladderInfo.tier === 'PENGGALANG') {
@@ -2095,17 +2153,17 @@
             const level = state.currentLevelIndex + 1;
 
             // Tingkat keyakinan Kakak Pembina menyesuaikan tingkat kesulitan soal
-            let accuracyProb = level <= 5 ? 0.95 : level <= 10 ? 0.85 : 0.72;
+            let accuracyProb = level <= 10 ? 0.95 : level <= 30 ? 0.85 : 0.72;
             let suggestedIdx = qData.answer;
             let confidenceText = "";
             let dialogue = "";
 
             if (Math.random() <= accuracyProb) {
                 suggestedIdx = qData.answer;
-                if (level <= 5) {
+                if (level <= 10) {
                     confidenceText = "95% Sangat Yakin";
                     dialogue = `"Salam Pramuka, ${state.playerName}! Itu materi dasar kepramukaan yang sering kita latih di gugus depan. Kakak sangat yakin jawabannya adalah ${letters[suggestedIdx]} (${qData.options[suggestedIdx]})."`;
-                } else if (level <= 10) {
+                } else if (level <= 30) {
                     confidenceText = "85% Cukup Yakin";
                     dialogue = `"Salam Pramuka! Kalau kakak ingat materi latihan penggalang kemarin, jawaban yang paling tepat mengarah ke opsi ${letters[suggestedIdx]}: ${qData.options[suggestedIdx]}."`;
                 } else {
@@ -2140,7 +2198,7 @@
 
             // Hitung distribusi persentase voting Sangga
             const percentages = [0, 0, 0, 0];
-            const baseCorrect = level <= 5 ? 68 : level <= 10 ? 54 : 42;
+            const baseCorrect = level <= 10 ? 68 : level <= 30 ? 54 : 42;
             const correctPct = baseCorrect + Math.floor(Math.random() * 14);
             percentages[qData.answer] = correctPct;
 
@@ -2202,11 +2260,11 @@
 
         function getSafeHavenAchievement(failedLevelIndex) {
             // Titik aman berada di akhir setiap tahap: level 3, 6, 9, 12, dan 15.
-            if (failedLevelIndex < 3) return PRIZE_LADDER[0];
-            if (failedLevelIndex < 6) return PRIZE_LADDER[2];
-            if (failedLevelIndex < 9) return PRIZE_LADDER[5];
-            if (failedLevelIndex < 12) return PRIZE_LADDER[8];
-            return PRIZE_LADDER[11];
+            if (failedLevelIndex < 10) return PRIZE_LADDER[0];
+            if (failedLevelIndex < 20) return PRIZE_LADDER[9];
+            if (failedLevelIndex < 30) return PRIZE_LADDER[19];
+            if (failedLevelIndex < 40) return PRIZE_LADDER[29];
+            return PRIZE_LADDER[39];
         }
 
         function endGameWithResult(reasonType) {
@@ -2220,7 +2278,7 @@
             if (reasonType === 'garuda') {
                 achieved = PRIZE_LADDER[14];
                 headline = "PIAGAM PENCAPAIAN TANTANGAN PENEGAK";
-                reasonDesc = "Luar biasa! Telah menuntaskan seluruh 15 tantangan Penegak hingga tahap tertinggi dalam permainan:";
+                reasonDesc = "Luar biasa! Telah menuntaskan seluruh 50 tantangan Penegak hingga tahap tertinggi dalam permainan:";
             } else if (reasonType === 'walkaway') {
                 achieved = PRIZE_LADDER[state.currentLevelIndex - 1];
                 headline = "PIAGAM PENGHARGAAN PRAMUKA";
@@ -2251,7 +2309,7 @@
             document.getElementById('cert-rank-achieved').textContent = achieved.rank;
             document.getElementById('cert-prize-achieved').textContent = achieved.prize;
 
-            document.getElementById('stat-answered').textContent = `${state.correctCount} / 15`;
+            document.getElementById('stat-answered').textContent = `${state.correctCount} / 50`;
             document.getElementById('stat-accuracy').textContent = `${accuracy}%`;
             document.getElementById('stat-lifelines').textContent = `${usedLifelinesCount} / 3`;
 
