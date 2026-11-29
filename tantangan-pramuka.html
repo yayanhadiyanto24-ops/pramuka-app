@@ -1677,6 +1677,7 @@
                 box.classList.remove('hidden');
                 label.textContent = mode === 'sangga' ? 'Nama Sangga' : 'Nama Ambalan';
                 input.placeholder = mode === 'sangga' ? 'Contoh: Sangga Garuda' : 'Contoh: Ambalan Soeria Atmadja';
+                input.value = mode === 'ambalan' ? (input.dataset.ambalan || '') : (input.value || '');
                 input.required = true;
             }
         }
@@ -1712,6 +1713,10 @@
                             const ambalan = profile.jenis_kelamin === 'L' ? base?.nama_ambalan_putra : base?.nama_ambalan_putri;
                             if (ambalan) document.getElementById('group-name').dataset.ambalan = ambalan;
                         }
+                    } else {
+                        const { data: coachProfile } = await client.from('profil_pembina')
+                            .select('nama_lengkap').eq('id_user', user.id).maybeSingle();
+                        accountName = coachProfile?.nama_lengkap || accountName;
                     }
                 }
                 if (accountName) {
