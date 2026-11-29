@@ -361,7 +361,7 @@
                                 TINGKAT SIAGA
                             </span>
                             <div id="hud-current-prize" class="font-display font-black text-sm sm:text-lg text-amber-300 mt-0.5">
-                                Pertanyaan 1 • Rp 100.000
+                                Pertanyaan 1 • Tamu Ambalan
                             </div>
                         </div>
                     </div>
@@ -376,7 +376,7 @@
                     <!-- Tombol Berhenti & Bawa Pulang Poin (Walk Away) -->
                     <button id="btn-walk-away" onclick="openWalkAwayModal()" disabled
                         class="px-3 py-2 rounded-xl bg-amber-900/70 hover:bg-amber-800 disabled:opacity-40 disabled:pointer-events-none border border-amber-400/50 text-amber-200 font-bold text-xs transition flex items-center gap-1.5">
-                        🏳️ <span>Berhenti & Bawa Hadiah</span>
+                        🏳️ <span>Berhenti & Amankan Peringkat</span>
                     </button>
                 </div>
 
@@ -475,13 +475,13 @@
                 </div>
             </div>
 
-            <!-- KOLOM KANAN (4 Kolom di Desktop): Tangga 15 Peringkat & Hadiah Pramuka -->
+            <!-- KOLOM KANAN (4 Kolom di Desktop): Tangga 15 Level Pencapaian Penegak -->
             <aside class="lg:col-span-4 scout-card rounded-2xl p-3 sm:p-4">
                 <div class="flex items-center justify-between border-b border-amber-500/30 pb-2 mb-2.5">
                     <h4 class="font-display font-extrabold text-xs sm:text-sm uppercase tracking-wider text-amber-300">
-                        🪜 Tangga Peringkat Pramuka
+                        🪜 Tangga Pencapaian Penegak
                     </h4>
-                    <span class="text-[10px] text-amber-200/70 font-semibold">🛡️ = Titik Aman</span>
+                    <span class="text-[10px] text-amber-200/70 font-semibold">🛡️ = Tahap Tuntas</span>
                 </div>
 
                 <div id="ladder-list" class="flex flex-col gap-1">
@@ -608,9 +608,9 @@
     <div id="modal-walkaway" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
         <div class="scout-card rounded-3xl max-w-md w-full p-6 text-center border-2 border-amber-400">
             <div class="text-4xl mb-2">🏳️</div>
-            <h3 class="font-display font-black text-xl text-amber-300 mb-2">Berhenti & Bawa Pulang Hadiah?</h3>
+            <h3 class="font-display font-black text-xl text-amber-300 mb-2">Berhenti & Amankan Peringkat?</h3>
             <p class="text-sm text-amber-100/90 mb-5">
-                Jika berhenti sekarang, kamu akan mengamankan peringkat <b id="walkaway-rank-text" class="text-amber-300">Siaga Tata</b> dengan hadiah <b id="walkaway-prize-text" class="text-emerald-400">Rp 1.000.000</b> tanpa risiko turun ke titik aman.
+                Jika berhenti sekarang, kamu akan mengamankan pencapaian <b id="walkaway-rank-text" class="text-amber-300">Tamu Ambalan</b> pada tahap <b id="walkaway-prize-text" class="text-emerald-400">Tahap 1/3</b>.
             </p>
             <div class="flex gap-3">
                 <button onclick="closeModal('modal-walkaway')" class="flex-1 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 font-bold text-sm">
@@ -628,14 +628,14 @@
         <div class="scout-card rounded-3xl max-w-lg w-full p-6 border-2 border-amber-400">
             <h3 class="font-display font-black text-xl text-amber-300 mb-3">📖 Panduan & Aturan Main</h3>
             <ul class="text-xs sm:text-sm text-amber-100/90 space-y-2.5 list-disc pl-5 mb-5 leading-relaxed">
-                <li><b>15 Tangga Peringkat:</b> Jawab 15 pertanyaan kepramukaan secara berurutan dari tingkat <b>Siaga</b> (Level 1-5), <b>Penggalang</b> (Level 6-10), hingga <b>Penegak & Pramuka Garuda</b> (Level 11-15).</li>
-                <li><b>Titik Aman (Safe Haven):</b> Level <b>5 (Siaga Tata - Rp 1.000.000)</b> dan Level <b>10 (Penggalang Terap - Rp 32.000.000)</b> adalah titik aman. Jika salah menjawab di atas titik aman, hadiahmu turun ke titik aman terakhir yang telah dicapai.</li>
+                <li><b>15 Level Khusus Penegak:</b> Setiap tiga soal membahas satu tahap: Tamu Ambalan (1–3), Calon Penegak (4–6), Penegak Bantara (7–9), Penegak Laksana (10–12), dan Penegak Garuda (13–15).</li>
+                <li><b>Tahap Tuntas:</b> Level 3, 6, 9, 12, dan 15 menjadi titik aman. Jika permainan terhenti, pencapaian kembali ke tahap terakhir yang sudah dituntaskan.</li>
                 <li><b>3 Bantuan Khas Pramuka:</b>
                     <br>• <b>50:50 (Sandi Setengah):</b> Menghapus 2 pilihan salah.
                     <br>• <b>Tanya Kakak Pembina:</b> Mendapat petunjuk dari pembina.
                     <br>• <b>Musyawarah Sangga:</b> Melihat persentase pilihan anggota Sangga.
                 </li>
-                <li><b>Berhenti (Walk Away):</b> Mulai Level 2 ke atas, kamu boleh memilih berhenti kapan saja untuk membawa pulang hadiah terakhir dengan aman.</li>
+                <li><b>Berhenti:</b> Mulai Level 2, kamu boleh berhenti dan mengamankan peringkat dari soal yang sudah berhasil diselesaikan.</li>
             </ul>
             <button onclick="closeModal('modal-guide')" class="btn-scout-gold w-full py-2.5 rounded-xl font-display font-black text-sm uppercase">
                 Siap Mengerti!
@@ -667,31 +667,31 @@
 
     <script>
         /* =========================================================================
-           1. TANGGA 15 PERINGKAT & HADIAH PRAMUKA INDONESIA
+           1. TANGGA 15 LEVEL PENCAPAIAN KHUSUS PRAMUKA PENEGAK
            ========================================================================= */
         const PRIZE_LADDER = [
-            { level: 1,  tier: "SIAGA",     rank: "Siaga Mula (Bintang 1)",       prize: "Rp 100.000",     safe: false, difficulty: "easy" },
-            { level: 2,  tier: "SIAGA",     rank: "Siaga Mula (Bintang 2)",       prize: "Rp 200.000",     safe: false, difficulty: "easy" },
-            { level: 3,  tier: "SIAGA",     rank: "Siaga Bantu (Bintang 1)",      prize: "Rp 300.000",     safe: false, difficulty: "easy" },
-            { level: 4,  tier: "SIAGA",     rank: "Siaga Bantu (Bintang 2)",      prize: "Rp 500.000",     safe: false, difficulty: "easy" },
-            { level: 5,  tier: "SIAGA",     rank: "Siaga Tata (TKK Dasar)",       prize: "Rp 1.000.000",   safe: true,  difficulty: "easy" },
-            { level: 6,  tier: "PENGGALANG",rank: "Penggalang Ramu (Tahap 1)",    prize: "Rp 2.000.000",   safe: false, difficulty: "medium" },
-            { level: 7,  tier: "PENGGALANG",rank: "Penggalang Ramu (Tahap 2)",    prize: "Rp 4.000.000",   safe: false, difficulty: "medium" },
-            { level: 8,  tier: "PENGGALANG",rank: "Penggalang Rakit (Tahap 1)",   prize: "Rp 8.000.000",   safe: false, difficulty: "medium" },
-            { level: 9,  tier: "PENGGALANG",rank: "Penggalang Rakit (Tahap 2)",   prize: "Rp 16.000.000",  safe: false, difficulty: "medium" },
-            { level: 10, tier: "PENGGALANG",rank: "Penggalang Terap (TKK Utama)", prize: "Rp 32.000.000",  safe: true,  difficulty: "medium" },
-            { level: 11, tier: "PENEGAK",   rank: "Penegak Bantara",              prize: "Rp 64.000.000",  safe: false, difficulty: "hard" },
-            { level: 12, tier: "PENEGAK",   rank: "Penegak Laksana",              prize: "Rp 125.000.000", safe: false, difficulty: "hard" },
-            { level: 13, tier: "PANDEGA",   rank: "Pramuka Pandega",              prize: "Rp 250.000.000", safe: false, difficulty: "hard" },
-            { level: 14, tier: "GARUDA",    rank: "Kandidat Pramuka Garuda",      prize: "Rp 500.000.000", safe: false, difficulty: "hard" },
-            { level: 15, tier: "GARUDA",    rank: "PRAMUKA GARUDA UTAMA",         prize: "Rp 1.000.000.000", safe: true, difficulty: "hard" }
+            { level: 1,  tier: "PENEGAK", rank: "Tamu Ambalan",       prize: "Tahap 1/3", safe: false, difficulty: "easy" },
+            { level: 2,  tier: "PENEGAK", rank: "Tamu Ambalan",       prize: "Tahap 2/3", safe: false, difficulty: "easy" },
+            { level: 3,  tier: "PENEGAK", rank: "Tamu Ambalan",       prize: "Tahap 3/3", safe: true,  difficulty: "easy" },
+            { level: 4,  tier: "PENEGAK", rank: "Calon Penegak",      prize: "Tahap 1/3", safe: false, difficulty: "easy" },
+            { level: 5,  tier: "PENEGAK", rank: "Calon Penegak",      prize: "Tahap 2/3", safe: false, difficulty: "easy" },
+            { level: 6,  tier: "PENEGAK", rank: "Calon Penegak",      prize: "Tahap 3/3", safe: true,  difficulty: "medium" },
+            { level: 7,  tier: "PENEGAK", rank: "Penegak Bantara",    prize: "Tahap 1/3", safe: false, difficulty: "medium" },
+            { level: 8,  tier: "PENEGAK", rank: "Penegak Bantara",    prize: "Tahap 2/3", safe: false, difficulty: "medium" },
+            { level: 9,  tier: "PENEGAK", rank: "Penegak Bantara",    prize: "Tahap 3/3", safe: true,  difficulty: "medium" },
+            { level: 10, tier: "PENEGAK", rank: "Penegak Laksana",    prize: "Tahap 1/3", safe: false, difficulty: "hard" },
+            { level: 11, tier: "PENEGAK", rank: "Penegak Laksana",    prize: "Tahap 2/3", safe: false, difficulty: "hard" },
+            { level: 12, tier: "PENEGAK", rank: "Penegak Laksana",    prize: "Tahap 3/3", safe: true,  difficulty: "hard" },
+            { level: 13, tier: "PENEGAK", rank: "Penegak Garuda",     prize: "Tahap 1/3", safe: false, difficulty: "hard" },
+            { level: 14, tier: "PENEGAK", rank: "Penegak Garuda",     prize: "Tahap 2/3", safe: false, difficulty: "hard" },
+            { level: 15, tier: "PENEGAK", rank: "Penegak Garuda",     prize: "Tahap 3/3", safe: true,  difficulty: "hard" }
         ];
 
         /* =========================================================================
            2. BANK SOAL KEPRAMUKAAN TERSTRUKTUR (54 SOAL: MUDAH, SEDANG, SULIT)
            ========================================================================= */
         const QUESTION_BANK = {
-            // -------------------- TINGKAT MUDAH / SIAGA (18 Soal) --------------------
+            // -------------------- BANK SOAL UMUM (ARSIP VARIASI) --------------------
             easy: [
                 {
                     cat: "Lambang & Identitas Pramuka",
@@ -821,7 +821,7 @@
                 }
             ],
 
-            // -------------------- TINGKAT SEDANG / PENGGALANG (18 Soal) --------------------
+            // -------------------- BANK SOAL UMUM (ARSIP VARIASI) --------------------
             medium: [
                 {
                     cat: "Dasadarma Pramuka",
@@ -961,7 +961,7 @@
                 }
             ],
 
-            // -------------------- TINGKAT SULIT / PENEGAK-PANDEGA-GARUDA (18 Soal) --------------------
+            // -------------------- BANK SOAL UMUM (ARSIP VARIASI) --------------------
             hard: [
                 {
                     cat: "Landasan Hukum Pramuka",
@@ -1312,6 +1312,45 @@
             ]
         };
 
+        // Bank soal disusun mengikuti lima tahap pembinaan Pramuka Penegak.
+        QUESTION_BANK.stages = {
+            tamu: [
+                { cat:"Tamu Ambalan • Pengertian", q:"Siapakah yang dapat menjadi Tamu Ambalan menurut pola pembinaan Penegak?", options:["Pramuka Penggalang yang berpindah karena usia atau pemuda usia 16–20 tahun yang belum pernah menjadi anggota Pramuka","Hanya Penegak Bantara","Hanya anggota Pandega","Semua Pembina Pramuka"], answer:0, info:"Tamu Ambalan dapat berasal dari Penggalang yang berpindah karena usia atau pemuda usia 16–20 tahun yang belum pernah menjadi anggota Gerakan Pramuka." },
+                { cat:"Tamu Ambalan • Adaptasi", q:"Apa kewajiban utama Tamu Ambalan selama masa penyesuaian?", options:["Memimpin Dewan Ambalan","Mengikuti latihan rutin dan menyesuaikan diri dengan adat Ambalan","Menguji SKU anggota lain","Menjadi Pradana"], answer:1, info:"Tamu Ambalan mengikuti latihan rutin dan diberi kesempatan menyesuaikan diri dengan adat istiadat Ambalan." },
+                { cat:"Tamu Ambalan • Masa Adaptasi", q:"Menurut Jukran Pola dan Mekanisme Pembinaan Penegak, masa adaptasi Tamu Ambalan paling lama adalah...", options:["Satu minggu","Satu bulan","Tiga bulan","Enam bulan"], answer:2, info:"SK Kwarnas No. 176 Tahun 2013 menyebut masa adaptasi Tamu Ambalan paling lama tiga bulan sebelum menjadi Calon Penegak." },
+                { cat:"Tamu Ambalan • Satuan", q:"Satuan besar bagi Pramuka Penegak disebut...", options:["Barung","Regu","Ambalan","Racana"], answer:2, info:"Satuan besar Pramuka Penegak adalah Ambalan; satuan kecil di dalamnya disebut Sangga." },
+                { cat:"Tamu Ambalan • Pengenalan", q:"Dalam masa menjadi Tamu Ambalan, anggota Ambalan lainnya diberi kesempatan untuk...", options:["Mengenal dan menilai Tamu Ambalan","Langsung melantik sebagai Laksana","Menentukan hasil ujian Garuda","Menghapus adat Ambalan"], answer:0, info:"Pola pembinaan memberi kesempatan kepada anggota Ambalan untuk mengenal dan menilai Tamu Ambalan." }
+            ],
+            calon: [
+                { cat:"Calon Penegak • Pengertian", q:"Calon Penegak adalah Tamu Ambalan yang...", options:["Ditunjuk otomatis oleh sekolah","Dengan sukarela menyatakan sanggup menaati aturan dan adat Ambalan serta diterima anggotanya","Sudah menyelesaikan SKU Laksana","Telah memperoleh Tanda Pramuka Garuda"], answer:1, info:"Calon Penegak berasal dari Tamu Ambalan yang secara sukarela sanggup menaati peraturan dan adat Ambalan serta diterima oleh anggota Ambalan." },
+                { cat:"Calon Penegak • Masa Pembinaan", q:"Berapa lama masa menjadi Calon Penegak menurut Jukran Kwarnas No. 176 Tahun 2013?", options:["Sedikitnya tiga bulan","Sedikitnya enam bulan","Paling lama satu minggu","Tepat satu tahun"], answer:1, info:"Jukran Pola dan Mekanisme Pembinaan Penegak menyebut masa Calon Penegak sedikitnya enam bulan." },
+                { cat:"Calon Penegak • Hak", q:"Dalam musyawarah Ambalan, Calon Penegak memiliki hak...", options:["Hak suara penuh","Tidak memiliki hak bicara","Hak bicara, tetapi tidak mempunyai hak suara","Menjadi pemimpin sidang secara otomatis"], answer:2, info:"Calon Penegak tidak mempunyai hak suara dalam musyawarah, tetapi mempunyai hak bicara dalam diskusi, pertemuan, dan musyawarah." },
+                { cat:"Calon Penegak • Kewajiban", q:"Salah satu kewajiban utama Calon Penegak adalah menyelesaikan...", options:["SKU Penegak Bantara","SKU Penegak Laksana terlebih dahulu","Kursus Pembina Mahir","Syarat Pramuka Pandega"], answer:0, info:"Calon Penegak berkewajiban menyelesaikan SKU tingkat Penegak Bantara." },
+                { cat:"Calon Penegak • Pendampingan", q:"Dalam proses pembinaan, Calon Penegak didampingi oleh...", options:["Dua Penegak Bantara atau Laksana dari Ambalan","Dua anggota Siaga","Satu orang peserta Tamu Ambalan","Hanya orang tua"], answer:0, info:"Pola pembinaan menyebut Calon Penegak didampingi dua Penegak Bantara/Laksana dari Ambalan yang bersangkutan." }
+            ],
+            bantara: [
+                { cat:"Penegak Bantara • SKU", q:"Apa syarat utama seorang Calon Penegak untuk menjadi Penegak Bantara?", options:["Memenangkan lomba Ambalan","Memenuhi SKU Penegak Bantara dan menaati Adat Ambalan","Mengumpulkan semua TKK","Menjadi Pradana"], answer:1, info:"Penegak Bantara adalah Calon Penegak yang telah memenuhi SKU Bantara dan menaati Adat Ambalan." },
+                { cat:"Penegak Bantara • Pelantikan", q:"Pada pelantikan menjadi Penegak Bantara, peserta didik mengucapkan...", options:["Dwisatya","Trisatya dengan sukarela","Sumpah jabatan","Janji Pandega"], answer:1, info:"Perpindahan Calon Penegak menjadi Bantara dilaksanakan melalui pelantikan dan pengucapan Trisatya secara sukarela." },
+                { cat:"Penegak Bantara • SESOSIF", q:"Manakah susunan lima ranah pengembangan peserta didik yang dikenal sebagai SESOSIF?", options:["Spiritual, emosional, sosial, intelektual, fisik","Sejarah, ekonomi, sosial, organisasi, fisik","Seni, olahraga, sains, organisasi, finansial","Spiritual, ekonomi, seni, olahraga, formal"], answer:0, info:"SESOSIF mencakup ranah spiritual, emosional, sosial, intelektual, dan fisik." },
+                { cat:"Penegak Bantara • Keterampilan", q:"Kecakapan pionering dalam SKU Bantara diarahkan agar Penegak mampu...", options:["Menghafal istilah saja","Menerapkan simpul dan ikatan untuk kebutuhan sehari-hari","Membuat hiasan tanpa fungsi","Menghindari kerja kelompok"], answer:1, info:"SKU Bantara menekankan penerapan simpul dan ikatan dalam kehidupan sehari-hari." },
+                { cat:"Penegak Bantara • Kegiatan", q:"Salah satu pengalaman perkemahan yang dicantumkan dalam panduan SKU Bantara berlangsung selama...", options:["Satu hari","Dua hari","Tiga hari berturut-turut","Sepuluh hari"], answer:2, info:"Panduan penyelesaian SKU Bantara memuat keikutsertaan aktif dalam perkemahan selama tiga hari berturut-turut." }
+            ],
+            laksana: [
+                { cat:"Penegak Laksana • SKU", q:"Penegak Laksana adalah Penegak Bantara yang...", options:["Telah memenuhi SKU Penegak Laksana dan menaati Adat Ambalan","Baru mengikuti latihan pertama","Hanya memiliki satu TKK","Telah menjadi Pembina"], answer:0, info:"Penegak Laksana merupakan Penegak Bantara yang memenuhi SKU Laksana dan menaati Adat Ambalan." },
+                { cat:"Penegak Laksana • Kepemimpinan", q:"Kecakapan memimpin diskusi Ambalan dan mengambil keputusan termasuk materi SKU tingkat...", options:["Tamu Ambalan","Calon Penegak","Penegak Bantara saja","Penegak Laksana"], answer:3, info:"Panduan SKU Laksana memuat kecakapan memimpin diskusi Ambalan dan mengambil keputusan." },
+                { cat:"Penegak Laksana • Administrasi", q:"Dokumen yang mencatat jalannya dan hasil rapat Ambalan disebut...", options:["Peta pita","Risalah rapat","Peta panorama","Buku tabungan"], answer:1, info:"SKU Laksana memuat kecakapan memimpin rapat dan membuat risalah rapat." },
+                { cat:"Penegak Laksana • Bakti Masyarakat", q:"Dalam butir SKU Laksana, pengalaman memimpin kerja bakti di masyarakat sekurang-kurangnya...", options:["Satu kali","Dua kali","Lima kali","Sepuluh kali"], answer:1, info:"Butir SKU Laksana mencantumkan pengalaman memimpin kerja bakti di lingkungan masyarakat minimal dua kali." },
+                { cat:"Penegak Laksana • Wawasan", q:"Menurut panduan SKU Laksana, Penegak perlu mampu menjelaskan peran Indonesia dalam...", options:["ASEAN dan PBB","FIFA dan IOC","Organisasi sekolah saja","Organisasi perdagangan lokal saja"], answer:0, info:"Salah satu butir SKU Laksana meminta Penegak menjelaskan peran Indonesia dalam ASEAN dan PBB." }
+            ],
+            garuda: [
+                { cat:"Penegak Garuda • Prasyarat", q:"Dari tingkat Penegak manakah seorang Pramuka dapat menempuh Syarat Pramuka Garuda?", options:["Tamu Ambalan","Calon Penegak","Penegak Bantara","Penegak Laksana"], answer:3, info:"Petunjuk Kwarnas menyebut SPG Penegak dapat ditempuh oleh Pramuka Penegak Laksana." },
+                { cat:"Penegak Garuda • Landasan", q:"Apa kepanjangan SPG dalam proses pencapaian Pramuka Garuda?", options:["Syarat Penegak Garuda","Syarat Pramuka Garuda","Sistem Penilaian Gugusdepan","Standar Pembinaan Golongan"], answer:1, info:"SPG adalah Syarat Pramuka Garuda, yaitu persyaratan khusus untuk memperoleh Tanda Pramuka Garuda." },
+                { cat:"Penegak Garuda • Penilaian", q:"Siapa yang mengangkat tim penguji Syarat Pramuka Garuda?", options:["Ketua Kwartir","Ketua Sangga","Peserta sendiri","Ketua kelas"], answer:0, info:"Petunjuk Kwarnas menyebut tim penguji SPG diangkat oleh Ketua Kwartir." },
+                { cat:"Penegak Garuda • Keteladanan", q:"Setelah menjadi Pramuka Garuda, seorang anggota diharapkan...", options:["Berhenti mengikuti kegiatan","Menjadi teladan dan menjaga nama baik pribadi","Tidak perlu mengembangkan kemampuan","Menghindari kegiatan masyarakat"], answer:1, info:"Pramuka Garuda berkewajiban menjaga nama baik pribadi, meningkatkan kemampuan, dan menjadi teladan bagi Pramuka serta masyarakat." },
+                { cat:"Penegak Garuda • Pengembangan", q:"Salah satu kewajiban Pramuka Garuda terhadap teman-temannya adalah...", options:["Membatasi kesempatan mereka","Mendorong dan membantu teman mencapai syarat Pramuka Garuda","Menggantikan seluruh tugas Pembina","Menentukan kelulusan SKU tanpa ujian"], answer:1, info:"Pramuka Garuda didorong untuk membantu dan menggiatkan teman-teman Pramuka lainnya mencapai syarat Pramuka Garuda." }
+            ]
+        };
+
         // Perbaiki agar tidak ada duplikasi soal Sandi Kimia pada level hard
         QUESTION_BANK.hard = QUESTION_BANK.hard.filter((_, idx) => idx !== 7);
 
@@ -1638,17 +1677,14 @@
         }
 
         function buildSessionQuestions() {
-            // Ambil 5 soal Mudah (Level 1-5), 5 Sedang (Level 6-10), 5 Sulit (Level 11-15)
-            const easySet = shuffleArray(QUESTION_BANK.easy).slice(0, 5);
-            const medSet = shuffleArray(QUESTION_BANK.medium).slice(0, 5);
-            // Level 11-15 khusus Penegak: selalu hadirkan 3 soal SKU/SKK Penegak
-            // dan 2 soal pengetahuan umum tingkat sulit agar variasi tetap terjaga.
-            const penegakSet = shuffleArray(QUESTION_BANK.penegak).slice(0, 3);
-            const hardGeneralSet = shuffleArray(QUESTION_BANK.hard).slice(0, 2);
-            const hardSet = shuffleArray([...penegakSet, ...hardGeneralSet]);
+            // Setiap tahap Penegak mendapat tiga soal yang sesuai dengan tahap pembinaannya.
+            const stageKeys = ['tamu', 'calon', 'bantara', 'laksana', 'garuda'];
+            const selectedQuestions = stageKeys.flatMap(key =>
+                shuffleArray(QUESTION_BANK.stages[key]).slice(0, 3)
+            );
 
-            // Acak juga posisi opsi A, B, C, D tiap soal agar tidak mudah dihafal posisinya
-            return [...easySet, ...medSet, ...hardSet].map(qObj => {
+            // Acak posisi opsi A, B, C, D agar permainan tidak mudah dihafal.
+            return selectedQuestions.map(qObj => {
                 const indexedOpts = qObj.options.map((text, idx) => ({
                     text,
                     isCorrect: idx === qObj.answer
@@ -2165,42 +2201,38 @@
         }
 
         function getSafeHavenAchievement(failedLevelIndex) {
-            // Jika gagal di Level 1-5 (index 0-4) -> Belum mencapai Titik Aman 1
-            if (failedLevelIndex < 5) {
-                return { rank: "Calon Anggota Siaga", prize: "Rp 0" };
-            }
-            // Jika gagal di Level 6-10 (index 5-9) -> Aman di Level 5 (index 4)
-            if (failedLevelIndex < 10) {
-                return PRIZE_LADDER[4];
-            }
-            // Jika gagal di Level 11-15 (index 10-14) -> Aman di Level 10 (index 9)
-            return PRIZE_LADDER[9];
+            // Titik aman berada di akhir setiap tahap: level 3, 6, 9, 12, dan 15.
+            if (failedLevelIndex < 3) return PRIZE_LADDER[0];
+            if (failedLevelIndex < 6) return PRIZE_LADDER[2];
+            if (failedLevelIndex < 9) return PRIZE_LADDER[5];
+            if (failedLevelIndex < 12) return PRIZE_LADDER[8];
+            return PRIZE_LADDER[11];
         }
 
         function endGameWithResult(reasonType) {
             clearInterval(state.timerId);
             audio.stopBgm();
 
-            let achieved = { rank: "Calon Anggota Siaga", prize: "Rp 0" };
+            let achieved = PRIZE_LADDER[0];
             let headline = "SERTIFIKAT PARTISIPASI";
             let reasonDesc = "";
 
             if (reasonType === 'garuda') {
                 achieved = PRIZE_LADDER[14];
-                headline = "PIAGAM PRAMUKA GARUDA";
-                reasonDesc = "Luar biasa! Telah menaklukkan seluruh 15 tantangan wawasan kepramukaan hingga puncak tertinggi:";
+                headline = "PIAGAM PENCAPAIAN TANTANGAN PENEGAK";
+                reasonDesc = "Luar biasa! Telah menuntaskan seluruh 15 tantangan Penegak hingga tahap tertinggi dalam permainan:";
             } else if (reasonType === 'walkaway') {
                 achieved = PRIZE_LADDER[state.currentLevelIndex - 1];
                 headline = "PIAGAM PENGHARGAAN PRAMUKA";
-                reasonDesc = "Mengambil keputusan bijak untuk berhenti dan mengamankan peringkat serta hadiah:";
+                reasonDesc = "Mengambil keputusan untuk berhenti dan mengamankan peringkat permainan:";
             } else if (reasonType === 'timeout') {
                 achieved = getSafeHavenAchievement(state.currentLevelIndex);
                 headline = "SERTIFIKAT TANTANGAN PRAMUKA";
-                reasonDesc = "Waktu menjawab habis! Peringkat akhir disesuaikan dengan Titik Aman terakhir yang dicapai:";
+                reasonDesc = "Waktu menjawab habis. Peringkat disesuaikan dengan tahap terakhir yang telah dituntaskan:";
             } else {
                 achieved = getSafeHavenAchievement(state.currentLevelIndex);
                 headline = "SERTIFIKAT TANTANGAN PRAMUKA";
-                reasonDesc = "Langkah terhenti pada pertanyaan tersebut. Peringkat akhir disesuaikan dengan Titik Aman terakhir:";
+                reasonDesc = "Tantangan terhenti pada pertanyaan tersebut. Peringkat disesuaikan dengan tahap terakhir yang telah dituntaskan:";
             }
 
             const usedLifelinesCount = [
