@@ -537,6 +537,8 @@
                         </div>
                     </div>
 
+                    <p id="game-save-status" class="hidden text-xs font-semibold mt-3 mb-2 text-amber-900" role="status" aria-live="polite"></p>
+
                     <!-- Tombol Aksi Akhir -->
                     <div class="flex flex-col sm:flex-row justify-center gap-3">
                         <button onclick="startGame()" class="btn-scout-gold px-7 py-3.5 rounded-2xl font-display font-black text-sm uppercase tracking-wide">
@@ -1626,6 +1628,11 @@
         /* =========================================================================
            4. STATE PERMAINAN GLOBAL
            ========================================================================= */
+        let gameSupabaseClient = null;
+        let gameAuthUser = null;
+        let gameParticipantProfile = null;
+        let gameResultSaved = false;
+
         let state = {
             playerName: "",
             identityMode: "akun",
@@ -1779,6 +1786,9 @@
                 );
                 const { data: sessionData } = await client.auth.getSession();
                 const user = sessionData?.session?.user;
+                gameSupabaseClient = client;
+                gameAuthUser = user || null;
+                gameParticipantProfile = null;
                 if (!user) {
                     status.textContent = 'Belum menemukan sesi login. Silakan masuk ke RUANG TEGAK terlebih dahulu; nama dapat diisi manual.';
                     nameInput.placeholder = 'Masukkan nama peserta';
@@ -1790,6 +1800,7 @@
                         .select('nama_lengkap,sangga,id_pangkalan,jenis_kelamin')
                         .eq('id_user', user.id).maybeSingle();
                     if (profile) {
+                        gameParticipantProfile = profile;
                         accountName = profile.nama_lengkap || accountName;
                         if (profile.sangga) document.getElementById('group-name').value = profile.sangga;
                         if (profile.id_pangkalan) {
@@ -1835,6 +1846,9 @@
                 groupNameInput.focus();
                 return;
             }
+            gameResultSaved = false;
+            const saveStatus = document.getElementById('game-save-status');
+            if (saveStatus) { saveStatus.textContent = ''; saveStatus.classList.add('hidden'); }
             state.playerName = rawName;
             state.identityMode = mode;
             state.groupName = groupName;
@@ -2305,7 +2319,47 @@
             document.getElementById('stat-accuracy').textContent = `${accuracy}%`;
             document.getElementById('stat-lifelines').textContent = `${usedLifelinesCount} / 3`;
 
+            // Simpan hasil ke akun peserta agar dapat dilihat kembali oleh peserta dan Pembina.
+            persistTanggaPrestasiResult({ achieved, reasonType, accuracy, usedLifelinesCount });
             switchScreen('screen-result');
+        }
+
+        async function persistTanggaPrestasiResult({ achieved, reasonType, accuracy, usedLifelinesCount }) {
+            const status = document.getElementById('game-save-status');
+            if (gameResultSaved) return;
+            gameResultSaved = true;
+            if (!gameSupabaseClient || !gameAuthUser?.id || !gameParticipantProfile?.id_pangkalan) {
+                if (status) {
+                    status.textContent = 'Hasil ini tampil di perangkat. Untuk menyimpan riwayat ke akun, masuk sebagai Peserta Didik aktif.';
+                    status.classList.remove('hidden');
+                }
+                return;
+            }
+            if (status) {
+                status.textContent = 'Menyimpan hasil permainan ke akun...';
+                status.classList.remove('hidden');
+            }
+            const payload = {
+                student_user_id: gameAuthUser.id,
+                id_pangkalan: gameParticipantProfile.id_pangkalan,
+                identity_mode: state.identityMode,
+                group_name: state.identityMode === 'akun' ? null : state.groupName,
+                questions_total: 50,
+                correct_count: state.correctCount,
+                answered_count: state.totalAnswered,
+                accuracy_percent: accuracy,
+                highest_level: achieved.rank,
+                reason_type: reasonType,
+                lifelines_used: usedLifelinesCount
+            };
+            try {
+                const { error } = await gameSupabaseClient.from('tangga_prestasi_results').insert(payload);
+                if (error) throw error;
+                if (status) status.textContent = '✓ Hasil berhasil tersimpan. Pembina dapat melihatnya pada menu Monitoring Game.';
+            } catch (error) {
+                console.error('Gagal menyimpan hasil Tangga Prestasi:', error);
+                if (status) status.textContent = 'Hasil belum tersimpan ke server. Periksa koneksi dan coba main lagi setelah masuk kembali.';
+            }
         }
 
         /* =========================================================================
