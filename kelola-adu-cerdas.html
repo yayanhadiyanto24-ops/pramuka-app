@@ -25,6 +25,13 @@ header{background:linear-gradient(115deg,#24150e,#60402a 55%,#2b1b12);color:#fff
 <section id="loading" class="panel p-5 text-center text-sm">Memeriksa akun Pembina...</section>
 <section id="denied" class="hidden panel p-5 text-center"><h2 class="font-black text-lg">Akses tidak tersedia</h2><p id="denied-msg" class="text-sm text-slate-600 mt-2"></p><a href="belajar.html" class="btn inline-block mt-4">Kembali</a></section>
 <div id="app" class="hidden space-y-5">
+<section class="panel p-5 space-y-3">
+<div><span class="pill">PENDAFTARAN MANDIRI</span><h2 class="font-black text-lg text-amber-950 mt-2">Buka Turnamen Adu Cerdas</h2><p class="text-xs text-slate-600">Peserta mendaftar sendiri. Untuk antarsangga, cukup satu anggota sangga yang mendaftarkan sangganya—tidak harus Pinsa.</p></div>
+<input id="event-title" class="field" maxlength="100" placeholder="Nama pertandingan, misalnya Adu Cerdas Penegak">
+<div class="grid sm:grid-cols-2 gap-3"><label class="text-sm font-bold">Kategori<select id="event-type" class="field mt-1"><option value="individu">Antar Individu</option><option value="antarsangga">Antar Sangga</option></select></label><label class="text-sm font-bold">Batas pendaftaran<input id="event-deadline" type="datetime-local" class="field mt-1"></label></div>
+<button id="event-create" class="btn w-full">＋ Buka Pendaftaran</button><p id="event-message" class="text-sm" role="status"></p>
+</section>
+<section class="panel p-5 space-y-3"><h2 class="font-black text-lg text-amber-950">Turnamen & Pendaftar</h2><div id="event-list" class="space-y-3 text-sm">Memuat...</div></section>
 <section class="panel p-5 space-y-4">
 <div><span class="pill">BUAT PERTANDINGAN</span><h2 class="text-xl font-black text-amber-950 mt-2">Tantang Dua Sangga</h2><p id="base-name" class="text-sm text-slate-600 mt-1">Pangkalan Pembina</p></div>
 <div class="grid sm:grid-cols-2 gap-3">
@@ -62,6 +69,19 @@ function renderMatches(){
  root.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Tersalin ✓';}catch(e){b.textContent='Kode: '+b.dataset.copy;}}));
  root.querySelectorAll('[data-start]').forEach(b=>b.addEventListener('click',()=>startMatch(b.dataset.start,b)));
 }
+
+async function refreshEvents(){
+ const rows=await rpc('adu_cerdas_teacher_events')||[];const root=$('event-list');
+ if(!rows.length){root.textContent='Belum ada pendaftaran turnamen.';return;}
+ root.innerHTML=rows.map(e=>'<article class="rounded-xl border p-3 space-y-2"><div class="flex flex-wrap justify-between gap-2"><b>'+esc(e.title)+'</b><span class="pill">'+esc(e.status)+'</span></div><p class="text-xs text-slate-500">'+(e.event_type==='individu'?'Antar Individu':'Antar Sangga')+' · '+Number(e.registrations)+' terdaftar · Batas '+new Date(e.deadline).toLocaleString('id-ID')+'</p><div class="rounded-lg bg-stone-50 p-2 text-xs">'+(e.entries||[]).map(x=>'• '+esc(x.name)).join('<br>')+'</div>'+(e.status==='pendaftaran'?'<div class="flex flex-wrap gap-2"><button data-close="'+e.event_id+'" data-format="gugur" class="btn">Tutup · Sistem Gugur</button><button data-close="'+e.event_id+'" data-format="liga" class="btn">Tutup · Sistem Liga</button></div>':'<p class="text-xs text-emerald-800">Format: '+esc(e.competition_format||'—')+'</p>')+'</article>').join('');
+ root.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('Tutup pendaftaran dan tetapkan sistem '+b.dataset.format+'?'))return;b.disabled=true;try{const d=await rpc('adu_cerdas_close_event',{p_event_id:b.dataset.close,p_format:b.dataset.format});alert('Pendaftaran ditutup. '+d.entries+' pendaftar tercatat.');await refreshEvents();}catch(e){alert(e.message);b.disabled=false;}}));
+}
+$('event-create').addEventListener('click',async()=>{
+ const title=$('event-title').value.trim(),type=$('event-type').value,deadline=$('event-deadline').value;
+ if(!title||!deadline){$('event-message').textContent='Lengkapi nama dan batas pendaftaran.';return;}
+ $('event-create').disabled=true;try{await rpc('adu_cerdas_create_event',{p_title:title,p_event_type:type,p_deadline:new Date(deadline).toISOString()});$('event-message').textContent='Pendaftaran berhasil dibuka.';$('event-title').value='';await refreshEvents();}catch(e){$('event-message').textContent=e.message;}finally{$('event-create').disabled=false;}
+});
+
 async function refreshMatches(){try{matchRows=await rpc('adu_cerdas_teacher_list_matches')||[];renderMatches();}catch(e){$('match-list').textContent='Gagal memuat: '+e.message;}}
 async function startMatch(id,button){if(!confirm('Mulai pertandingan ini sekarang? Setelah dimulai, kedua sangga akan menjawab 20 soal.'))return;button.disabled=true;button.textContent='Memulai...';try{await rpc('adu_cerdas_start_match',{p_match_id:id});await refreshMatches();}catch(e){button.disabled=false;button.textContent='Mulai 20 Soal';alert('Pertandingan belum dapat dimulai: '+e.message);}}
 $('create').addEventListener('click',async()=>{
@@ -85,8 +105,9 @@ $('refresh').addEventListener('click',refreshMatches);
   $('base-name').textContent='Pangkalan: '+data.nama_pangkalan;
   const opts=(data.sanggas||[]).map(s=>'<option value="'+esc(s.id_sangga)+'">'+esc(s.nama_sangga)+' · '+esc(s.jenis_kelamin)+'</option>').join('');
   $('sangga-a').insertAdjacentHTML('beforeend',opts);$('sangga-b').insertAdjacentHTML('beforeend',opts);
-  $('loading').classList.add('hidden');$('app').classList.remove('hidden');await refreshMatches();
-  setInterval(refreshMatches,7000);
+  $('loading').classList.add('hidden');$('app').classList.remove('hidden');await refreshMatches();await refreshEvents();
+  const min=new Date(Date.now()+60*60*1000);$('event-deadline').value=new Date(min.getTime()-min.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  setInterval(()=>{refreshMatches();refreshEvents();},10000);
  }catch(e){deny('Tidak dapat membuka pengelolaan pertandingan: '+e.message);}
 })();
 </script>
