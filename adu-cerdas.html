@@ -96,7 +96,7 @@ function renderQuestion(){
  $('progress-bar').style.width=((index+1)/20*100)+'%';$('difficulty').textContent='Kesulitan: '+q.difficulty;
  $('prompt').textContent=q.prompt;$('choices').innerHTML='';
  q.options.forEach((option,i)=>{const b=document.createElement('button');b.className='choice';b.innerHTML='<span class="w-7 h-7 shrink-0 rounded-full bg-amber-100 text-amber-900 font-black flex items-center justify-center">'+String.fromCharCode(65+i)+'</span><span></span>';b.querySelector('span:last-child').textContent=option;b.addEventListener('click',()=>selectAnswer(i,b));$('choices').appendChild(b);});
- $('next').disabled=true;$('next').textContent=index===19?'Selesaikan →':'Soal Berikutnya →';$('answered').textContent=answers.length+' dari 20 dijawab';updateTimer();
+ $('next').disabled=true;$('next').textContent=index===19?'Selesaikan →':'Soal Berikutnya →';$('answered').textContent=answers.filter(Boolean).length+' dari 20 dijawab';updateTimer();
  timerId=setInterval(()=>{seconds--;updateTimer();if(seconds<=0){clearInterval(timerId);advance();}},1000);
 }
 function updateTimer(){$('timer').textContent=seconds+' detik';$('timer').className='text-sm font-black '+(seconds<=8?'text-red-700':'text-amber-900');}
