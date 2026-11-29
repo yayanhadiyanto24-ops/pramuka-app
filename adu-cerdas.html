@@ -37,18 +37,18 @@ header{background:linear-gradient(115deg,#21140d,#60402a 55%,#2b1b12);color:#fff
    <div class="grid grid-cols-3 gap-2 mt-5">
     <div class="rounded-xl bg-amber-50 p-3 text-center"><b class="block text-xl text-amber-950">20</b><span class="text-xs text-slate-500">Soal</span></div>
     <div class="rounded-xl bg-amber-50 p-3 text-center"><b class="block text-xl text-amber-950">2.000</b><span class="text-xs text-slate-500">Nilai maksimal</span></div>
-    <div class="rounded-xl bg-amber-50 p-3 text-center"><b class="block text-xl text-amber-950">30 dtk</b><span class="text-xs text-slate-500">Per soal</span></div>
+    <div class="rounded-xl bg-amber-50 p-3 text-center"><b class="block text-xl text-amber-950">30 dtk</b><span class="text-xs text-slate-500">Waktu individu</span></div>
    </div>
   </div>
   <div class="grid md:grid-cols-2 gap-4">
    <article class="panel p-5 border-2 border-amber-400">
     <div class="text-3xl">🧠</div><h3 class="font-black text-xl text-amber-950 mt-2">Mode Individu</h3>
-    <p class="text-sm text-slate-600 mt-1 min-h-12">Jawab 20 soal secara mandiri. Hasil permainan tersimpan di akun dan dapat dipantau sesuai kewenangan.</p>
+    <p class="text-sm text-slate-600 mt-1 min-h-12">Jawab 20 soal secara mandiri. Waktu 30 detik per soal. Hasil tersimpan di akun dan dapat dipantau Pembina sesuai kewenangan.</p>
     <button id="start-individual" class="btn w-full mt-4">Mulai Adu Cerdas</button>
    </article>
    <article class="panel p-5 border-2 border-amber-400">
     <div class="text-3xl">🤝</div><h3 class="font-black text-xl text-amber-950 mt-2">Mode Antarsangga</h3>
-    <p class="text-sm text-slate-600 mt-1 min-h-12">Bertanding dua sangga dari pangkalan yang sama. Anggota berdiskusi dan voting; kapten mengunci jawaban akhir.</p>
+    <p class="text-sm text-slate-600 mt-1 min-h-12">Bertanding dua sangga dari pangkalan yang sama. Waktu 45 detik per soal. Anggota berdiskusi dan voting; kapten mengunci jawaban akhir.</p>
     <button id="open-team-mode" class="btn w-full mt-4">Masuk Mode Antarsangga</button>
    </article>
   </div>
@@ -151,7 +151,7 @@ function teamMessage(msg){$('team-home-message').textContent=msg||'';}
 async function rpc(name,args={}){const {data,error}=await sb.rpc(name,args);if(error)throw error;return data;}
 async function createMatch(){teamMessage('Membuat ruang...');try{const d=await rpc('adu_cerdas_create_match');matchId=d.match_id;await loadMatch();}catch(e){teamMessage(e.message);}}
 async function joinMatch(){const code=$('join-code').value.trim().toUpperCase();if(code.length!==6){teamMessage('Masukkan kode undangan 6 karakter.');return;}teamMessage('Memeriksa kode...');try{const d=await rpc('adu_cerdas_join_match',{p_invite_code:code});matchId=d.match_id;await loadMatch();}catch(e){teamMessage(e.message);}}
-async function loadMatch(){if(!matchId)return;try{matchState=await rpc('adu_cerdas_get_match_state',{p_match_id:matchId});renderMatch();if(!matchPoll)matchPoll=setInterval(async()=>{if(matchId){try{matchState=await rpc('adu_cerdas_get_match_state',{p_match_id:matchId});renderMatch();}catch(e){console.warn(e);}}},2500);}catch(e){teamMessage(e.message);}}
+async function loadMatch(){if(!matchId)return;try{matchState=await rpc('adu_cerdas_get_match_state',{p_match_id:matchId});renderMatch();if(!matchPoll)matchPoll=setInterval(async()=>{if(matchId){try{matchState=await rpc('adu_cerdas_get_match_state',{p_match_id:matchId});renderMatch();}catch(e){console.warn(e);if(/bukan peserta ruang|ruang tidak ditemukan|not found/i.test(e.message||'')){stopMatchPolling();showOnly('team-home');teamMessage('Ruang pertandingan telah ditutup atau tidak tersedia.');}}}},2500);}catch(e){teamMessage(e.message);}}
 function renderMatch(){
  const st=matchState;if(!st)return;
  $('invite-code-display').textContent=st.invite_code;
