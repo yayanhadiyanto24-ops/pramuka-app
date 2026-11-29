@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RUANG TEGAK · Monitoring Game Penegak</title>
+<title>RUANG TEGAK · Monitoring Tangga Prestasi Penegak</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
@@ -23,7 +23,7 @@ td,th{padding:11px 12px;text-align:left;border-bottom:1px solid #eee6d9;vertical
  <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
   <div class="flex items-center gap-3 min-w-0">
    <img src="https://bopxmtxfrlrnywwhywne.supabase.co/storage/v1/object/public/ruang-tegak-brand/brand/logo.png" alt="Logo Ruang Tegak" class="w-12 h-12 object-contain">
-   <div><div class="text-xs tracking-[.22em] font-black text-amber-200">RUANG TEGAK</div><h1 class="text-lg sm:text-xl font-black">MONITORING GAME PENEGAK</h1><p id="role-label" class="text-xs text-amber-100">Riwayat dan hasil permainan</p></div>
+   <div><div class="text-xs tracking-[.22em] font-black text-amber-200">RUANG TEGAK</div><h1 class="text-lg sm:text-xl font-black">MONITORING TANGGA PRESTASI</h1><p id="role-label" class="text-xs text-amber-100">Riwayat dan hasil permainan</p></div>
   </div>
   <div class="flex gap-2 flex-wrap">
    <a href="belajar.html" class="rounded-lg border border-amber-200/50 px-3 py-2 text-xs font-bold">Belajar & SKU</a>
@@ -126,7 +126,7 @@ $('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.
   currentRole=account.role;
   if(!['peserta_didik','pembina','admin_utama'].includes(currentRole)){showDenied('Halaman ini hanya tersedia untuk Peserta Didik, Pembina, dan Admin Utama.');return;}
   $('role-label').textContent=currentRole==='pembina'?'Ruang Pembina · Hanya peserta dalam lingkup pembinaan':currentRole==='admin_utama'?'Admin Utama · Rekap seluruh Kwarcab':'Peserta Didik · Riwayat permainan pribadi';
-  $('page-heading').textContent=currentRole==='pembina'?'Monitoring Game Penegak':currentRole==='admin_utama'?'Rekap Game Penegak Kwarcab':'Riwayat Game Saya';
+  $('page-heading').textContent=currentRole==='pembina'?'Monitoring Tangga Prestasi Penegak':currentRole==='admin_utama'?'Rekap Game Penegak Kwarcab':'Riwayat Game Saya';
   $('scope-note').textContent=currentRole==='pembina'?'Menampilkan hasil peserta yang dapat dipantau sesuai pangkalan dan penugasan Pembina.':currentRole==='admin_utama'?'Menampilkan hasil permainan peserta didik di seluruh Kwarcab Cianjur.':'Menampilkan hasil permainan yang tersimpan pada akun Anda.';
   $('loading').classList.add('hidden');$('content').classList.remove('hidden');
   await loadResults();
