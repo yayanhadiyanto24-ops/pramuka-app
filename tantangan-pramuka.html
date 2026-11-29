@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RUANG TEGAK · Tantangan Pramuka Garuda</title>
+    <title>RUANG TEGAK · Tangga Prestasi Penegak</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -330,7 +330,7 @@
                 </div>
 
                 <button onclick="startGame()" class="btn-scout-gold w-full sm:w-auto px-10 py-4 rounded-2xl font-display font-black text-base sm:text-lg uppercase tracking-wider">
-                    MULAI TANTANGAN PRAMUKA ▶
+                    MULAI TANGGA PRESTASI ▶
                 </button>
             </div>
         </section>
@@ -508,7 +508,7 @@
                     </div>
 
                     <p id="cert-reason" class="text-xs sm:text-sm text-stone-700 max-w-lg mx-auto mt-1 mb-4">
-                        Telah menyelesaikan tantangan wawasan kepramukaan dan berhasil mencapai peringkat:
+                        Telah menuntaskan Tangga Prestasi Penegak dan berhasil mencapai jenjang:
                     </p>
 
                     <!-- Kotak Pencapaian Utama -->
@@ -653,7 +653,7 @@
 
     <!-- Footer -->
     <footer class="relative z-10 text-center py-2 text-[11px] text-amber-200/50">
-        Satyaku Kudarmakan, Darmaku Kubaktikan • Tantangan Pramuka RUANG TEGAK
+        Satyaku Kudarmakan, Darmaku Kubaktikan • Tangga Prestasi Penegak RUANG TEGAK
         <div class="mt-1 text-[9px] text-amber-200/40">Rujukan materi: SKU Penegak (SK Kwarnas 198/2011; Panduan SK Kwarnas 199/2011) dan Petunjuk SKK/TKK (SK Kwarnas 134/KN/76; SK Kwarnas 132/1979).</div>
     </footer>
 
@@ -2269,20 +2269,20 @@
 
             if (reasonType === 'garuda') {
                 achieved = PRIZE_LADDER[14];
-                headline = "PIAGAM PENCAPAIAN TANTANGAN PENEGAK";
-                reasonDesc = "Luar biasa! Telah menuntaskan seluruh 50 tantangan Penegak hingga tahap tertinggi dalam permainan:";
+                headline = "PIAGAM PENCAPAIAN TANGGA PRESTASI PENEGAK";
+                reasonDesc = "Luar biasa! Telah menuntaskan seluruh 50 soal Tangga Prestasi Penegak hingga jenjang tertinggi:";
             } else if (reasonType === 'walkaway') {
                 achieved = PRIZE_LADDER[state.currentLevelIndex - 1];
                 headline = "PIAGAM PENGHARGAAN PRAMUKA";
                 reasonDesc = "Mengambil keputusan untuk berhenti dan mengamankan peringkat permainan:";
             } else if (reasonType === 'timeout') {
                 achieved = getSafeHavenAchievement(state.currentLevelIndex);
-                headline = "SERTIFIKAT TANTANGAN PRAMUKA";
+                headline = "SERTIFIKAT TANGGA PRESTASI PENEGAK";
                 reasonDesc = "Waktu menjawab habis. Peringkat disesuaikan dengan tahap terakhir yang telah dituntaskan:";
             } else {
                 achieved = getSafeHavenAchievement(state.currentLevelIndex);
-                headline = "SERTIFIKAT TANTANGAN PRAMUKA";
-                reasonDesc = "Tantangan terhenti pada pertanyaan tersebut. Peringkat disesuaikan dengan tahap terakhir yang telah dituntaskan:";
+                headline = "SERTIFIKAT TANGGA PRESTASI PENEGAK";
+                reasonDesc = "Perjalanan berhenti pada pertanyaan tersebut. Pencapaian disesuaikan dengan jenjang terakhir yang telah dituntaskan:";
             }
 
             const usedLifelinesCount = [
