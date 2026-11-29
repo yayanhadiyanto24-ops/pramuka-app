@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RUANG TEGAK · Monitoring Game Penegak</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{--brown:#3b2619;--gold:#ffd400;--red:#c62828}
+body{background:#f7f2e9;color:#29231d}
+header{background:linear-gradient(115deg,#24150e,#60402a 55%,#2b1b12);color:#fff;border-bottom:6px solid var(--red);box-shadow:0 6px 20px #2b1b1222}
+.panel{background:#fff;border:1px solid #e9ddc9;border-radius:16px;box-shadow:0 5px 18px #3b26190d}
+.btn{background:linear-gradient(115deg,#d99c00,#ffd400 48%,#e3ad00);color:#261b0b;font-weight:800;border-radius:10px;padding:9px 13px}
+.pill{display:inline-block;border-radius:999px;padding:3px 9px;background:#fff2bd;color:#5a3b12;font-size:11px;font-weight:800}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#765235;background:#faf5e9}
+td,th{padding:11px 12px;text-align:left;border-bottom:1px solid #eee6d9;vertical-align:top}
+@media(max-width:640px){td,th{padding:9px 8px;font-size:12px}}
+</style>
+</head>
+<body class="min-h-screen">
+<header class="px-4 py-4">
+ <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+  <div class="flex items-center gap-3 min-w-0">
+   <img src="https://bopxmtxfrlrnywwhywne.supabase.co/storage/v1/object/public/ruang-tegak-brand/brand/logo.png" alt="Logo Ruang Tegak" class="w-12 h-12 object-contain">
+   <div><div class="text-xs tracking-[.22em] font-black text-amber-200">RUANG TEGAK</div><h1 class="text-lg sm:text-xl font-black">MONITORING GAME PENEGAK</h1><p id="role-label" class="text-xs text-amber-100">Riwayat dan hasil permainan</p></div>
+  </div>
+  <div class="flex gap-2 flex-wrap">
+   <a href="belajar.html" class="rounded-lg border border-amber-200/50 px-3 py-2 text-xs font-bold">Belajar & SKU</a>
+   <a href="tantangan-pramuka.html" class="rounded-lg border border-amber-200/50 px-3 py-2 text-xs font-bold">Tangga Prestasi</a>
+   <button id="logout" class="rounded-lg bg-white/10 px-3 py-2 text-xs font-bold">Keluar</button>
+  </div>
+ </div>
+</header>
+<main class="max-w-6xl mx-auto p-4 md:p-6 space-y-5">
+ <section id="loading" class="panel p-5 text-center text-sm">Memeriksa sesi akun dan memuat hasil permainan...</section>
+ <section id="denied" class="hidden panel p-5 text-center"><h2 class="font-black text-lg">Akses tidak tersedia</h2><p id="denied-msg" class="text-sm text-slate-600 mt-2">Silakan masuk melalui akun RUANG TEGAK yang aktif.</p><a href="belajar.html" class="btn inline-block mt-4">Kembali ke RUANG TEGAK</a></section>
+ <section id="content" class="hidden space-y-5">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+   <div><h2 id="page-heading" class="text-xl font-black text-amber-950">Hasil Tangga Prestasi Penegak</h2><p id="scope-note" class="text-sm text-slate-600 mt-1">Data permainan yang tersimpan pada akun.</p></div>
+   <button id="refresh" class="btn">↻ Muat Ulang</button>
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+   <div class="panel p-4"><p class="text-xs text-slate-500">Total permainan</p><p id="sum-games" class="text-2xl font-black text-amber-950 mt-1">0</p></div>
+   <div class="panel p-4"><p class="text-xs text-slate-500">Rata-rata akurasi</p><p id="sum-accuracy" class="text-2xl font-black text-amber-950 mt-1">0%</p></div>
+   <div class="panel p-4"><p class="text-xs text-slate-500">Jawaban benar terbanyak</p><p id="sum-best" class="text-2xl font-black text-amber-950 mt-1">0/50</p></div>
+   <div class="panel p-4"><p class="text-xs text-slate-500">Peserta tercatat</p><p id="sum-students" class="text-2xl font-black text-amber-950 mt-1">0</p></div>
+  </div>
+  <div class="panel p-4 space-y-3">
+   <div class="flex flex-wrap gap-2 items-center justify-between">
+    <div><h3 class="font-extrabold text-amber-950">Riwayat Permainan</h3><p class="text-xs text-slate-500">Maksimal 500 hasil terbaru ditampilkan.</p></div>
+    <input id="search" type="search" placeholder="Cari nama peserta / pangkalan..." class="border rounded-lg px-3 py-2 text-sm w-full sm:w-72">
+   </div>
+   <p id="message" class="text-sm text-slate-600" role="status"></p>
+   <div class="overflow-x-auto">
+    <table class="w-full min-w-[760px]">
+     <thead><tr><th>Peserta / Pangkalan</th><th>Waktu</th><th>Benar</th><th>Akurasi</th><th>Pencapaian</th><th>Mode</th></tr></thead>
+     <tbody id="results-body"><tr><td colspan="6" class="text-center text-slate-500">Belum ada hasil.</td></tr></tbody>
+    </table>
+   </div>
+   <div id="mobile-results" class="sm:hidden space-y-3"></div>
+  </div>
+  <p class="text-xs text-slate-500 leading-relaxed">Catatan: hasil ini merupakan catatan aktivitas belajar dan motivasi. Hasil permainan bukan penetapan kelulusan atau pengesahan SKU. Pengujian SKU tetap dilakukan Pembina secara perorangan.</p>
+ </section>
+</main>
+<script>
+const SUPABASE_URL='https://bopxmtxfrlrnywwhywne.supabase.co';
+const SUPABASE_KEY='sb_publishable_cVuaKtOM6yrSsQr1MNmzFg_HUv8mxw0';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'sb-bopxmtxfrlrnywwhywne-auth-token'}});
+let currentRole='',allRows=[];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate=v=>new Date(v).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
+function showDenied(msg){$('loading').classList.add('hidden');$('content').classList.add('hidden');$('denied').classList.remove('hidden');$('denied-msg').textContent=msg;}
+async function loadResults(){
+ $('message').textContent='Memuat data...';
+ const {data:rows,error}=await sb.from('tangga_prestasi_results').select('*').order('completed_at',{ascending:false}).limit(500);
+ if(error)throw error;
+ allRows=rows||[];
+ const ids=[...new Set(allRows.map(r=>r.student_user_id))];
+ const bases=[...new Set(allRows.map(r=>r.id_pangkalan))];
+ let profiles=[],pangkalan=[];
+ if(ids.length){
+  const p=await sb.from('profil_peserta_didik').select('id_user,nama_lengkap,id_pangkalan,sangga,tingkatan').in('id_user',ids);
+  if(p.error)console.warn('Profil peserta tidak seluruhnya dapat dimuat:',p.error.message);else profiles=p.data||[];
+ }
+ if(bases.length){
+  const p=await sb.from('pangkalan').select('id_pangkalan,nama_pangkalan').in('id_pangkalan',bases);
+  if(p.error)console.warn('Nama pangkalan tidak seluruhnya dapat dimuat:',p.error.message);else pangkalan=p.data||[];
+ }
+ const profileMap=new Map(profiles.map(p=>[p.id_user,p]));
+ const baseMap=new Map(pangkalan.map(p=>[String(p.id_pangkalan),p.nama_pangkalan]));
+ allRows=allRows.map(r=>({...r,student:profileMap.get(r.student_user_id)||null,baseName:baseMap.get(String(r.id_pangkalan))||'Pangkalan'}));
+ $('sum-games').textContent=allRows.length;
+ $('sum-accuracy').textContent=allRows.length?Math.round(allRows.reduce((n,r)=>n+Number(r.accuracy_percent||0),0)/allRows.length)+'%':'0%';
+ $('sum-best').textContent=(allRows.reduce((m,r)=>Math.max(m,Number(r.correct_count||0)),0))+'/50';
+ $('sum-students').textContent=new Set(allRows.map(r=>r.student_user_id)).size;
+ $('message').textContent=allRows.length?'Menampilkan '+allRows.length+' hasil terbaru.':'Belum ada hasil permainan yang tersimpan.';
+ renderRows();
+}
+function renderRows(){
+ const term=$('search').value.trim().toLowerCase();
+ const rows=allRows.filter(r=>((r.student?.nama_lengkap||'Peserta')+' '+r.baseName+' '+(r.group_name||'')).toLowerCase().includes(term));
+ $('results-body').innerHTML=rows.length?rows.map(r=>{
+  const name=r.student?.nama_lengkap||'Peserta didik';
+  const mode=r.identity_mode==='akun'?'Individu':(r.identity_mode==='sangga'?'Sangga':'Ambalan');
+  const group=r.group_name?' · '+r.group_name:'';
+  return '<tr><td><b>'+esc(name)+'</b><div class="text-xs text-slate-500">'+esc(r.baseName)+'</div></td><td>'+esc(fmtDate(r.completed_at))+'</td><td><b>'+Number(r.correct_count)+'/50</b><div class="text-xs text-slate-500">'+Number(r.answered_count)+' dijawab</div></td><td>'+Number(r.accuracy_percent)+'%</td><td><span class="pill">'+esc(r.highest_level)+'</span></td><td>'+esc(mode+group)+'</td></tr>';
+ }).join(''):'<tr><td colspan="6" class="text-center text-slate-500">Tidak ada hasil yang sesuai.</td></tr>';
+ $('mobile-results').innerHTML=rows.map(r=>{
+  const mode=r.identity_mode==='akun'?'Individu':(r.identity_mode==='sangga'?'Sangga':'Ambalan');
+  return '<article class="rounded-xl border border-amber-100 p-3 bg-amber-50/50"><div class="flex justify-between gap-2"><b class="text-sm">'+esc(r.student?.nama_lengkap||'Peserta didik')+'</b><span class="pill">'+Number(r.correct_count)+'/50 benar</span></div><p class="text-xs text-slate-500 mt-1">'+esc(r.baseName)+' · '+esc(fmtDate(r.completed_at))+'</p><div class="flex flex-wrap items-center justify-between gap-2 mt-2"><span class="text-xs">Akurasi <b>'+Number(r.accuracy_percent)+'%</b></span><span class="pill">'+esc(r.highest_level)+'</span></div><p class="text-xs text-slate-500 mt-1">'+esc(mode+(r.group_name?' · '+r.group_name:''))+'</p></article>';
+ }).join('');
+}
+$('search').addEventListener('input',renderRows);
+$('refresh').addEventListener('click',()=>loadResults().catch(e=>$('message').textContent='Gagal memuat: '+e.message));
+$('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.href='index.html';});
+(async()=>{
+ try{
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session?.user){showDenied('Silakan masuk melalui RUANG TEGAK terlebih dahulu.');return;}
+  const {data:account,error}=await sb.from('users').select('role,status_akun').eq('id_user',session.user.id).maybeSingle();
+  if(error||!account){showDenied('Data akun tidak ditemukan. Silakan masuk kembali.');return;}
+  if(account.status_akun!=='aktif'){showDenied('Akun belum aktif. Hubungi Admin Utama.');return;}
+  currentRole=account.role;
+  if(!['peserta_didik','pembina','admin_utama'].includes(currentRole)){showDenied('Halaman ini hanya tersedia untuk Peserta Didik, Pembina, dan Admin Utama.');return;}
+  $('role-label').textContent=currentRole==='pembina'?'Ruang Pembina · Hanya peserta dalam lingkup pembinaan':currentRole==='admin_utama'?'Admin Utama · Rekap seluruh Kwarcab':'Peserta Didik · Riwayat permainan pribadi';
+  $('page-heading').textContent=currentRole==='pembina'?'Monitoring Game Penegak':currentRole==='admin_utama'?'Rekap Game Penegak Kwarcab':'Riwayat Game Saya';
+  $('scope-note').textContent=currentRole==='pembina'?'Menampilkan hasil peserta yang dapat dipantau sesuai pangkalan dan penugasan Pembina.':currentRole==='admin_utama'?'Menampilkan hasil permainan peserta didik di seluruh Kwarcab Cianjur.':'Menampilkan hasil permainan yang tersimpan pada akun Anda.';
+  $('loading').classList.add('hidden');$('content').classList.remove('hidden');
+  await loadResults();
+ }catch(e){console.error(e);showDenied('Data monitoring belum dapat dimuat: '+(e.message||'Kesalahan koneksi'));}
+})();
+</script>
+</body>
+</html>
