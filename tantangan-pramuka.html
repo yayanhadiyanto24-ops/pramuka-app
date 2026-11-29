@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RUANG TEGAK · Tantangan Pramuka Garuda</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -260,11 +261,23 @@
                 <!-- Form Pengaturan Pemain -->
                 <div class="bg-[#1a0d05]/90 border border-amber-600/40 rounded-2xl p-4 sm:p-6 mb-6 text-left space-y-4">
                     <div>
-                        <label for="player-name" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">
-                            Nama Peserta / Nama Regu / Sangga
-                        </label>
-                        <input type="text" id="player-name" maxlength="28" placeholder="Contoh: Regu Rajawali / Kak Budi"
+                        <label for="player-name" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">Nama Peserta (otomatis dari akun)</label>
+                        <input type="text" id="player-name" maxlength="50" placeholder="Memuat nama akun..."
                             class="w-full px-4 py-3 rounded-xl bg-[#2c170a] border-2 border-amber-600/60 text-amber-50 font-bold text-sm sm:text-base placeholder-amber-200/35 focus:outline-none focus:border-amber-400">
+                        <p id="account-name-status" class="text-[11px] text-amber-200/65 mt-1">Nama akan diambil dari akun RUANG TEGAK yang sedang login. Bisa disesuaikan.</p>
+                    </div>
+                    <div>
+                        <label for="identity-mode" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">Identitas yang ditampilkan</label>
+                        <select id="identity-mode" onchange="handleIdentityModeChange()" class="w-full px-4 py-3 rounded-xl bg-[#2c170a] border-2 border-amber-600/60 text-amber-50 font-bold text-sm focus:outline-none focus:border-amber-400">
+                            <option value="akun">Akun / Individu</option>
+                            <option value="sangga">Sangga</option>
+                            <option value="ambalan">Ambalan</option>
+                        </select>
+                    </div>
+                    <div id="group-name-box" class="hidden">
+                        <label id="group-name-label" for="group-name" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">Nama Sangga</label>
+                        <input type="text" id="group-name" maxlength="50" placeholder="Masukkan nama Sangga"
+                            class="w-full px-4 py-3 rounded-xl bg-[#2c170a] border-2 border-amber-600/60 text-amber-50 font-bold text-sm focus:outline-none focus:border-amber-400">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -320,7 +333,7 @@
                     </div>
                     <div class="bg-[#231207]/90 border border-amber-600/30 rounded-xl p-2.5">
                         <div class="text-base sm:text-lg">📊</div>
-                        <div class="text-[11px] text-amber-100/80 font-semibold">Musyawarah Regu</div>
+                        <div class="text-[11px] text-amber-100/80 font-semibold">Musyawarah Sangga</div>
                     </div>
                 </div>
 
@@ -340,8 +353,8 @@
                 <div class="scout-card rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
                         <div class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50">
-                            <span class="block text-[10px] uppercase tracking-wider text-amber-300 font-bold">Peserta / Regu</span>
-                            <span id="hud-player-name" class="font-display font-extrabold text-xs sm:text-sm text-white">Regu Rajawali</span>
+                            <span class="block text-[10px] uppercase tracking-wider text-amber-300 font-bold">Peserta / Sangga</span>
+                            <span id="hud-player-name" class="font-display font-extrabold text-xs sm:text-sm text-white">Sangga Rajawali</span>
                         </div>
                         <div>
                             <span id="hud-tier-badge" class="inline-block text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-900/90 border border-emerald-400/50 text-emerald-300">
@@ -386,7 +399,7 @@
                     <button id="lifeline-audience" onclick="useLifelineTroop()"
                         class="scout-card hover:border-amber-400 rounded-2xl p-2.5 sm:p-3 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 transition cursor-pointer group">
                         <span class="text-lg sm:text-xl group-hover:scale-110 transition">📊</span>
-                        <span class="text-[11px] sm:text-xs font-bold text-amber-100 text-center">Musyawarah Regu</span>
+                        <span class="text-[11px] sm:text-xs font-bold text-amber-100 text-center">Musyawarah Sangga</span>
                     </button>
                 </div>
 
@@ -499,7 +512,7 @@
                     <p class="text-xs sm:text-sm text-stone-700">Diberikan dengan bangga kepada:</p>
 
                     <div id="cert-player-name" class="font-serif-title font-black text-2xl sm:text-3xl text-amber-900 border-b-2 border-amber-800/40 inline-block px-6 py-1 my-2">
-                        Regu Rajawali
+                        Sangga Rajawali
                     </div>
 
                     <p id="cert-reason" class="text-xs sm:text-sm text-stone-700 max-w-lg mx-auto mt-1 mb-4">
@@ -571,12 +584,12 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL BANTUAN: MUSYAWARAH REGU ==================== -->
+    <!-- ==================== MODAL BANTUAN: MUSYAWARAH Sangga ==================== -->
     <div id="modal-troop" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
         <div class="scout-card rounded-3xl max-w-md w-full p-6 border-2 border-amber-400">
             <div class="text-center mb-4">
                 <span class="text-3xl">📊</span>
-                <h3 class="font-display font-black text-lg sm:text-xl text-amber-300 mt-1">Hasil Musyawarah Regu</h3>
+                <h3 class="font-display font-black text-lg sm:text-xl text-amber-300 mt-1">Hasil Musyawarah Sangga</h3>
                 <p class="text-xs text-amber-200/75">Voting seluruh anggota pasukan/sangga</p>
             </div>
 
@@ -620,7 +633,7 @@
                 <li><b>3 Bantuan Khas Pramuka:</b>
                     <br>• <b>50:50 (Sandi Setengah):</b> Menghapus 2 pilihan salah.
                     <br>• <b>Tanya Kakak Pembina:</b> Mendapat petunjuk dari pembina.
-                    <br>• <b>Musyawarah Regu:</b> Melihat persentase pilihan anggota regu.
+                    <br>• <b>Musyawarah Sangga:</b> Melihat persentase pilihan anggota Sangga.
                 </li>
                 <li><b>Berhenti (Walk Away):</b> Mulai Level 2 ke atas, kamu boleh memilih berhenti kapan saja untuk membawa pulang hadiah terakhir dengan aman.</li>
             </ul>
@@ -760,9 +773,9 @@
                 {
                     cat: "Satuan Pramuka",
                     q: "Kelompok kecil dalam Pramuka Siaga yang terdiri atas 6 sampai 8 anak disebut...",
-                    options: ["Regu", "Barung", "Sangga", "Reka"],
+                    options: ["Sangga", "Barung", "Sangga", "Reka"],
                     answer: 1,
-                    info: "Satuan terkecil: Siaga = Barung, Penggalang = Regu, Penegak = Sangga, Pandega = Reka."
+                    info: "Satuan terkecil: Siaga = Barung, Penggalang = Sangga, Penegak = Sangga, Pandega = Reka."
                 },
                 {
                     cat: "Kompas & Arah Mata Angin",
@@ -934,7 +947,7 @@
                 },
                 {
                     cat: "Struktur Penggalang",
-                    q: "Gabungan dari 3 sampai 4 Regu dalam Pramuka Penggalang disebut...",
+                    q: "Gabungan dari 3 sampai 4 Sangga dalam Pramuka Penggalang disebut...",
                     options: ["Perindukan", "Pasukan", "Ambalan", "Racana"],
                     answer: 1,
                     info: "Satuan besar: Siaga = Perindukan, Penggalang = Pasukan, Penegak = Ambalan, Pandega = Racana."
@@ -1523,7 +1536,9 @@
            4. STATE PERMAINAN GLOBAL
            ========================================================================= */
         let state = {
-            playerName: "Regu Rajawali",
+            playerName: "",
+            identityMode: "akun",
+            groupName: "",
             timedMode: true,
             timerDuration: 45,
             timeLeft: 45,
@@ -1649,12 +1664,89 @@
             });
         }
 
+        function handleIdentityModeChange() {
+            const mode = document.getElementById('identity-mode').value;
+            const box = document.getElementById('group-name-box');
+            const label = document.getElementById('group-name-label');
+            const input = document.getElementById('group-name');
+            state.identityMode = mode;
+            if (mode === 'akun') {
+                box.classList.add('hidden');
+                input.required = false;
+            } else {
+                box.classList.remove('hidden');
+                label.textContent = mode === 'sangga' ? 'Nama Sangga' : 'Nama Ambalan';
+                input.placeholder = mode === 'sangga' ? 'Contoh: Sangga Garuda' : 'Contoh: Ambalan Soeria Atmadja';
+                input.required = true;
+            }
+        }
+
+        async function loadLoggedInParticipant() {
+            const nameInput = document.getElementById('player-name');
+            const status = document.getElementById('account-name-status');
+            try {
+                const client = window.supabase.createClient(
+                    'https://bopxmtxfrlrnywwhywne.supabase.co',
+                    'sb_publishable_cVuaKtOM6yrSsQr1MNmzFg_HUv8mxw0',
+                    { auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage, storageKey: 'sb-bopxmtxfrlrnywwhywne-auth-token' } }
+                );
+                const { data: sessionData } = await client.auth.getSession();
+                const user = sessionData?.session?.user;
+                if (!user) {
+                    status.textContent = 'Belum menemukan sesi login. Silakan masuk ke RUANG TEGAK terlebih dahulu; nama dapat diisi manual.';
+                    nameInput.placeholder = 'Masukkan nama peserta';
+                    return;
+                }
+                let accountName = user.user_metadata?.full_name || user.user_metadata?.nama_lengkap || '';
+                if (user.id) {
+                    const { data: profile } = await client.from('profil_peserta_didik')
+                        .select('nama_lengkap,sangga,id_pangkalan,jenis_kelamin')
+                        .eq('id_user', user.id).maybeSingle();
+                    if (profile) {
+                        accountName = profile.nama_lengkap || accountName;
+                        if (profile.sangga) document.getElementById('group-name').value = profile.sangga;
+                        if (profile.id_pangkalan) {
+                            const { data: base } = await client.from('pangkalan')
+                                .select('nama_ambalan_putra,nama_ambalan_putri')
+                                .eq('id_pangkalan', profile.id_pangkalan).maybeSingle();
+                            const ambalan = profile.jenis_kelamin === 'L' ? base?.nama_ambalan_putra : base?.nama_ambalan_putri;
+                            if (ambalan) document.getElementById('group-name').dataset.ambalan = ambalan;
+                        }
+                    }
+                }
+                if (accountName) {
+                    nameInput.value = accountName;
+                    status.textContent = 'Nama akun berhasil dimuat. Silakan pilih identitas Akun, Sangga, atau Ambalan.';
+                } else {
+                    status.textContent = 'Akun terdeteksi, tetapi nama profil belum tersedia. Silakan isi nama peserta.';
+                }
+            } catch (error) {
+                status.textContent = 'Nama akun belum dapat dimuat. Pastikan sudah login dan koneksi internet tersedia.';
+                nameInput.placeholder = 'Masukkan nama peserta';
+            }
+        }
+
         function startGame() {
             audio.ensureContext();
             audio.playLifeline();
 
             const rawName = document.getElementById('player-name').value.trim();
-            state.playerName = rawName || "Regu Rajawali";
+            const mode = document.getElementById('identity-mode').value;
+            const groupNameInput = document.getElementById('group-name');
+            const groupName = mode === 'ambalan' && !groupNameInput.value.trim()
+                ? (groupNameInput.dataset.ambalan || '') : groupNameInput.value.trim();
+            if (!rawName) {
+                alert('Nama peserta harus diisi. Silakan login atau isi nama secara manual.');
+                return;
+            }
+            if (mode !== 'akun' && !groupName) {
+                alert('Nama ' + (mode === 'sangga' ? 'Sangga' : 'Ambalan') + ' harus diisi.');
+                groupNameInput.focus();
+                return;
+            }
+            state.playerName = rawName;
+            state.identityMode = mode;
+            state.groupName = groupName;
             state.currentLevelIndex = 0;
             state.sessionQuestions = buildSessionQuestions();
             state.selectedOptionIndex = null;
@@ -1664,7 +1756,8 @@
             state.correctCount = 0;
             state.totalAnswered = 0;
 
-            document.getElementById('hud-player-name').textContent = state.playerName;
+            const identityText = mode === 'akun' ? 'Akun / Individu' : (mode === 'sangga' ? 'Sangga: ' : 'Ambalan: ') + groupName;
+            document.getElementById('hud-player-name').textContent = state.playerName + ' · ' + identityText;
             resetLifelinesUI();
             switchScreen('screen-game');
             renderLadder();
@@ -1990,7 +2083,7 @@
             openModal('modal-coach');
         }
 
-        // Bantuan 3: Musyawarah Regu (Ask the Audience)
+        // Bantuan 3: Musyawarah Sangga (Ask the Audience)
         function useLifelineTroop() {
             if (state.lifelines.troop || state.isAnswerLocked) return;
             state.lifelines.troop = true;
@@ -2004,7 +2097,7 @@
             const level = state.currentLevelIndex + 1;
             const activeIndices = [0, 1, 2, 3].filter(i => !state.eliminatedIndices.includes(i));
 
-            // Hitung distribusi persentase voting regu
+            // Hitung distribusi persentase voting Sangga
             const percentages = [0, 0, 0, 0];
             const baseCorrect = level <= 5 ? 68 : level <= 10 ? 54 : 42;
             const correctPct = baseCorrect + Math.floor(Math.random() * 14);
@@ -2116,7 +2209,7 @@
                 : 0;
 
             document.getElementById('cert-headline').textContent = headline;
-            document.getElementById('cert-player-name').textContent = state.playerName;
+            document.getElementById('cert-player-name').textContent = state.playerName + (state.identityMode === 'akun' ? '' : '\n' + (state.identityMode === 'sangga' ? 'Sangga: ' : 'Ambalan: ') + state.groupName);
             document.getElementById('cert-reason').textContent = reasonDesc;
             document.getElementById('cert-rank-achieved').textContent = achieved.rank;
             document.getElementById('cert-prize-achieved').textContent = achieved.prize;
@@ -2155,6 +2248,7 @@
             audio.stopBgm();
             switchScreen('screen-start');
         }
+        loadLoggedInParticipant();
     </script>
 </body>
 </html>
