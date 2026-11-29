@@ -475,7 +475,7 @@
                 </div>
             </div>
 
-            <!-- KOLOM KANAN (4 Kolom di Desktop): Tangga 15 Level Pencapaian Penegak -->
+            <!-- KOLOM KANAN (4 Kolom di Desktop): Tangga 50 Level Pencapaian Penegak -->
             <aside class="lg:col-span-4 scout-card rounded-2xl p-3 sm:p-4">
                 <div class="flex items-center justify-between border-b border-amber-500/30 pb-2 mb-2.5">
                     <h4 class="font-display font-extrabold text-xs sm:text-sm uppercase tracking-wider text-amber-300">
@@ -485,7 +485,7 @@
                 </div>
 
                 <div id="ladder-list" class="flex flex-col gap-1">
-                    <!-- 15 Level dirender terbalik (15 di atas -> 1 di bawah) melalui JS -->
+                    <!-- 50 Level dirender terbalik (50 di atas -> 1 di bawah) melalui JS -->
                 </div>
             </aside>
         </section>
@@ -667,7 +667,7 @@
 
     <script>
         /* =========================================================================
-           1. TANGGA 15 LEVEL PENCAPAIAN KHUSUS PRAMUKA PENEGAK
+           1. TANGGA 50 LEVEL PENCAPAIAN KHUSUS PRAMUKA PENEGAK
            ========================================================================= */
         const PRIZE_LADDER = [
             { level: 1, tier: "PENEGAK", rank: "Tamu Ambalan", prize: "Soal 1/10", safe: false, difficulty: "easy" },
@@ -1642,7 +1642,7 @@
             timerDuration: 45,
             timeLeft: 45,
             timerId: null,
-            currentLevelIndex: 0, // 0 sampai 14 (untuk Level 1 sampai 15)
+            currentLevelIndex: 0, // 0 sampai 49 (untuk Level 1 sampai 50)
             sessionQuestions: [],
             selectedOptionIndex: null,
             isAnswerLocked: false,
@@ -1725,7 +1725,7 @@
         }
 
         /* =========================================================================
-           6. MEMULAI PERMAINAN & MENYUSUN 15 SOAL BERJENJANG
+           6. MEMULAI PERMAINAN & MENYUSUN 50 SOAL BERJENJANG
            ========================================================================= */
         function shuffleArray(arr) {
             const copy = [...arr];
@@ -1878,7 +1878,7 @@
             const list = document.getElementById('ladder-list');
             list.innerHTML = '';
 
-            // Render dari Level 15 di atas ke Level 1 di bawah
+            // Render dari Level 50 di atas ke Level 1 di bawah
             for (let i = PRIZE_LADDER.length - 1; i >= 0; i--) {
                 const item = PRIZE_LADDER[i];
                 const isCurrent = i === state.currentLevelIndex;
@@ -2065,7 +2065,7 @@
                 correctBtn.classList.add('state-correct');
 
                 if (state.currentLevelIndex === PRIZE_LADDER.length - 1) {
-                    // MENANG LEVEL 15 - PRAMUKA GARUDA!
+                    // MENANG LEVEL 50 - PRAMUKA GARUDA!
                     audio.playVictoryFanfare();
                     setTimeout(() => {
                         endGameWithResult('garuda');
@@ -2165,10 +2165,10 @@
                     dialogue = `"Salam Pramuka, ${state.playerName}! Itu materi dasar kepramukaan yang sering kita latih di gugus depan. Kakak sangat yakin jawabannya adalah ${letters[suggestedIdx]} (${qData.options[suggestedIdx]})."`;
                 } else if (level <= 30) {
                     confidenceText = "85% Cukup Yakin";
-                    dialogue = `"Salam Pramuka! Kalau kakak ingat materi latihan penggalang kemarin, jawaban yang paling tepat mengarah ke opsi ${letters[suggestedIdx]}: ${qData.options[suggestedIdx]}."`;
+                    dialogue = `"Salam Pramuka! Kalau kakak mengingat materi pembinaan Penegak, jawaban yang paling tepat mengarah ke opsi ${letters[suggestedIdx]}: ${qData.options[suggestedIdx]}."`;
                 } else {
                     confidenceText = "75% Yakin";
-                    dialogue = `"Wah, ini soal tingkat penegak/pandega yang cukup menantang! Berdasarkan literatur Kwarnas, kakak cenderung memilih ${letters[suggestedIdx]} (${qData.options[suggestedIdx]})."`;
+                    dialogue = `"Wah, ini soal tingkat Penegak yang cukup menantang! Berdasarkan literatur Kwarnas, kakak cenderung memilih ${letters[suggestedIdx]} (${qData.options[suggestedIdx]})."`;
                 }
             } else {
                 const candidates = [0, 1, 2, 3].filter(i => i !== qData.answer && !state.eliminatedIndices.includes(i));
@@ -2259,7 +2259,7 @@
         }
 
         function getSafeHavenAchievement(failedLevelIndex) {
-            // Titik aman berada di akhir setiap tahap: level 3, 6, 9, 12, dan 15.
+            // Titik aman berada di akhir setiap tahap: level 10, 20, 30, 40, dan 50.
             if (failedLevelIndex < 10) return PRIZE_LADDER[0];
             if (failedLevelIndex < 20) return PRIZE_LADDER[9];
             if (failedLevelIndex < 30) return PRIZE_LADDER[19];
