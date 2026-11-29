@@ -551,9 +551,6 @@ header #appCreatorCredit{grid-area:credit!important}
    <button class="tab rounded-lg bg-white px-4 py-2 text-sm font-semibold" data-tab="profile">Lengkapi Profil</button>
    <button class="tab rounded-lg bg-white px-4 py-2 text-sm font-semibold" data-tab="sku">Materi SKU</button>
    <button id="monitorTab" class="tab hidden rounded-lg bg-white px-4 py-2 text-sm font-semibold" data-tab="pantau">Kesiapan SKU</button>
-   <a id="monitorTanggaLink" href="monitoring-game.html" class="tab hidden rounded-lg px-4 py-2 text-sm font-extrabold border border-amber-400 bg-amber-100 text-amber-950">📊 Monitoring Tangga Prestasi Penegak</a>
-   <a id="monitorAduLink" href="monitoring-adu-cerdas.html" class="tab hidden rounded-lg px-4 py-2 text-sm font-extrabold border border-red-300 bg-red-50 text-red-900">🧠 Monitoring Adu Cerdas</a>
-   <a id="manageAduLink" href="kelola-adu-cerdas.html" class="tab hidden rounded-lg px-4 py-2 text-sm font-extrabold border border-emerald-300 bg-emerald-50 text-emerald-900">⚙️ Kelola Pertandingan Adu Cerdas</a>
    <button id="adminPangkalanTab" class="tab hidden rounded-lg bg-white px-4 py-2 text-sm font-semibold" data-tab="administrasi">Data Pangkalan</button><button id="pangkalanRankingTab" class="tab hidden rounded-lg bg-white px-4 py-2 text-sm font-semibold" data-tab="peringkat">Peringkat Pangkalan</button><a href="dokumen.html" class="tab rounded-lg px-4 py-2 text-sm font-semibold inline-flex items-center justify-center">Pusat Dokumen</a><a href="pusat-game.html" class="tab rounded-lg px-4 py-2 text-sm font-extrabold inline-flex items-center justify-center border border-amber-400 bg-amber-100 text-amber-950 shadow-sm">🎮 Pusat Game</a>
   </nav>
   <section id="view-profile" class="hidden space-y-4">
@@ -791,17 +788,12 @@ async function boot(user){
   const {data,error}=await sb.from('profil_pembina').select('*').eq('id_user',user.id).maybeSingle();if(error)throw error;teacher=data;
   if(!teacher)throw new Error('Profil Pembina belum ditemukan.');
   $('monitorTab').classList.remove('hidden');
-  $('manageAduLink').classList.remove('hidden');
-  $('monitorTanggaLink').classList.remove('hidden');
-  $('monitorAduLink').classList.remove('hidden');
   $('adminPangkalanTab').classList.remove('hidden');
    $('pangkalanRankingTab').classList.remove('hidden');
   $('roleSubtitle').textContent='Ruang Pembina · Pantau peserta\nData Pangkalan';
  }else if(u.role==='admin_utama'){
   // Admin Utama hanya membaca materi dan pemantauan SKU; tidak memerlukan profil peserta/Pembina.
   $('monitorTab').classList.remove('hidden');
-  $('monitorTanggaLink').classList.remove('hidden');
-  $('monitorAduLink').classList.remove('hidden');
   document.querySelector('[data-tab="profile"]')?.classList.add('hidden');
   $('view-profile')?.classList.add('hidden');
   $('roleSubtitle').textContent='Admin Utama · Akses baca materi umum, SKU Bantara/Laksana, dan progres pembinaan';
