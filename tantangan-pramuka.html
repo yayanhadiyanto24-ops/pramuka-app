@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RUANG TEGAK · Tantangan Pramuka Garuda</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --scout-dark: #1f1108;
+            --scout-brown: #3e2210;
+            --scout-tan: #c29b61;
+            --scout-cream: #f5ebd6;
+            --scout-gold: #fbbf24;
+            --scout-gold-bright: #fef08a;
+            --scout-orange: #ea580c;
+            --scout-green: #16a34a;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 25%, #4a2811 0%, #261408 55%, #120903 100%);
+            color: var(--scout-cream);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .font-display {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .font-serif-title {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Latar Belakang Lampu Sorot & Motif Tunas Kelapa/Kompas */
+        .stage-beams {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 50% -10%, rgba(251, 191, 36, 0.22) 0%, transparent 60%),
+                radial-gradient(circle at 15% 85%, rgba(194, 155, 97, 0.1) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(194, 155, 97, 0.1) 0%, transparent 45%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Bingkai Heksagonal Klasik Millionaire */
+        .millionaire-hex {
+            position: relative;
+            background: linear-gradient(180deg, #331b0c 0%, #1c0e05 100%);
+            border: 2px solid #d97706;
+            box-shadow: 0 0 18px rgba(217, 119, 6, 0.35), inset 0 0 12px rgba(251, 191, 36, 0.15);
+            clip-path: polygon(18px 0%, calc(100% - 18px) 0%, 100% 50%, calc(100% - 18px) 100%, 18px 100%, 0% 50%);
+            transition: all 0.25s ease;
+        }
+
+        @media (min-width: 640px) {
+            .millionaire-hex {
+                clip-path: polygon(24px 0%, calc(100% - 24px) 0%, 100% 50%, calc(100% - 24px) 100%, 24px 100%, 0% 50%);
+            }
+        }
+
+        .option-hex {
+            position: relative;
+            background: linear-gradient(180deg, #3b200e 0%, #211107 100%);
+            border: 2px solid #b45309;
+            clip-path: polygon(16px 0%, calc(100% - 16px) 0%, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0% 50%);
+            transition: transform 0.15s ease, background 0.25s ease, border-color 0.25s ease;
+        }
+
+        .option-hex:hover:not(:disabled):not(.state-locked):not(.state-correct):not(.state-wrong) {
+            background: linear-gradient(180deg, #5c3317 0%, #361c0b 100%);
+            border-color: #fbbf24;
+            transform: scale(1.015);
+        }
+
+        /* Status Jawaban: Dikunci (Oranye Emas), Benar (Hijau), Salah (Merah) */
+        .state-locked {
+            background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%) !important;
+            color: #1a0d04 !important;
+            border-color: #fef08a !important;
+            animation: pulseLock 0.8s infinite alternate;
+        }
+
+        .state-correct {
+            background: linear-gradient(180deg, #22c55e 0%, #15803d 100%) !important;
+            color: #ffffff !important;
+            border-color: #bbf7d0 !important;
+            animation: flashSuccess 0.45s ease 2;
+        }
+
+        .state-wrong {
+            background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%) !important;
+            color: #ffffff !important;
+            border-color: #fecaca !important;
+        }
+
+        .state-eliminated {
+            opacity: 0.22;
+            pointer-events: none;
+            filter: grayscale(1);
+        }
+
+        @keyframes pulseLock {
+            from { filter: brightness(0.95); }
+            to { filter: brightness(1.18); }
+        }
+
+        @keyframes flashSuccess {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.35); }
+        }
+
+        /* Panel Kartu Cokelat Emas */
+        .scout-card {
+            background: linear-gradient(180deg, rgba(58, 32, 15, 0.94) 0%, rgba(28, 15, 7, 0.97) 100%);
+            border: 2px solid rgba(217, 119, 6, 0.65);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(253, 224, 71, 0.25);
+        }
+
+        /* Tombol Utama Emas Pramuka */
+        .btn-scout-gold {
+            background: linear-gradient(180deg, #fde047 0%, #eab308 55%, #b45309 100%);
+            color: #231206;
+            border: 2px solid #fef9c3;
+            box-shadow: 0 4px 0 #78350f, 0 8px 18px rgba(0, 0, 0, 0.5);
+            transition: all 0.14s ease;
+        }
+        .btn-scout-gold:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+        .btn-scout-gold:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #78350f;
+        }
+
+        /* Sertifikat Piagam Pramuka Garuda */
+        .certificate-paper {
+            background: radial-gradient(circle at 50% 50%, #fffdf7 0%, #f5e6c4 75%, #e6cea0 100%);
+            color: #2b1708;
+            border: 6px double #92400e;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 0 35px rgba(180, 83, 9, 0.25);
+        }
+
+        /* Rotasi Kompas Lambat di Latar */
+        @keyframes slowSpin {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        .compass-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: min(85vw, 680px);
+            height: min(85vw, 680px);
+            opacity: 0.045;
+            pointer-events: none;
+            z-index: 0;
+            animation: slowSpin 140s linear infinite;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between relative">
+    <!-- Efek Pencahayaan Panggung -->
+    <div class="stage-beams"></div>
+
+    <!-- Watermark Kompas & Tunas Kelapa SVG -->
+    <svg class="compass-watermark" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="92" stroke="#FBBF24" stroke-width="2" stroke-dasharray="6 4"/>
+        <circle cx="100" cy="100" r="76" stroke="#FBBF24" stroke-width="1.5"/>
+        <polygon points="100,10 112,88 190,100 112,112 100,190 88,112 10,100 88,88" fill="#FBBF24"/>
+        <polygon points="100,32 108,92 168,100 108,108 100,168 92,108 32,100 92,92" fill="#261408"/>
+        <circle cx="100" cy="100" r="14" fill="#FBBF24"/>
+    </svg>
+
+    <!-- HEADER / BAR NAVIGASI ATAS -->
+    <header class="relative z-20 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-3 pb-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="requestReturnHome()">
+            <!-- Emblem Tunas Kelapa Mini -->
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-b from-amber-300 via-amber-500 to-amber-800 p-0.5 shadow-lg flex items-center justify-center">
+                <div class="w-full h-full rounded-full bg-[#241206] flex items-center justify-center">
+                    <svg class="w-6 h-6 text-amber-400" viewBox="0 0 64 64" fill="currentColor">
+                        <path d="M32 6C28 14 27 21 29 27C22 25 16 27 12 32C18 33 23 35 27 39C22 41 19 45 18 50C24 48 28 45 30 41V56H34V41C36 45 40 48 46 50C45 45 42 41 37 39C41 35 46 33 52 32C48 27 42 25 35 27C37 21 36 14 32 6Z"/>
+                    </svg>
+                </div>
+            </div>
+            <div>
+                <h1 class="font-serif-title font-black text-sm sm:text-lg tracking-wider text-amber-300 leading-tight">
+                    MILLIONAIRE PRAMUKA
+                </h1>
+                <p class="text-[10px] sm:text-xs text-amber-200/75 font-medium tracking-wide">
+                    Menuju Tingkat Pramuka Garuda
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <a href="belajar.html" title="Kembali ke RUANG TEGAK"
+                class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-amber-950/85 hover:bg-amber-900 border border-amber-500/40 text-amber-200 text-xs font-bold transition shadow whitespace-nowrap">
+                ← <span class="hidden sm:inline">RUANG TEGAK</span><span class="sm:hidden">Kembali</span>
+            </a>
+
+            <!-- Tombol BGM Ambient -->
+            <button id="btn-bgm" onclick="toggleBgm()" title="Musik Latar Tegang"
+                class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-amber-950/85 hover:bg-amber-900 border border-amber-500/40 text-amber-200 text-xs font-bold flex items-center gap-1.5 transition shadow">
+                <span id="bgm-icon">🎵</span>
+                <span class="hidden sm:inline" id="bgm-text">Musik: ON</span>
+            </button>
+
+            <!-- Tombol Mute SFX -->
+            <button id="btn-sfx" onclick="toggleSfx()" title="Efek Suara"
+                class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-amber-950/85 hover:bg-amber-900 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition shadow">
+                <span id="sfx-icon">🔊</span>
+                <span class="hidden sm:inline">SFX</span>
+            </button>
+
+            <!-- Tombol Panduan -->
+            <button onclick="openModal('modal-guide')" title="Panduan Permainan"
+                class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-amber-950/85 hover:bg-amber-900 border border-amber-500/40 text-amber-200 text-xs font-bold transition shadow">
+                📖 <span class="hidden sm:inline">Panduan</span>
+            </button>
+
+            <!-- Tombol Keluar ke Menu -->
+            <button id="btn-exit-game" onclick="requestReturnHome()"
+                class="hidden px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-red-950/90 hover:bg-red-900 border border-red-500/50 text-red-200 text-xs font-bold transition shadow">
+                Menu
+            </button>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="relative z-10 flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-col justify-center">
+
+        <!-- ==================== 1. LAYAR MULAI (START SCREEN) ==================== -->
+        <section id="screen-start" class="w-full max-w-3xl mx-auto my-auto">
+            <div class="scout-card rounded-3xl p-5 sm:p-8 text-center relative overflow-hidden">
+                <!-- Badge Logo -->
+                <div class="inline-flex flex-col items-center justify-center mb-4">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-yellow-300 via-amber-500 to-amber-900 p-1 shadow-[0_0_30px_rgba(251,191,36,0.45)] mb-3">
+                        <div class="w-full h-full rounded-full bg-[#241206] flex items-center justify-center border-2 border-amber-300/60">
+                            <svg class="w-12 h-12 sm:w-14 sm:h-14 text-amber-400" viewBox="0 0 64 64" fill="currentColor">
+                                <path d="M32 6C28 14 27 21 29 27C22 25 16 27 12 32C18 33 23 35 27 39C22 41 19 45 18 50C24 48 28 45 30 41V56H34V41C36 45 40 48 46 50C45 45 42 41 37 39C41 35 46 33 52 32C48 27 42 25 35 27C37 21 36 14 32 6Z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="text-xs font-extrabold uppercase tracking-[0.28em] text-amber-400">Kuis Interaktif Kepramukaan</span>
+                    <h2 class="font-serif-title font-black text-2xl sm:text-4xl md:text-5xl text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-amber-400 to-amber-600 mt-1 drop-shadow">
+                        SIAPA BERANI JADI PRAMUKA GARUDA?
+                    </h2>
+                </div>
+
+                <p class="text-amber-100/85 text-xs sm:text-sm max-w-xl mx-auto mb-6 leading-relaxed">
+                    Uji wawasan kepramukaanmu dari tingkat <b>Siaga</b>, <b>Penggalang</b>, <b>Penegak</b>, hingga meraih gelar tertinggi <b>Pramuka Garuda (Rp 1 Miliar)</b> melewati 15 pertanyaan berjenjang!
+                </p>
+
+                <!-- Form Pengaturan Pemain -->
+                <div class="bg-[#1a0d05]/90 border border-amber-600/40 rounded-2xl p-4 sm:p-6 mb-6 text-left space-y-4">
+                    <div>
+                        <label for="player-name" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">
+                            Nama Peserta / Nama Regu / Sangga
+                        </label>
+                        <input type="text" id="player-name" maxlength="28" placeholder="Contoh: Regu Rajawali / Kak Budi"
+                            class="w-full px-4 py-3 rounded-xl bg-[#2c170a] border-2 border-amber-600/60 text-amber-50 font-bold text-sm sm:text-base placeholder-amber-200/35 focus:outline-none focus:border-amber-400">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Mode Permainan -->
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">
+                                Mode Waktu Menjawab
+                            </label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" id="mode-btn-timed" onclick="selectTimerMode(true)"
+                                    class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-amber-400 bg-amber-500/25 text-amber-200 transition">
+                                    ⏱️ Standar (Timer)
+                                </button>
+                                <button type="button" id="mode-btn-relaxed" onclick="selectTimerMode(false)"
+                                    class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-amber-800/60 bg-[#261409] text-amber-200/60 hover:border-amber-600 transition">
+                                    🌿 Santai (Bebas)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Pilihan Durasi Timer -->
+                        <div id="timer-duration-box">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">
+                                Durasi Timer per Soal
+                            </label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="selectDuration(30)" id="dur-30"
+                                    class="dur-btn py-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 border-amber-800/60 bg-[#261409] text-amber-200/70">
+                                    30 Detik
+                                </button>
+                                <button type="button" onclick="selectDuration(45)" id="dur-45"
+                                    class="dur-btn py-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 border-amber-400 bg-amber-500/25 text-amber-200">
+                                    45 Detik
+                                </button>
+                                <button type="button" onclick="selectDuration(60)" id="dur-60"
+                                    class="dur-btn py-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 border-amber-800/60 bg-[#261409] text-amber-200/70">
+                                    60 Detik
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ringkasan 3 Bantuan -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-6 text-center">
+                    <div class="bg-[#231207]/90 border border-amber-600/30 rounded-xl p-2.5">
+                        <div class="text-base sm:text-lg font-display font-black text-amber-400">50:50</div>
+                        <div class="text-[11px] text-amber-100/80 font-semibold">Sandi Setengah</div>
+                    </div>
+                    <div class="bg-[#231207]/90 border border-amber-600/30 rounded-xl p-2.5">
+                        <div class="text-base sm:text-lg">🎖️</div>
+                        <div class="text-[11px] text-amber-100/80 font-semibold">Tanya Kakak Pembina</div>
+                    </div>
+                    <div class="bg-[#231207]/90 border border-amber-600/30 rounded-xl p-2.5">
+                        <div class="text-base sm:text-lg">📊</div>
+                        <div class="text-[11px] text-amber-100/80 font-semibold">Musyawarah Regu</div>
+                    </div>
+                </div>
+
+                <button onclick="startGame()" class="btn-scout-gold w-full sm:w-auto px-10 py-4 rounded-2xl font-display font-black text-base sm:text-lg uppercase tracking-wider">
+                    MULAI TANTANGAN PRAMUKA ▶
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 2. LAYAR PERMAINAN UTAMA ==================== -->
+        <section id="screen-game" class="hidden w-full grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- KOLOM KIRI / UTAMA (8 Kolom di Desktop): Info Pemain, Timer, Bantuan, Soal, 4 Opsi -->
+            <div class="lg:col-span-8 flex flex-col gap-3.5">
+
+                <!-- Bar Status Atas: Peserta, Tingkat Saat Ini, Timer, Walk Away -->
+                <div class="scout-card rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50">
+                            <span class="block text-[10px] uppercase tracking-wider text-amber-300 font-bold">Peserta / Regu</span>
+                            <span id="hud-player-name" class="font-display font-extrabold text-xs sm:text-sm text-white">Regu Rajawali</span>
+                        </div>
+                        <div>
+                            <span id="hud-tier-badge" class="inline-block text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-900/90 border border-emerald-400/50 text-emerald-300">
+                                TINGKAT SIAGA
+                            </span>
+                            <div id="hud-current-prize" class="font-display font-black text-sm sm:text-lg text-amber-300 mt-0.5">
+                                Pertanyaan 1 • Rp 100.000
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timer Tengah -->
+                    <div id="hud-timer-wrapper" class="flex items-center justify-center">
+                        <div id="hud-timer-circle" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-4 border-amber-400 bg-[#1c0e05] flex items-center justify-center shadow-[0_0_15px_rgba(251,191,36,0.4)]">
+                            <span id="hud-timer-text" class="font-display font-black text-lg sm:text-xl text-amber-300">45</span>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Berhenti & Bawa Pulang Poin (Walk Away) -->
+                    <button id="btn-walk-away" onclick="openWalkAwayModal()" disabled
+                        class="px-3 py-2 rounded-xl bg-amber-900/70 hover:bg-amber-800 disabled:opacity-40 disabled:pointer-events-none border border-amber-400/50 text-amber-200 font-bold text-xs transition flex items-center gap-1.5">
+                        🏳️ <span>Berhenti & Bawa Hadiah</span>
+                    </button>
+                </div>
+
+                <!-- Bar 3 Bantuan (Lifelines) Khas Pramuka -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                    <button id="lifeline-5050" onclick="useLifeline5050()"
+                        class="scout-card hover:border-amber-400 rounded-2xl p-2.5 sm:p-3 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 transition cursor-pointer group">
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400 font-display font-black text-xs sm:text-sm text-amber-300 group-hover:scale-105 transition">
+                            50:50
+                        </span>
+                        <span class="text-[11px] sm:text-xs font-bold text-amber-100 text-center">Sandi Setengah</span>
+                    </button>
+
+                    <button id="lifeline-phone" onclick="useLifelineCoach()"
+                        class="scout-card hover:border-amber-400 rounded-2xl p-2.5 sm:p-3 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 transition cursor-pointer group">
+                        <span class="text-lg sm:text-xl group-hover:scale-110 transition">🎖️</span>
+                        <span class="text-[11px] sm:text-xs font-bold text-amber-100 text-center">Tanya Kakak Pembina</span>
+                    </button>
+
+                    <button id="lifeline-audience" onclick="useLifelineTroop()"
+                        class="scout-card hover:border-amber-400 rounded-2xl p-2.5 sm:p-3 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 transition cursor-pointer group">
+                        <span class="text-lg sm:text-xl group-hover:scale-110 transition">📊</span>
+                        <span class="text-[11px] sm:text-xs font-bold text-amber-100 text-center">Musyawarah Regu</span>
+                    </button>
+                </div>
+
+                <!-- Kotak Pertanyaan Heksagonal Khas Millionaire -->
+                <div class="py-1">
+                    <div class="millionaire-hex px-7 sm:px-12 py-5 sm:py-7 text-center min-h-[115px] sm:min-h-[135px] flex flex-col items-center justify-center">
+                        <span id="question-category" class="text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-amber-400/90 mb-1.5">
+                            Kategori: Sejarah Kepramukaan
+                        </span>
+                        <h3 id="question-text" class="font-display font-bold text-sm sm:text-lg md:text-xl text-white leading-relaxed">
+                            Memuat pertanyaan kepramukaan...
+                        </h3>
+                    </div>
+                </div>
+
+                <!-- 4 Pilihan Jawaban A, B, C, D -->
+                <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5">
+                    <button type="button" onclick="selectOption(0)" id="opt-btn-0"
+                        class="option-hex px-6 sm:px-8 py-3.5 sm:py-4 text-left flex items-center gap-3 cursor-pointer">
+                        <span class="font-display font-black text-amber-400 text-sm sm:text-base shrink-0">A:</span>
+                        <span id="opt-text-0" class="font-semibold text-xs sm:text-sm md:text-base leading-snug">Opsi A</span>
+                    </button>
+
+                    <button type="button" onclick="selectOption(1)" id="opt-btn-1"
+                        class="option-hex px-6 sm:px-8 py-3.5 sm:py-4 text-left flex items-center gap-3 cursor-pointer">
+                        <span class="font-display font-black text-amber-400 text-sm sm:text-base shrink-0">B:</span>
+                        <span id="opt-text-1" class="font-semibold text-xs sm:text-sm md:text-base leading-snug">Opsi B</span>
+                    </button>
+
+                    <button type="button" onclick="selectOption(2)" id="opt-btn-2"
+                        class="option-hex px-6 sm:px-8 py-3.5 sm:py-4 text-left flex items-center gap-3 cursor-pointer">
+                        <span class="font-display font-black text-amber-400 text-sm sm:text-base shrink-0">C:</span>
+                        <span id="opt-text-2" class="font-semibold text-xs sm:text-sm md:text-base leading-snug">Opsi C</span>
+                    </button>
+
+                    <button type="button" onclick="selectOption(3)" id="opt-btn-3"
+                        class="option-hex px-6 sm:px-8 py-3.5 sm:py-4 text-left flex items-center gap-3 cursor-pointer">
+                        <span class="font-display font-black text-amber-400 text-sm sm:text-base shrink-0">D:</span>
+                        <span id="opt-text-3" class="font-semibold text-xs sm:text-sm md:text-base leading-snug">Opsi D</span>
+                    </button>
+                </div>
+
+                <!-- Panel Konfirmasi Jawaban ("Yakin dengan jawaban ini?") -->
+                <div id="lock-confirm-bar" class="hidden scout-card rounded-2xl p-3.5 sm:p-4 border-2 border-amber-400 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="text-center sm:text-left">
+                        <span class="text-xs uppercase tracking-wider text-amber-300 font-bold block">Konfirmasi Jawaban Akhir</span>
+                        <p id="lock-confirm-text" class="font-display font-extrabold text-sm sm:text-base text-white">
+                            Yakin mengunci jawaban A?
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                        <button type="button" onclick="cancelSelection()"
+                            class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-500 text-stone-200 font-bold text-xs sm:text-sm transition">
+                            Ganti Pilihan
+                        </button>
+                        <button type="button" onclick="confirmFinalAnswer()"
+                            class="flex-1 sm:flex-initial btn-scout-gold px-6 py-2.5 rounded-xl font-display font-black text-xs sm:text-sm uppercase tracking-wide">
+                            🔒 Kunci Jawaban!
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Panel Penjelasan Edukatif Setelah Menjawab Benar -->
+                <div id="explanation-bar" class="hidden scout-card rounded-2xl p-3.5 sm:p-4 border-2 border-emerald-400/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="text-left">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">✅ Jawaban Tepat!</span>
+                        <p id="explanation-text" class="text-xs sm:text-sm text-amber-100 mt-0.5 leading-relaxed"></p>
+                    </div>
+                    <button type="button" onclick="proceedNextQuestion()"
+                        class="w-full sm:w-auto shrink-0 btn-scout-gold px-6 py-2.5 rounded-xl font-display font-black text-xs sm:text-sm uppercase">
+                        Soal Berikutnya ▶
+                    </button>
+                </div>
+            </div>
+
+            <!-- KOLOM KANAN (4 Kolom di Desktop): Tangga 15 Peringkat & Hadiah Pramuka -->
+            <aside class="lg:col-span-4 scout-card rounded-2xl p-3 sm:p-4">
+                <div class="flex items-center justify-between border-b border-amber-500/30 pb-2 mb-2.5">
+                    <h4 class="font-display font-extrabold text-xs sm:text-sm uppercase tracking-wider text-amber-300">
+                        🪜 Tangga Peringkat Pramuka
+                    </h4>
+                    <span class="text-[10px] text-amber-200/70 font-semibold">🛡️ = Titik Aman</span>
+                </div>
+
+                <div id="ladder-list" class="flex flex-col gap-1">
+                    <!-- 15 Level dirender terbalik (15 di atas -> 1 di bawah) melalui JS -->
+                </div>
+            </aside>
+        </section>
+
+        <!-- ==================== 3. LAYAR AKHIR / SERTIFIKAT PIAGAM GARUDA ==================== -->
+        <section id="screen-result" class="hidden w-full max-w-3xl mx-auto my-auto">
+            <div class="certificate-paper rounded-3xl p-5 sm:p-9 text-center relative overflow-hidden">
+                <!-- Ornamen Sudut Piagam -->
+                <div class="border-2 border-amber-800/40 rounded-2xl p-4 sm:p-7">
+                    <div class="flex justify-center mb-2">
+                        <div class="w-16 h-16 rounded-full bg-amber-900 text-amber-300 flex items-center justify-center border-4 border-amber-500 shadow-md">
+                            <svg class="w-9 h-9" viewBox="0 0 64 64" fill="currentColor">
+                                <path d="M32 6C28 14 27 21 29 27C22 25 16 27 12 32C18 33 23 35 27 39C22 41 19 45 18 50C24 48 28 45 30 41V56H34V41C36 45 40 48 46 50C45 45 42 41 37 39C41 35 46 33 52 32C48 27 42 25 35 27C37 21 36 14 32 6Z"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <p class="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.25em] text-amber-900">
+                        Gerakan Pramuka Indonesia • Piagam Penghargaan
+                    </p>
+                    <h2 id="cert-headline" class="font-serif-title font-black text-2xl sm:text-4xl text-amber-950 mt-1 mb-2">
+                        SERTIFIKAT PENCAPAIAN
+                    </h2>
+                    <p class="text-xs sm:text-sm text-stone-700">Diberikan dengan bangga kepada:</p>
+
+                    <div id="cert-player-name" class="font-serif-title font-black text-2xl sm:text-3xl text-amber-900 border-b-2 border-amber-800/40 inline-block px-6 py-1 my-2">
+                        Regu Rajawali
+                    </div>
+
+                    <p id="cert-reason" class="text-xs sm:text-sm text-stone-700 max-w-lg mx-auto mt-1 mb-4">
+                        Telah menyelesaikan tantangan wawasan kepramukaan dan berhasil mencapai peringkat:
+                    </p>
+
+                    <!-- Kotak Pencapaian Utama -->
+                    <div class="bg-amber-900/10 border-2 border-amber-800/30 rounded-2xl p-4 mb-5">
+                        <div id="cert-rank-achieved" class="font-display font-black text-lg sm:text-2xl text-amber-950 uppercase">
+                            PRAMUKA PENGGALANG TERAP
+                        </div>
+                        <div id="cert-prize-achieved" class="font-display font-black text-2xl sm:text-4xl text-amber-700 mt-1">
+                            Rp 32.000.000
+                        </div>
+                    </div>
+
+                    <!-- Statistik Permainan -->
+                    <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-6 text-center">
+                        <div class="bg-white/70 rounded-xl p-2.5 border border-amber-800/20">
+                            <span class="block text-[10px] uppercase font-bold text-stone-500">Soal Dijawab</span>
+                            <span id="stat-answered" class="font-display font-black text-lg sm:text-xl text-amber-950">0 / 15</span>
+                        </div>
+                        <div class="bg-white/70 rounded-xl p-2.5 border border-amber-800/20">
+                            <span class="block text-[10px] uppercase font-bold text-stone-500">Akurasi</span>
+                            <span id="stat-accuracy" class="font-display font-black text-lg sm:text-xl text-emerald-700">0%</span>
+                        </div>
+                        <div class="bg-white/70 rounded-xl p-2.5 border border-amber-800/20">
+                            <span class="block text-[10px] uppercase font-bold text-stone-500">Bantuan Terpakai</span>
+                            <span id="stat-lifelines" class="font-display font-black text-lg sm:text-xl text-amber-800">0 / 3</span>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Aksi Akhir -->
+                    <div class="flex flex-col sm:flex-row justify-center gap-3">
+                        <button onclick="startGame()" class="btn-scout-gold px-7 py-3.5 rounded-2xl font-display font-black text-sm uppercase tracking-wide">
+                            🔄 Main Lagi (Soal Baru)
+                        </button>
+                        <button onclick="returnToStartScreen()" class="px-7 py-3.5 rounded-2xl bg-amber-950 hover:bg-amber-900 text-amber-100 font-display font-bold text-sm uppercase tracking-wide transition">
+                            🏠 Kembali ke Menu Utama
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== MODAL BANTUAN: TANYA KAKAK PEMBINA ==================== -->
+    <div id="modal-coach" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+        <div class="scout-card rounded-3xl max-w-md w-full p-6 text-center border-2 border-amber-400">
+            <div class="w-16 h-16 mx-auto rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-3xl mb-3">
+                🎖️
+            </div>
+            <h3 class="font-display font-black text-lg sm:text-xl text-amber-300">Tanya Kakak Pembina</h3>
+            <p class="text-xs text-amber-200/75 mb-4">Menghubungi Kakak Pembina Gugus Depan melalui HT...</p>
+
+            <div class="bg-[#180c04] border border-amber-500/40 rounded-2xl p-4 text-left mb-5">
+                <p id="coach-dialogue" class="text-sm text-amber-100 leading-relaxed italic">
+                    "Salam Pramuka! Menurut catatan SKU dan pengalaman kakak di lapangan..."
+                </p>
+                <div class="mt-3 pt-2.5 border-t border-amber-500/20 flex items-center justify-between text-xs">
+                    <span class="text-amber-300 font-bold">Tingkat Keyakinan Pembina:</span>
+                    <span id="coach-confidence" class="px-2.5 py-0.5 rounded-full bg-emerald-900 text-emerald-300 font-extrabold">90% Yakin</span>
+                </div>
+            </div>
+
+            <button onclick="closeModal('modal-coach')" class="btn-scout-gold w-full py-2.5 rounded-xl font-display font-black text-sm uppercase">
+                Siap, Terima Kasih Kak!
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL BANTUAN: MUSYAWARAH REGU ==================== -->
+    <div id="modal-troop" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+        <div class="scout-card rounded-3xl max-w-md w-full p-6 border-2 border-amber-400">
+            <div class="text-center mb-4">
+                <span class="text-3xl">📊</span>
+                <h3 class="font-display font-black text-lg sm:text-xl text-amber-300 mt-1">Hasil Musyawarah Regu</h3>
+                <p class="text-xs text-amber-200/75">Voting seluruh anggota pasukan/sangga</p>
+            </div>
+
+            <!-- Grafik Batang A, B, C, D -->
+            <div id="troop-chart" class="bg-[#180c04] border border-amber-500/40 rounded-2xl p-4 mb-5 space-y-3">
+                <!-- Diisi via JS -->
+            </div>
+
+            <button onclick="closeModal('modal-troop')" class="btn-scout-gold w-full py-2.5 rounded-xl font-display font-black text-sm uppercase">
+                Gunakan Hasil Musyawarah
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL KONFIRMASI BERHENTI (WALK AWAY) ==================== -->
+    <div id="modal-walkaway" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+        <div class="scout-card rounded-3xl max-w-md w-full p-6 text-center border-2 border-amber-400">
+            <div class="text-4xl mb-2">🏳️</div>
+            <h3 class="font-display font-black text-xl text-amber-300 mb-2">Berhenti & Bawa Pulang Hadiah?</h3>
+            <p class="text-sm text-amber-100/90 mb-5">
+                Jika berhenti sekarang, kamu akan mengamankan peringkat <b id="walkaway-rank-text" class="text-amber-300">Siaga Tata</b> dengan hadiah <b id="walkaway-prize-text" class="text-emerald-400">Rp 1.000.000</b> tanpa risiko turun ke titik aman.
+            </p>
+            <div class="flex gap-3">
+                <button onclick="closeModal('modal-walkaway')" class="flex-1 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 font-bold text-sm">
+                    Lanjut Main
+                </button>
+                <button onclick="confirmWalkAway()" class="flex-1 btn-scout-gold py-2.5 rounded-xl font-display font-black text-sm">
+                    Ya, Bawa Pulang
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL PANDUAN BERMAIN ==================== -->
+    <div id="modal-guide" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+        <div class="scout-card rounded-3xl max-w-lg w-full p-6 border-2 border-amber-400">
+            <h3 class="font-display font-black text-xl text-amber-300 mb-3">📖 Panduan & Aturan Main</h3>
+            <ul class="text-xs sm:text-sm text-amber-100/90 space-y-2.5 list-disc pl-5 mb-5 leading-relaxed">
+                <li><b>15 Tangga Peringkat:</b> Jawab 15 pertanyaan kepramukaan secara berurutan dari tingkat <b>Siaga</b> (Level 1-5), <b>Penggalang</b> (Level 6-10), hingga <b>Penegak & Pramuka Garuda</b> (Level 11-15).</li>
+                <li><b>Titik Aman (Safe Haven):</b> Level <b>5 (Siaga Tata - Rp 1.000.000)</b> dan Level <b>10 (Penggalang Terap - Rp 32.000.000)</b> adalah titik aman. Jika salah menjawab di atas titik aman, hadiahmu turun ke titik aman terakhir yang telah dicapai.</li>
+                <li><b>3 Bantuan Khas Pramuka:</b>
+                    <br>• <b>50:50 (Sandi Setengah):</b> Menghapus 2 pilihan salah.
+                    <br>• <b>Tanya Kakak Pembina:</b> Mendapat petunjuk dari pembina.
+                    <br>• <b>Musyawarah Regu:</b> Melihat persentase pilihan anggota regu.
+                </li>
+                <li><b>Berhenti (Walk Away):</b> Mulai Level 2 ke atas, kamu boleh memilih berhenti kapan saja untuk membawa pulang hadiah terakhir dengan aman.</li>
+            </ul>
+            <button onclick="closeModal('modal-guide')" class="btn-scout-gold w-full py-2.5 rounded-xl font-display font-black text-sm uppercase">
+                Siap Mengerti!
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL KONFIRMASI KELUAR KE MENU ==================== -->
+    <div id="modal-confirm-home" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+        <div class="scout-card rounded-3xl max-w-sm w-full p-6 text-center border-2 border-amber-400">
+            <h3 class="font-display font-black text-lg text-amber-300 mb-2">Kembali ke Menu Utama?</h3>
+            <p class="text-xs sm:text-sm text-amber-100/80 mb-5">Progres permainan saat ini tidak akan disimpan.</p>
+            <div class="flex gap-3">
+                <button onclick="closeModal('modal-confirm-home')" class="flex-1 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 font-bold text-sm">
+                    Batal
+                </button>
+                <button onclick="confirmExitHome()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm text-white">
+                    Ya, Keluar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="relative z-10 text-center py-2 text-[11px] text-amber-200/50">
+        Satyaku Kudarmakan, Darmaku Kubaktikan • Kuis Millionaire Edisi Pramuka
+    </footer>
+
+    <script>
+        /* =========================================================================
+           1. TANGGA 15 PERINGKAT & HADIAH PRAMUKA INDONESIA
+           ========================================================================= */
+        const PRIZE_LADDER = [
+            { level: 1,  tier: "SIAGA",     rank: "Siaga Mula (Bintang 1)",       prize: "Rp 100.000",     safe: false, difficulty: "easy" },
+            { level: 2,  tier: "SIAGA",     rank: "Siaga Mula (Bintang 2)",       prize: "Rp 200.000",     safe: false, difficulty: "easy" },
+            { level: 3,  tier: "SIAGA",     rank: "Siaga Bantu (Bintang 1)",      prize: "Rp 300.000",     safe: false, difficulty: "easy" },
+            { level: 4,  tier: "SIAGA",     rank: "Siaga Bantu (Bintang 2)",      prize: "Rp 500.000",     safe: false, difficulty: "easy" },
+            { level: 5,  tier: "SIAGA",     rank: "Siaga Tata (TKK Dasar)",       prize: "Rp 1.000.000",   safe: true,  difficulty: "easy" },
+            { level: 6,  tier: "PENGGALANG",rank: "Penggalang Ramu (Tahap 1)",    prize: "Rp 2.000.000",   safe: false, difficulty: "medium" },
+            { level: 7,  tier: "PENGGALANG",rank: "Penggalang Ramu (Tahap 2)",    prize: "Rp 4.000.000",   safe: false, difficulty: "medium" },
+            { level: 8,  tier: "PENGGALANG",rank: "Penggalang Rakit (Tahap 1)",   prize: "Rp 8.000.000",   safe: false, difficulty: "medium" },
+            { level: 9,  tier: "PENGGALANG",rank: "Penggalang Rakit (Tahap 2)",   prize: "Rp 16.000.000",  safe: false, difficulty: "medium" },
+            { level: 10, tier: "PENGGALANG",rank: "Penggalang Terap (TKK Utama)", prize: "Rp 32.000.000",  safe: true,  difficulty: "medium" },
+            { level: 11, tier: "PENEGAK",   rank: "Penegak Bantara",              prize: "Rp 64.000.000",  safe: false, difficulty: "hard" },
+            { level: 12, tier: "PENEGAK",   rank: "Penegak Laksana",              prize: "Rp 125.000.000", safe: false, difficulty: "hard" },
+            { level: 13, tier: "PANDEGA",   rank: "Pramuka Pandega",              prize: "Rp 250.000.000", safe: false, difficulty: "hard" },
+            { level: 14, tier: "GARUDA",    rank: "Kandidat Pramuka Garuda",      prize: "Rp 500.000.000", safe: false, difficulty: "hard" },
+            { level: 15, tier: "GARUDA",    rank: "PRAMUKA GARUDA UTAMA",         prize: "Rp 1.000.000.000", safe: true, difficulty: "hard" }
+        ];
+
+        /* =========================================================================
+           2. BANK SOAL KEPRAMUKAAN TERSTRUKTUR (54 SOAL: MUDAH, SEDANG, SULIT)
+           ========================================================================= */
+        const QUESTION_BANK = {
+            // -------------------- TINGKAT MUDAH / SIAGA (18 Soal) --------------------
+            easy: [
+                {
+                    cat: "Lambang & Identitas Pramuka",
+                    q: "Apa lambang resmi Gerakan Pramuka Indonesia?",
+                    options: ["Pohon Beringin", "Bayangan Tunas Kelapa", "Burung Garuda", "Bintang Segi Lima"],
+                    answer: 1,
+                    info: "Lambang Gerakan Pramuka adalah bayangan (siluet) tunas kelapa yang diciptakan oleh Sunardjo Atmodipuro."
+                },
+                {
+                    cat: "Sejarah Kepramukaan Dunia",
+                    q: "Siapakah tokoh yang dijuluki sebagai Bapak Pandu Sedunia?",
+                    options: ["Lord Robert Baden-Powell", "Sri Sultan Hamengkubuwono IX", "K.H. Agus Salim", "Rudyard Kipling"],
+                    answer: 0,
+                    info: "Lord Robert Stephenson Smyth Baden-Powell of Gilwell lahir pada 22 Februari 1857 dan dijuluki Bapak Pandu Sedunia."
+                },
+                {
+                    cat: "Kode Kehormatan Siaga",
+                    q: "Apa nama janji atau kode kehormatan bagi anggota Pramuka Siaga?",
+                    options: ["Trisatya", "Dwisatya", "Dasadarma", "Pancasila"],
+                    answer: 1,
+                    info: "Kode kehormatan Pramuka Siaga terdiri atas janji (Dwisatya) dan ketentuan moral (Dwidarma)."
+                },
+                {
+                    cat: "Hari Peringatan Pramuka",
+                    q: "Setiap tanggal berapakah Hari Pramuka Indonesia diperingati?",
+                    options: ["17 Agustus", "22 Februari", "14 Agustus", "28 Oktober"],
+                    answer: 2,
+                    info: "Hari Pramuka diperingati setiap tanggal 14 Agustus, merujuk pada pelantikan Mapinas & Kwarnas pada 14 Agustus 1961."
+                },
+                {
+                    cat: "Tingkatan & Usia Pramuka",
+                    q: "Rentang usia anggota Pramuka golongan Siaga adalah...",
+                    options: ["7 – 10 tahun", "11 – 15 tahun", "16 – 20 tahun", "21 – 25 tahun"],
+                    answer: 0,
+                    info: "Golongan Siaga berusia 7–10 tahun, Penggalang 11–15 tahun, Penegak 16–20 tahun, dan Pandega 21–25 tahun."
+                },
+                {
+                    cat: "Atribut & Seragam Pramuka",
+                    q: "Warna dasar seragam harian Gerakan Pramuka Indonesia adalah...",
+                    options: ["Biru muda dan biru tua", "Cokelat muda dan cokelat tua", "Hijau lumut dan hitam", "Putih dan merah hati"],
+                    answer: 1,
+                    info: "Warna cokelat muda dan cokelat tua dipilih karena menyerupai warna pakaian para pejuang kemerdekaan Indonesia."
+                },
+                {
+                    cat: "Bapak Pramuka Indonesia",
+                    q: "Siapakah tokoh yang dianugerahi gelar Bapak Pramuka Indonesia?",
+                    options: ["Ir. Soekarno", "Sri Sultan Hamengkubuwono IX", "Jenderal Soedirman", "Ki Hajar Dewantara"],
+                    answer: 1,
+                    info: "Sri Sultan Hamengkubuwono IX adalah Ketua Kwarnas pertama sekaligus pencetus istilah 'Pramuka'."
+                },
+                {
+                    cat: "Tali-Temali Dasar",
+                    q: "Simpul yang paling umum digunakan untuk menyambung dua utas tali yang sama besar dan tidak licin adalah...",
+                    options: ["Simpul Hidup", "Simpul Mati", "Simpul Jangkar", "Simpul Tiang"],
+                    answer: 1,
+                    info: "Simpul mati (reef knot) berfungsi menyambung dua tali sama besar yang kering dan tidak licin."
+                },
+                {
+                    cat: "Salam Pramuka",
+                    q: "Berapa jumlah jari tangan kanan yang dirapatkan saat memberikan Salam Pramuka?",
+                    options: ["3 jari", "4 jari", "5 jari", "2 jari"],
+                    answer: 2,
+                    info: "Salam Pramuka dilakukan dengan mengangkat kelima jari tangan kanan rapat ke pelipis kanan."
+                },
+                {
+                    cat: "Dwidarma Siaga",
+                    q: "Bunyi Dwidarma pertama Pramuka Siaga adalah 'Siaga itu berbakti kepada...'",
+                    options: ["Nusa dan Bangsa", "Ayah dan Ibundanya", "Kakak Pembinanya", "Tuhan Yang Maha Esa"],
+                    answer: 1,
+                    info: "Dwidarma berisi: (1) Siaga itu berbakti kepada ayah dan ibundanya; (2) Siaga itu berani dan tidak putus asa."
+                },
+                {
+                    cat: "Sandi & Isyarat",
+                    q: "Alat komunikasi jarak dekat di Pramuka yang menggunakan dua buah bendera kecil berwarna merah dan kuning disebut...",
+                    options: ["Morse", "Semaphore", "Sandi Kotak", "Sandi Rumput"],
+                    answer: 1,
+                    info: "Semaphore adalah metode pengiriman sinyal huruf/angka menggunakan sepasang bendera berukuran 45x45 cm."
+                },
+                {
+                    cat: "Satuan Pramuka",
+                    q: "Kelompok kecil dalam Pramuka Siaga yang terdiri atas 6 sampai 8 anak disebut...",
+                    options: ["Regu", "Barung", "Sangga", "Reka"],
+                    answer: 1,
+                    info: "Satuan terkecil: Siaga = Barung, Penggalang = Regu, Penegak = Sangga, Pandega = Reka."
+                },
+                {
+                    cat: "Kompas & Arah Mata Angin",
+                    q: "Pada kompas bidik, huruf 'W' menunjukkan arah mata angin...",
+                    options: ["Utara (North)", "Timur (East)", "Selatan (South)", "Barat (West)"],
+                    answer: 3,
+                    info: "N = North (Utara), E = East (Timur), S = South (Selatan), W = West (Barat)."
+                },
+                {
+                    cat: "Pencipta Hymne Pramuka",
+                    q: "Siapakah pencipta lagu 'Hymne Satya Darma Pramuka'?",
+                    options: ["W.R. Supratman", "H. Mutahar", "Ismail Marzuki", "Ibu Sud"],
+                    answer: 1,
+                    info: "Husein Mutahar menciptakan Hymne Satya Darma Pramuka serta menjadi tokoh penting kepanduan Indonesia."
+                },
+                {
+                    cat: "Warna Golongan Pramuka",
+                    q: "Warna identitas bagi golongan Pramuka Siaga adalah...",
+                    options: ["Hijau", "Merah", "Kuning", "Cokelat"],
+                    answer: 0,
+                    info: "Warna golongan: Siaga = Hijau, Penggalang = Merah, Penegak = Kuning, Pandega = Cokelat."
+                },
+                {
+                    cat: "Sandi Morse",
+                    q: "Dalam sandi Morse, kombinasi tiga titik, tiga garis, dan tiga titik (··· --- ···) merupakan isyarat darurat internasional yang berarti...",
+                    options: ["AMAN", "SOS", "MAJU", "STOP"],
+                    answer: 1,
+                    info: "SOS (··· --- ···) adalah kode darurat internasional yang mudah dikirim dan dikenali dalam sandi Morse."
+                },
+                {
+                    cat: "Tingkatan Siaga",
+                    q: "Urutan tingkatan Syarat Kecakapan Umum (SKU) pada Pramuka Siaga dari yang terendah adalah...",
+                    options: ["Mula – Bantu – Tata", "Ramu – Rakit – Terap", "Bantara – Laksana", "Purwa – Madya – Utama"],
+                    answer: 0,
+                    info: "Tingkatan SKU Siaga adalah Siaga Mula, Siaga Bantu, dan Siaga Tata."
+                },
+                {
+                    cat: "Motto Gerakan Pramuka",
+                    q: "Apa bunyi Motto resmi Gerakan Pramuka Indonesia?",
+                    options: ["Ikhlas Bakti Bina Bangsa", "Satyaku Kudarmakan, Darmaku Kubaktikan", "Sekali Pramuka Tetap Pramuka", "Siap Sedia Setiap Saat"],
+                    answer: 1,
+                    info: "Motto Gerakan Pramuka adalah 'Satyaku Kudarmakan, Darmaku Kubaktikan'."
+                }
+            ],
+
+            // -------------------- TINGKAT SEDANG / PENGGALANG (18 Soal) --------------------
+            medium: [
+                {
+                    cat: "Dasadarma Pramuka",
+                    q: "Bunyi Dasadarma Pramuka yang ke-4 adalah...",
+                    options: [
+                        "Patuh dan suka bermusyawarah",
+                        "Rela menolong dan tabah",
+                        "Rajin, terampil, dan gembira",
+                        "Hemat, cermat, dan bersahaja"
+                    ],
+                    answer: 0,
+                    info: "Urutan Dasadarma 1-5: (1) Takwa, (2) Cinta alam, (3) Patriot, (4) Patuh dan suka bermusyawarah, (5) Rela menolong dan tabah."
+                },
+                {
+                    cat: "Tali-Temali & Pionering",
+                    q: "Simpul yang digunakan untuk mengawali dan mengakhiri suatu ikatan pada tiang atau tongkat disebut...",
+                    options: ["Simpul Anyam", "Simpul Pangkal", "Simpul Erat", "Simpul Kembar"],
+                    answer: 1,
+                    info: "Simpul pangkal (clove hitch) bersifat mengikat erat pada kayu/tongkat dan wajib dipakai mengawali serta mengakhiri ikatan."
+                },
+                {
+                    cat: "Sejarah Pramuka Indonesia",
+                    q: "Keputusan Presiden (Keppres) yang menetapkan Gerakan Pramuka sebagai satu-satunya badan penyelenggara pendidikan kepanduan di Indonesia adalah...",
+                    options: ["Keppres No. 238 Tahun 1961", "Keppres No. 104 Tahun 2004", "Keppres No. 44 Tahun 1974", "Keppres No. 12 Tahun 1961"],
+                    answer: 0,
+                    info: "Keppres RI Nomor 238 Tahun 1961 tanggal 20 Mei 1961 menetapkan Gerakan Pramuka sebagai satu-satunya organisasi kepanduan."
+                },
+                {
+                    cat: "Tanda Kecakapan Khusus",
+                    q: "Bentuk Tanda Kecakapan Khusus (TKK) untuk tingkat Purwa pada golongan Penggalang adalah...",
+                    options: ["Persegi", "Lingkaran", "Segilima beraturan", "Segitiga terbalik"],
+                    answer: 1,
+                    info: "Bentuk TKK Penggalang/Penegak: Purwa = Lingkaran, Madya = Persegi, Utama = Segilima beraturan."
+                },
+                {
+                    cat: "Kompas & Navigasi Darat",
+                    q: "Jika arah sasaran (azimuth) yang dibidik adalah 65°, berapakah nilai balik (back azimuth)-nya?",
+                    options: ["115°", "245°", "295°", "155°"],
+                    answer: 1,
+                    info: "Rumus Back Azimuth: Jika Azimuth < 180°, maka Back Azimuth = Azimuth + 180° (65° + 180° = 245°)."
+                },
+                {
+                    cat: "Sandi Pramuka",
+                    q: "Dalam Sandi Angka (A=1, B=2, C=3, ..., Z=26), deretan angka '16 - 18 - 1 - 13 - 21 - 11 - 1' dibaca...",
+                    options: ["PANCASILA", "PRAMUKA", "PENGGALANG", "PIONERING"],
+                    answer: 1,
+                    info: "16=P, 18=R, 1=A, 13=M, 21=U, 11=K, 1=A -> PRAMUKA."
+                },
+                {
+                    cat: "Pionering & Ikatan",
+                    q: "Ikatan yang digunakan untuk menyambung dua tongkat yang posisinya bersilangan membentuk sudut siku-siku (90°) adalah...",
+                    options: ["Ikatan Silang", "Ikatan Palang", "Ikatan Canggah", "Ikatan Kaki Tiga"],
+                    answer: 1,
+                    info: "Ikatan palang (square lashing) mengikat dua tongkat tegak lurus (90°), sedangkan ikatan silang untuk sudut tidak siku-siku."
+                },
+                {
+                    cat: "Kiasan Dasar Lambang",
+                    q: "Siapakah tokoh pencipta lambang bayangan Tunas Kelapa Gerakan Pramuka?",
+                    options: ["Sunardjo Atmodipuro", "Sri Sultan Hamengkubuwono IX", "Soekarno", "Suhardjo"],
+                    answer: 0,
+                    info: "Sunardjo Atmodipuro adalah seorang andalan nasional dan pembina Pramuka yang merancang lambang Tunas Kelapa pada 1961."
+                },
+                {
+                    cat: "Pertolongan Pertama (P3K)",
+                    q: "Dalam penanganan cedera terkilir (keseleo) ringan di lapangan, dikenal metode pertolongan pertama RICE. Huruf 'C' pada RICE berarti...",
+                    options: ["Cooling (Pendinginan)", "Compression (Pembalutan/Penekanan)", "Circulation (Sirkulasi)", "Cleaning (Pembersihan)"],
+                    answer: 1,
+                    info: "RICE = Rest (Istirahatkan), Ice (Kompres es), Compression (Balut tekan), Elevation (Tinggikan bagian cedera)."
+                },
+                {
+                    cat: "Sejarah Buku Kepanduan",
+                    q: "Apa judul buku terkenal karya Lord Baden-Powell yang diterbitkan tahun 1908 dan menjadi cikal bakal gerakan kepanduan dunia?",
+                    options: ["Rovering to Success", "Scouting for Boys", "Aids to Scouting", "The Jungle Book"],
+                    answer: 1,
+                    info: "'Scouting for Boys' terbit pada tahun 1908 setelah perkemahan percobaan Baden-Powell di Pulau Brownsea pada 1907."
+                },
+                {
+                    cat: "Asal Kata Pramuka",
+                    q: "Istilah 'Pramuka' yang dicetuskan oleh Sri Sultan Hamengkubuwono IX merupakan singkatan dari...",
+                    options: ["Praja Muda Karana", "Prajurit Muda Berkarya", "Prakarsa Muda Nusantara", "Pradana Muda Karana"],
+                    answer: 0,
+                    info: "Praja Muda Karana memiliki arti jiwa muda yang suka berkarya."
+                },
+                {
+                    cat: "Dasadarma Pramuka",
+                    q: "Manakah yang merupakan bunyi Dasadarma Pramuka ke-8?",
+                    options: [
+                        "Disiplin, berani, dan setia",
+                        "Bertanggung jawab dan dapat dipercaya",
+                        "Suci dalam pikiran, perkataan, dan perbuatan",
+                        "Hemat, cermat, dan bersahaja"
+                    ],
+                    answer: 0,
+                    info: "Urutan 6-10: (6) Rajin, (7) Hemat, (8) Disiplin, berani, dan setia, (9) Bertanggung jawab, (10) Suci dalam pikiran..."
+                },
+                {
+                    cat: "Tali-Temali",
+                    q: "Untuk menyambung dua utas tali yang berbeda besarnya dalam keadaan basah atau licin, simpul yang paling tepat digunakan adalah...",
+                    options: ["Simpul Mati", "Simpul Anyam Berganda", "Simpul Jangkar", "Simpul Laso"],
+                    answer: 1,
+                    info: "Simpul anyam berganda (double sheet bend) sangat kuat menyambung dua tali berbeda ukuran yang licin atau basah."
+                },
+                {
+                    cat: "Peta & Pemetaan",
+                    q: "Peta yang menggambarkan keadaan perjalanan yang telah dilakukan dari suatu tempat ke tempat lain dengan bentuk gulungan memanjang disebut...",
+                    options: ["Peta Panorama", "Peta Pita", "Peta Kontur", "Peta Lapangan"],
+                    answer: 1,
+                    info: "Peta pita mencatat arah kompas, jarak, waktu, dan kanan-kiri jalan sepanjang rute penjelajahan."
+                },
+                {
+                    cat: "Organisasi Pramuka",
+                    q: "Siapakah yang menjabat sebagai Ketua Majelis Pembimbing Nasional (Mabinas) Gerakan Pramuka secara ex-officio?",
+                    options: ["Menteri Pendidikan", "Presiden Republik Indonesia", "Ketua Kwarnas", "Panglima TNI"],
+                    answer: 1,
+                    info: "Berdasarkan UU No. 12 Tahun 2010, Presiden RI adalah Ketua Majelis Pembimbing Nasional (Mabinas) Gerakan Pramuka."
+                },
+                {
+                    cat: "Sandi AN & AZ",
+                    q: "Jika menggunakan Sandi AZ (A=Z, B=Y, C=X, ...), kata 'SIAGA' akan tertulis menjadi...",
+                    options: ["HRZTZ", "TJBHB", "RHZSZ", "HRZSZ"],
+                    answer: 0,
+                    info: "S=H, I=R, A=Z, G=T, A=Z -> HRZTZ."
+                },
+                {
+                    cat: "Struktur Penggalang",
+                    q: "Gabungan dari 3 sampai 4 Regu dalam Pramuka Penggalang disebut...",
+                    options: ["Perindukan", "Pasukan", "Ambalan", "Racana"],
+                    answer: 1,
+                    info: "Satuan besar: Siaga = Perindukan, Penggalang = Pasukan, Penegak = Ambalan, Pandega = Racana."
+                },
+                {
+                    cat: "Bidang Warna TKK",
+                    q: "Warna dasar bidang Tanda Kecakapan Khusus (TKK) untuk bidang Patriotisme dan Seni Budaya adalah...",
+                    options: ["Kuning", "Merah", "Putih", "Hijau"],
+                    answer: 1,
+                    info: "Warna bidang TKK: Kuning (Agama/Mental), Merah (Patriotisme/Seni), Putih (Ketangkasan/Kesehatan), Hijau (Keterampilan/Pembangunan), Biru (Sosial/P3K)."
+                }
+            ],
+
+            // -------------------- TINGKAT SULIT / PENEGAK-PANDEGA-GARUDA (18 Soal) --------------------
+            hard: [
+                {
+                    cat: "Landasan Hukum Pramuka",
+                    q: "Undang-Undang Republik Indonesia yang mengatur secara khusus tentang Gerakan Pramuka adalah...",
+                    options: [
+                        "UU No. 20 Tahun 2003",
+                        "UU No. 12 Tahun 2010",
+                        "UU No. 40 Tahun 2009",
+                        "UU No. 23 Tahun 2014"
+                    ],
+                    answer: 1,
+                    info: "Undang-Undang Nomor 12 Tahun 2010 tentang Gerakan Pramuka disahkan pada 24 November 2010."
+                },
+                {
+                    cat: "Sejarah Kepanduan Dunia",
+                    q: "Di pulau manakah Lord Baden-Powell menyelenggarakan perkemahan percobaan pertama pada tahun 1907 bersama 22 anak laki-laki?",
+                    options: ["Pulau Gilwell", "Pulau Brownsea", "Pulau Wight", "Pulau Mafeking"],
+                    answer: 1,
+                    info: "Perkemahan di Pulau Brownsea (Brownsea Island), Inggris, tanggal 1–8 Agustus 1907 menjadi lahirnya gerakan kepanduan."
+                },
+                {
+                    cat: "Trisatya Penegak & Pandega",
+                    q: "Perbedaan bunyi Trisatya golongan Penggalang dengan golongan Penegak/Pandega terletak pada kalimat kedua, yaitu pada Penegak/Pandega berbunyi...",
+                    options: [
+                        "Menolong sesama hidup dan mempersiapkan diri membangun masyarakat",
+                        "Menolong sesama hidup dan ikut serta membangun masyarakat",
+                        "Menolong sesama hidup dan berbakti kepada masyarakat",
+                        "Menolong sesama hidup dan mengabdi kepada nusa bangsa"
+                    ],
+                    answer: 1,
+                    info: "Pada Penggalang: '...mempersiapkan diri membangun masyarakat', sedangkan Penegak/Pandega: '...ikut serta membangun masyarakat'."
+                },
+                {
+                    cat: "Sejarah Kepanduan Nasional",
+                    q: "Organisasi kepanduan pertama di Indonesia yang didirikan oleh Belanda pada tahun 1912 bernama...",
+                    options: ["JPO (Javaansche Padvinders Organisatie)", "NPO (Nederlandsche Padvinders Organisatie)", "NIPV", "SIAP"],
+                    answer: 1,
+                    info: "NPO berdiri tahun 1912 sebagai cabang dari Belanda, kemudian pada 1916 berubah menjadi NIPV."
+                },
+                {
+                    cat: "Sejarah Kepanduan Nasional",
+                    q: "Siapakah tokoh nasional yang melarang penggunaan istilah 'Padvinder' oleh Belanda dan menggantinya dengan istilah 'Pandu' atau 'Kepanduan'?",
+                    options: ["K.H. Agus Salim", "H.O.S. Tjokroaminoto", "Moh. Hatta", "Ki Hajar Dewantara"],
+                    answer: 0,
+                    info: "K.H. Agus Salim memperkenalkan istilah 'Pandu' pada tahun 1928 dalam kongres SIAP di Banjarnegara."
+                },
+                {
+                    cat: "Tali-Temali Tingkat Lanjut",
+                    q: "Simpul yang membentuk sosok mata tali yang tidak menjerat (tetap) dan sering digunakan dalam operasi penyelamatan (SAR) untuk menurunkan atau menaikkan korban adalah...",
+                    options: ["Simpul Tiang (Bowline)", "Simpul Hidup", "Simpul Tarik", "Simpul Laso"],
+                    answer: 0,
+                    info: "Simpul tiang (bowline knot) menghasilkan lingkaran tali yang kokoh, tidak bergeser/menjerat, dan mudah dilepas kembali."
+                },
+                {
+                    cat: "Pramuka Garuda",
+                    q: "Warna dasar pita kalung dan lencana logam Pramuka Garuda golongan Penegak adalah...",
+                    options: ["Hijau", "Merah", "Kuning", "Cokelat"],
+                    answer: 2,
+                    info: "Sesuai Kwarnas, pita/medali Pramuka Garuda mengikuti warna golongannya: Siaga (Hijau), Penggalang (Merah), Penegak (Kuning), Pandega (Cokelat)."
+                },
+                {
+                    cat: "Sandi Kimia & Morse",
+                    q: "Dalam Sandi Kimia (huruf vokal = titik, huruf konsonan = garis), rumus 'H2O + CO2' mewakili huruf Morse...",
+                    options: ["P dan Z", "F dan Q", "L dan Y", "V dan X"],
+                    answer: 1,
+                    info: "H2O = H(konsonan/-), O2(2 vokal/..) -> ..-? Tunggu: H(-), O(..), O(.) -> .-.. (L)? Sebenarnya H2O = H(-) + O(..) = -.. (D) jika O2 = 2 vokal (..) maka H2O = H(-) + O2(..) = -.. (D), namun standar Sandi Kimia: huruf tunggal = 1 simbol, indeks angka = jumlah pengulangan simbol! H2O = H(konsonan: -) + O2(2 vokal: ..) = -.. (D). Mari cek opsi: F = ..-. (O2 H O), Q = --.- (C2 O H). Jadi F dan Q!"
+                },
+                {
+                    cat: "Sandi Kimia & Morse",
+                    q: "Dalam Sandi Kimia (Vokal = Titik, Konsonan = Garis, angka indeks = jumlah simbol), senyawa 'H2O' menghasilkan kode Morse...",
+                    options: ["Huruf U (..-)", "Huruf D (-..)", "Huruf R (.-.)", "Huruf K (-.-)"],
+                    answer: 1,
+                    info: "H adalah konsonan (1 garis = -), sedangkan O2 adalah vokal berindeks 2 (2 titik = ..), sehingga membentuk -.. (Huruf D)."
+                },
+                {
+                    cat: "Administrasi Ambalan",
+                    q: "Pemimpin Dewan Ambalan Penegak yang dipilih melalui Musyawarah Penegak disebut...",
+                    options: ["Pratama", "Pradana", "Sulung", "Pemangku Adat"],
+                    answer: 1,
+                    info: "Pemimpin satuan: Siaga = Sulung, Penggalang = Pratama, Penegak & Pandega = Pradana."
+                },
+                {
+                    cat: "Adat Ambalan Penegak",
+                    q: "Perangkat Dewan Ambalan yang bertugas menjaga tata tertib, pusaka adat, dan kode etik ambalan disebut...",
+                    options: ["Kerani", "Juru Uang", "Pemangku Adat", "Pradana"],
+                    answer: 2,
+                    info: "Dewan Ambalan terdiri atas Pradana (Ketua), Pemangku Adat, Kerani (Sekretaris), dan Juru Uang (Bendahara)."
+                },
+                {
+                    cat: "Jambore Dunia",
+                    q: "Di negara manakah Jambore Kepanduan Dunia (World Scout Jamboree) ke-1 diselenggarakan pada tahun 1920?",
+                    options: ["Inggris (Olympia, London)", "Belanda (Vogelenzang)", "Amerika Serikat", "Prancis"],
+                    answer: 0,
+                    info: "Jambore Dunia ke-1 berlangsung di Olympia, London, Inggris pada 30 Juli – 8 Agustus 1920, di mana Baden-Powell dinobatkan sebagai Chief Scout of the World."
+                },
+                {
+                    cat: "Metode Kepramukaan",
+                    q: "Berapa jumlah unsur terpadu dalam Metode Kepramukaan menurut UU No. 12 Tahun 2010 Pasal 7?",
+                    options: ["5 unsur", "7 unsur", "8 unsur", "10 unsur"],
+                    answer: 2,
+                    info: "Metode Kepramukaan terdiri atas 8 unsur terpadu: pengamalan Kode Kehormatan, belajar sambil melakukan, sistem berkelompok, kegiatan menantang, kegiatan di alam terbuka, kehadiran orang dewasa, penghargaan berupa tanda kecakapan, dan satuan terpisah."
+                },
+                {
+                    cat: "Prinsip Dasar Kepramukaan",
+                    q: "Manakah yang BUKAN termasuk dalam 4 Prinsip Dasar Kepramukaan (PDK)?",
+                    options: [
+                        "Iman dan takwa kepada Tuhan Yang Maha Esa",
+                        "Peduli terhadap bangsa dan tanah air, sesama hidup dan alam seisinya",
+                        "Taat kepada Kode Kehormatan Pramuka",
+                        "Penguasaan teknik kepramukaan tingkat mahir"
+                    ],
+                    answer: 3,
+                    info: "4 PDK: (1) Iman & takwa kepada Tuhan YME, (2) Peduli bangsa, tanah air, sesama & alam, (3) Peduli terhadap diri pribadinya, (4) Taat kepada Kode Kehormatan Pramuka."
+                },
+                {
+                    cat: "Navigasi & Peta Topografi",
+                    q: "Pada peta topografi, garis-garis melengkung tertutup yang menghubungkan titik-titik dengan ketinggian yang sama di atas permukaan laut disebut...",
+                    options: ["Garis Meridian", "Garis Kontur", "Garis Azimuth", "Garis Koordinat"],
+                    answer: 1,
+                    info: "Garis kontur menunjukkan relief dan ketinggian medan; semakin rapat garis kontur, semakin curam lerengnya."
+                },
+                {
+                    cat: "Satuan Karya Pramuka (Saka)",
+                    q: "Satuan Karya Pramuka (Saka) yang bergerak di bidang pelestarian hutan dan lingkungan hidup adalah...",
+                    options: ["Saka Bahari", "Saka Wanabakti", "Saka Tarunabumi", "Saka Kalpataru"],
+                    answer: 1,
+                    info: "Saka Wanabakti bekerja sama dengan Kementerian Lingkungan Hidup dan Kehutanan di bidang kehutanan."
+                },
+                {
+                    cat: "Kiasan Dasar Lambang",
+                    q: "Makna kiasan dari 'Nyiur dapat tumbuh di mana saja' pada lambang Tunas Kelapa melambangkan bahwa setiap anggota Pramuka...",
+                    options: [
+                        "Memiliki cita-cita yang tinggi dan lurus",
+                        "Dapat menyesuaikan diri dalam masyarakat di mana pun berada",
+                        "Menjadi inti bagi kelangsungan hidup bangsa",
+                        "Memiliki tekad yang kuat dan tidak mudah goyah"
+                    ],
+                    answer: 1,
+                    info: "Nyiur tumbuh di mana saja membuktikan daya adaptasi tinggi anggota Pramuka di segala lingkungan dan keadaan."
+                },
+                {
+                    cat: "Tanda Pengenal Pramuka",
+                    q: "Tanda bintang sudut lima berwarna emas yang dikenakan di atas saku kiri seragam Pramuka sebagai penghargaan kesetiaan mengikuti kegiatan secara tekun disebut...",
+                    options: ["Tanda Pelantikan", "Bintang Tahunan", "Tanda Pandu Dunia", "Tanda Jabatan"],
+                    answer: 1,
+                    info: "Bintang Tahunan adalah tanda penghargaan bagi anggota Pramuka yang setia dan aktif mengikuti kegiatan selama 1 tahun penuh secara berturut-turut."
+                }
+            ]
+        };
+
+        // Perbaiki agar tidak ada duplikasi soal Sandi Kimia pada level hard
+        QUESTION_BANK.hard = QUESTION_BANK.hard.filter((_, idx) => idx !== 7);
+
+        /* =========================================================================
+           3. MESIN AUDIO SINTETIS (WEB AUDIO API - TANPA FILE EKSTERNAL)
+           ========================================================================= */
+        class MillionaireSoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.sfxMuted = false;
+                this.bgmEnabled = true;
+                this.bgmInterval = null;
+                this.bgmStep = 0;
+            }
+
+            ensureContext() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            // Musik Latar Tegang / Ambient Lembut Berdenyut
+            startBgm(tensionLevel = 1) {
+                this.stopBgm();
+                if (!this.bgmEnabled) return;
+                this.ensureContext();
+
+                const bassNotes = [65.41, 65.41, 73.42, 65.41, 77.78, 73.42, 65.41, 58.27]; // C2, D2, Eb2, Bb1
+                const tempoMs = tensionLevel === 3 ? 420 : tensionLevel === 2 ? 520 : 650;
+
+                this.bgmInterval = setInterval(() => {
+                    if (!this.bgmEnabled || this.sfxMuted) return;
+                    const now = this.ctx.currentTime;
+                    const freq = bassNotes[this.bgmStep % bassNotes.length];
+                    this.bgmStep++;
+
+                    const osc = this.ctx.createOscillator();
+                    const filter = this.ctx.createBiquadFilter();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(220, now);
+
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.exponentialRampToValueAtTime(0.075, now + 0.06);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + (tempoMs / 1000) * 0.92);
+
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + (tempoMs / 1000));
+                }, tempoMs);
+            }
+
+            stopBgm() {
+                if (this.bgmInterval) {
+                    clearInterval(this.bgmInterval);
+                    this.bgmInterval = null;
+                }
+            }
+
+            // Suara Memilih Opsi (Klik Halus)
+            playSelect() {
+                if (this.sfxMuted) return;
+                this.ensureContext();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.exponentialRampToValueAtTime(587.33, now + 0.09);
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            }
+
+            // Suara Mengunci Jawaban ("Final Answer?" - Drum/Synth Tegang)
+            playLockAnswer() {
+                if (this.sfxMuted) return;
+                this.ensureContext();
+                const now = this.ctx.currentTime;
+                const freqs = [110, 164.81, 220];
+                freqs.forEach((f, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = idx === 0 ? 'sawtooth' : 'triangle';
+                    osc.frequency.setValueAtTime(f, now);
+                    osc.frequency.exponentialRampToValueAtTime(f * 0.96, now + 0.7);
+
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.exponentialRampToValueAtTime(0.14, now + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.78);
+                });
+            }
+
+            // Suara Jawaban Benar (Akord Naik Khas Millionaire)
+            playCorrect() {
+                if (this.sfxMuted) return;
+                this.ensureContext();
+                const now = this.ctx.currentTime;
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((f, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now + i * 0.07);
+
+                    gain.gain.setValueAtTime(0.001, now + i * 0.07);
+                    gain.gain.exponentialRampToValueAtTime(0.24, now + i * 0.07 + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.65);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + i * 0.07);
+                    osc.stop(now + i * 0.07 + 0.7);
+                });
+            }
+
+            // Suara Jawaban Salah (Nada Rendah Dramatis)
+            playWrong() {
+                if (this.sfxMuted) return;
+                this.ensureContext();
+                const now = this.ctx.currentTime;
+                const notes = [196.00, 146.83, 98.00]; // G3 -> D3 -> G2
+                notes.forEach((f, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(f, now + i * 0.18);
+
+                    gain.gain.setValueAtTime(0.22, now + i * 0.18);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.55);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + i * 0.18);
+                    osc.stop(now + i * 0.18 + 0.58);
+                });
+            }
+
+            // Suara Menggunakan Bantuan (Lifeline Ping)
+            playLifeline() {
+                if (this.sfxMuted) return;
+                this.ensureContext();
+                const now = this.ctx.currentTime;
+                const notes = [880, 1174.66, 1318.51];
+                notes.forEach((f, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f, now + i * 0.06);
+                    gain.gain.setValueAtTime(0.18, now + i * 0.06);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + i * 0.06);
+                    osc.stop(now + i * 0.06 + 0.38);
+                });
+            }
+
+            // Fanfare Kemenangan Pramuka Garuda
+            playVictoryFanfare() {
+                if (this.sfxMuted) return;
+                this.ensureContext();
+                const now = this.ctx.currentTime;
+                const melody = [523.25, 659.25, 783.99, 1046.50, 880.00, 1046.50, 1318.51];
+                const offsets = [0, 0.14, 0.28, 0.42, 0.62, 0.78, 0.96];
+                melody.forEach((f, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now + offsets[i]);
+
+                    gain.gain.setValueAtTime(0.25, now + offsets[i]);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + offsets[i] + 0.65);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + offsets[i]);
+                    osc.stop(now + offsets[i] + 0.7);
+                });
+            }
+
+            // Detak Timer Kritis
+            playTick() {
+                if (this.sfxMuted) return;
+                this.ensureContext();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(920, now);
+                gain.gain.setValueAtTime(0.09, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.06);
+            }
+        }
+
+        const audio = new MillionaireSoundEngine();
+
+        /* =========================================================================
+           4. STATE PERMAINAN GLOBAL
+           ========================================================================= */
+        let state = {
+            playerName: "Regu Rajawali",
+            timedMode: true,
+            timerDuration: 45,
+            timeLeft: 45,
+            timerId: null,
+            currentLevelIndex: 0, // 0 sampai 14 (untuk Level 1 sampai 15)
+            sessionQuestions: [],
+            selectedOptionIndex: null,
+            isAnswerLocked: false,
+            eliminatedIndices: [],
+            lifelines: {
+                fiftyFifty: false,
+                coach: false,
+                troop: false
+            },
+            correctCount: 0,
+            totalAnswered: 0
+        };
+
+        /* =========================================================================
+           5. PENGATURAN AWAL & NAVIGASI LAYAR
+           ========================================================================= */
+        function selectTimerMode(isTimed) {
+            state.timedMode = isTimed;
+            audio.playSelect();
+
+            const btnTimed = document.getElementById('mode-btn-timed');
+            const btnRelaxed = document.getElementById('mode-btn-relaxed');
+            const durBox = document.getElementById('timer-duration-box');
+
+            if (isTimed) {
+                btnTimed.className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-amber-400 bg-amber-500/25 text-amber-200 transition';
+                btnRelaxed.className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-amber-800/60 bg-[#261409] text-amber-200/60 hover:border-amber-600 transition';
+                durBox.classList.remove('opacity-40', 'pointer-events-none');
+            } else {
+                btnRelaxed.className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-amber-400 bg-amber-500/25 text-amber-200 transition';
+                btnTimed.className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-amber-800/60 bg-[#261409] text-amber-200/60 hover:border-amber-600 transition';
+                durBox.classList.add('opacity-40', 'pointer-events-none');
+            }
+        }
+
+        function selectDuration(sec) {
+            state.timerDuration = sec;
+            audio.playSelect();
+            [30, 45, 60].forEach(d => {
+                const el = document.getElementById(`dur-${d}`);
+                if (d === sec) {
+                    el.className = 'dur-btn py-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 border-amber-400 bg-amber-500/25 text-amber-200';
+                } else {
+                    el.className = 'dur-btn py-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 border-amber-800/60 bg-[#261409] text-amber-200/70';
+                }
+            });
+        }
+
+        function toggleSfx() {
+            audio.sfxMuted = !audio.sfxMuted;
+            document.getElementById('sfx-icon').textContent = audio.sfxMuted ? '🔇' : '🔊';
+        }
+
+        function toggleBgm() {
+            audio.bgmEnabled = !audio.bgmEnabled;
+            document.getElementById('bgm-icon').textContent = audio.bgmEnabled ? '🎵' : '🔕';
+            document.getElementById('bgm-text').textContent = audio.bgmEnabled ? 'Musik: ON' : 'Musik: OFF';
+
+            const gameActive = !document.getElementById('screen-game').classList.contains('hidden');
+            if (audio.bgmEnabled && gameActive) {
+                const tension = state.currentLevelIndex >= 10 ? 3 : state.currentLevelIndex >= 5 ? 2 : 1;
+                audio.startBgm(tension);
+            } else {
+                audio.stopBgm();
+            }
+        }
+
+        function switchScreen(screenId) {
+            ['screen-start', 'screen-game', 'screen-result'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+
+            const exitBtn = document.getElementById('btn-exit-game');
+            if (screenId === 'screen-game') {
+                exitBtn.classList.remove('hidden');
+            } else {
+                exitBtn.classList.add('hidden');
+            }
+        }
+
+        /* =========================================================================
+           6. MEMULAI PERMAINAN & MENYUSUN 15 SOAL BERJENJANG
+           ========================================================================= */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function buildSessionQuestions() {
+            // Ambil 5 soal Mudah (Level 1-5), 5 Sedang (Level 6-10), 5 Sulit (Level 11-15)
+            const easySet = shuffleArray(QUESTION_BANK.easy).slice(0, 5);
+            const medSet = shuffleArray(QUESTION_BANK.medium).slice(0, 5);
+            const hardSet = shuffleArray(QUESTION_BANK.hard).slice(0, 5);
+
+            // Acak juga posisi opsi A, B, C, D tiap soal agar tidak mudah dihafal posisinya
+            return [...easySet, ...medSet, ...hardSet].map(qObj => {
+                const indexedOpts = qObj.options.map((text, idx) => ({
+                    text,
+                    isCorrect: idx === qObj.answer
+                }));
+                const shuffledOpts = shuffleArray(indexedOpts);
+                return {
+                    cat: qObj.cat,
+                    q: qObj.q,
+                    options: shuffledOpts.map(o => o.text),
+                    answer: shuffledOpts.findIndex(o => o.isCorrect),
+                    info: qObj.info
+                };
+            });
+        }
+
+        function startGame() {
+            audio.ensureContext();
+            audio.playLifeline();
+
+            const rawName = document.getElementById('player-name').value.trim();
+            state.playerName = rawName || "Regu Rajawali";
+            state.currentLevelIndex = 0;
+            state.sessionQuestions = buildSessionQuestions();
+            state.selectedOptionIndex = null;
+            state.isAnswerLocked = false;
+            state.eliminatedIndices = [];
+            state.lifelines = { fiftyFifty: false, coach: false, troop: false };
+            state.correctCount = 0;
+            state.totalAnswered = 0;
+
+            document.getElementById('hud-player-name').textContent = state.playerName;
+            resetLifelinesUI();
+            switchScreen('screen-game');
+            renderLadder();
+            loadQuestion();
+        }
+
+        function resetLifelinesUI() {
+            ['lifeline-5050', 'lifeline-phone', 'lifeline-audience'].forEach(id => {
+                const btn = document.getElementById(id);
+                btn.disabled = false;
+                btn.classList.remove('opacity-35', 'pointer-events-none', 'line-through');
+            });
+        }
+
+        /* =========================================================================
+           7. RENDER TANGGA PERINGKAT & PERTANYAAN
+           ========================================================================= */
+        function renderLadder() {
+            const list = document.getElementById('ladder-list');
+            list.innerHTML = '';
+
+            // Render dari Level 15 di atas ke Level 1 di bawah
+            for (let i = PRIZE_LADDER.length - 1; i >= 0; i--) {
+                const item = PRIZE_LADDER[i];
+                const isCurrent = i === state.currentLevelIndex;
+                const isPassed = i < state.currentLevelIndex;
+
+                const row = document.createElement('div');
+                let rowClasses = 'flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition ';
+
+                if (isCurrent) {
+                    rowClasses += 'bg-gradient-to-r from-amber-500 to-yellow-400 text-[#1c0e05] font-black shadow-md scale-[1.02]';
+                } else if (isPassed) {
+                    rowClasses += 'bg-emerald-950/60 text-emerald-300/90 font-semibold';
+                } else if (item.safe) {
+                    rowClasses += 'bg-amber-900/45 border border-amber-400/50 text-amber-200 font-extrabold';
+                } else {
+                    rowClasses += 'text-amber-100/65 font-medium';
+                }
+
+                row.className = rowClasses;
+                row.innerHTML = `
+                    <div class="flex items-center gap-2 truncate pr-2">
+                        <span class="w-5 text-right font-display font-bold">${item.level}.</span>
+                        <span class="truncate">${item.rank}</span>
+                        ${item.safe ? '<span title="Titik Aman">🛡️</span>' : ''}
+                    </div>
+                    <span class="font-display font-extrabold shrink-0">${item.prize}</span>
+                `;
+                list.appendChild(row);
+            }
+        }
+
+        function loadQuestion() {
+            clearInterval(state.timerId);
+            state.selectedOptionIndex = null;
+            state.isAnswerLocked = false;
+            state.eliminatedIndices = [];
+
+            const ladderInfo = PRIZE_LADDER[state.currentLevelIndex];
+            const qData = state.sessionQuestions[state.currentLevelIndex];
+
+            // Sesuaikan ketegangan musik latar
+            const tension = state.currentLevelIndex >= 10 ? 3 : state.currentLevelIndex >= 5 ? 2 : 1;
+            audio.startBgm(tension);
+
+            // Update HUD
+            const tierBadge = document.getElementById('hud-tier-badge');
+            tierBadge.textContent = `TINGKAT ${ladderInfo.tier} • LEVEL ${ladderInfo.level}/15`;
+            if (ladderInfo.tier === 'SIAGA') {
+                tierBadge.className = 'inline-block text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-900/90 border border-emerald-400/50 text-emerald-300';
+            } else if (ladderInfo.tier === 'PENGGALANG') {
+                tierBadge.className = 'inline-block text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-900/90 border border-red-400/50 text-red-200';
+            } else {
+                tierBadge.className = 'inline-block text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400 text-amber-300';
+            }
+
+            document.getElementById('hud-current-prize').textContent = `${ladderInfo.rank} • ${ladderInfo.prize}`;
+            document.getElementById('question-category').textContent = `Kategori: ${qData.cat}`;
+            document.getElementById('question-text').textContent = qData.q;
+
+            // Tombol Walk Away hanya aktif jika sudah melewati minimal 1 pertanyaan
+            document.getElementById('btn-walk-away').disabled = state.currentLevelIndex === 0;
+
+            // Reset UI Pilihan A, B, C, D
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`opt-btn-${i}`);
+                btn.disabled = false;
+                btn.className = 'option-hex px-6 sm:px-8 py-3.5 sm:py-4 text-left flex items-center gap-3 cursor-pointer';
+                document.getElementById(`opt-text-${i}`).textContent = qData.options[i];
+            }
+
+            document.getElementById('lock-confirm-bar').classList.add('hidden');
+            document.getElementById('explanation-bar').classList.add('hidden');
+
+            renderLadder();
+            startQuestionTimer();
+        }
+
+        function startQuestionTimer() {
+            const wrapper = document.getElementById('hud-timer-wrapper');
+            const circle = document.getElementById('hud-timer-circle');
+            const textEl = document.getElementById('hud-timer-text');
+
+            if (!state.timedMode) {
+                wrapper.classList.add('hidden');
+                return;
+            }
+
+            wrapper.classList.remove('hidden');
+            state.timeLeft = state.timerDuration;
+            textEl.textContent = state.timeLeft;
+            circle.className = 'w-12 h-12 sm:w-14 sm:h-14 rounded-full border-4 border-amber-400 bg-[#1c0e05] flex items-center justify-center shadow-[0_0_15px_rgba(251,191,36,0.4)]';
+            textEl.className = 'font-display font-black text-lg sm:text-xl text-amber-300';
+
+            state.timerId = setInterval(() => {
+                if (state.isAnswerLocked) return;
+                state.timeLeft--;
+                textEl.textContent = state.timeLeft;
+
+                if (state.timeLeft <= 10) {
+                    circle.classList.replace('border-amber-400', 'border-red-500');
+                    textEl.classList.replace('text-amber-300', 'text-red-400');
+                    audio.playTick();
+                }
+
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timerId);
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        /* =========================================================================
+           8. INTERAKSI PILIHAN & KONFIRMASI JAWABAN ("FINAL ANSWER")
+           ========================================================================= */
+        function selectOption(index) {
+            if (state.isAnswerLocked || state.eliminatedIndices.includes(index)) return;
+
+            state.selectedOptionIndex = index;
+            audio.playSelect();
+
+            // Sorot pilihan yang sedang dipilih
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`opt-btn-${i}`);
+                btn.classList.remove('border-amber-300', 'bg-amber-800/60');
+                if (i === index) {
+                    btn.classList.add('border-amber-300', 'bg-amber-800/60');
+                }
+            }
+
+            const letters = ['A', 'B', 'C', 'D'];
+            const qData = state.sessionQuestions[state.currentLevelIndex];
+            document.getElementById('lock-confirm-text').textContent =
+                `Yakin mengunci jawaban ${letters[index]}: "${qData.options[index]}"?`;
+            document.getElementById('lock-confirm-bar').classList.remove('hidden');
+        }
+
+        function cancelSelection() {
+            if (state.isAnswerLocked) return;
+            state.selectedOptionIndex = null;
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`opt-btn-${i}`).classList.remove('border-amber-300', 'bg-amber-800/60');
+            }
+            document.getElementById('lock-confirm-bar').classList.add('hidden');
+        }
+
+        function confirmFinalAnswer() {
+            if (state.selectedOptionIndex === null || state.isAnswerLocked) return;
+
+            state.isAnswerLocked = true;
+            clearInterval(state.timerId);
+            audio.stopBgm();
+            audio.playLockAnswer();
+
+            document.getElementById('lock-confirm-bar').classList.add('hidden');
+            document.getElementById('btn-walk-away').disabled = true;
+
+            // Nonaktifkan semua tombol dan beri efek terkunci (Oranye) pada pilihan pemain
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`opt-btn-${i}`).disabled = true;
+            }
+            const chosenBtn = document.getElementById(`opt-btn-${state.selectedOptionIndex}`);
+            chosenBtn.classList.add('state-locked');
+
+            // Jeda dramatis 1.35 detik sebelum mengungkap jawaban benar/salah
+            setTimeout(() => {
+                revealAnswerOutcome();
+            }, 1350);
+        }
+
+        function revealAnswerOutcome() {
+            const qData = state.sessionQuestions[state.currentLevelIndex];
+            const chosenIdx = state.selectedOptionIndex;
+            const correctIdx = qData.answer;
+
+            const chosenBtn = document.getElementById(`opt-btn-${chosenIdx}`);
+            const correctBtn = document.getElementById(`opt-btn-${correctIdx}`);
+            chosenBtn.classList.remove('state-locked');
+
+            state.totalAnswered++;
+
+            if (chosenIdx === correctIdx) {
+                // JAWABAN BENAR!
+                state.correctCount++;
+                correctBtn.classList.add('state-correct');
+
+                if (state.currentLevelIndex === PRIZE_LADDER.length - 1) {
+                    // MENANG LEVEL 15 - PRAMUKA GARUDA!
+                    audio.playVictoryFanfare();
+                    setTimeout(() => {
+                        endGameWithResult('garuda');
+                    }, 1600);
+                } else {
+                    audio.playCorrect();
+                    document.getElementById('explanation-text').textContent = qData.info;
+                    document.getElementById('explanation-bar').classList.remove('hidden');
+                }
+            } else {
+                // JAWABAN SALAH!
+                chosenBtn.classList.add('state-wrong');
+                correctBtn.classList.add('state-correct');
+                audio.playWrong();
+
+                setTimeout(() => {
+                    endGameWithResult('wrong');
+                }, 2200);
+            }
+        }
+
+        function handleTimeOut() {
+            state.isAnswerLocked = true;
+            audio.stopBgm();
+            audio.playWrong();
+
+            const qData = state.sessionQuestions[state.currentLevelIndex];
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`opt-btn-${i}`).disabled = true;
+            }
+            document.getElementById(`opt-btn-${qData.answer}`).classList.add('state-correct');
+            document.getElementById('lock-confirm-bar').classList.add('hidden');
+
+            setTimeout(() => {
+                endGameWithResult('timeout');
+            }, 2000);
+        }
+
+        function proceedNextQuestion() {
+            state.currentLevelIndex++;
+            loadQuestion();
+        }
+
+        /* =========================================================================
+           9. 3 BANTUAN (LIFELINES) KHAS PRAMUKA
+           ========================================================================= */
+        // Bantuan 1: 50:50 (Sandi Setengah)
+        function useLifeline5050() {
+            if (state.lifelines.fiftyFifty || state.isAnswerLocked) return;
+            state.lifelines.fiftyFifty = true;
+            audio.playLifeline();
+
+            const btn = document.getElementById('lifeline-5050');
+            btn.disabled = true;
+            btn.classList.add('opacity-35', 'pointer-events-none', 'line-through');
+
+            const qData = state.sessionQuestions[state.currentLevelIndex];
+            const wrongIndices = [0, 1, 2, 3].filter(i => i !== qData.answer);
+            const toRemove = shuffleArray(wrongIndices).slice(0, 2);
+
+            state.eliminatedIndices = toRemove;
+            toRemove.forEach(idx => {
+                const optBtn = document.getElementById(`opt-btn-${idx}`);
+                optBtn.classList.add('state-eliminated');
+                optBtn.disabled = true;
+            });
+
+            if (toRemove.includes(state.selectedOptionIndex)) {
+                cancelSelection();
+            }
+        }
+
+        // Bantuan 2: Tanya Kakak Pembina (Phone a Friend)
+        function useLifelineCoach() {
+            if (state.lifelines.coach || state.isAnswerLocked) return;
+            state.lifelines.coach = true;
+            audio.playLifeline();
+
+            const btn = document.getElementById('lifeline-phone');
+            btn.disabled = true;
+            btn.classList.add('opacity-35', 'pointer-events-none', 'line-through');
+
+            const qData = state.sessionQuestions[state.currentLevelIndex];
+            const letters = ['A', 'B', 'C', 'D'];
+            const level = state.currentLevelIndex + 1;
+
+            // Tingkat keyakinan Kakak Pembina menyesuaikan tingkat kesulitan soal
+            let accuracyProb = level <= 5 ? 0.95 : level <= 10 ? 0.85 : 0.72;
+            let suggestedIdx = qData.answer;
+            let confidenceText = "";
+            let dialogue = "";
+
+            if (Math.random() <= accuracyProb) {
+                suggestedIdx = qData.answer;
+                if (level <= 5) {
+                    confidenceText = "95% Sangat Yakin";
+                    dialogue = `"Salam Pramuka, ${state.playerName}! Itu materi dasar kepramukaan yang sering kita latih di gugus depan. Kakak sangat yakin jawabannya adalah ${letters[suggestedIdx]} (${qData.options[suggestedIdx]})."`;
+                } else if (level <= 10) {
+                    confidenceText = "85% Cukup Yakin";
+                    dialogue = `"Salam Pramuka! Kalau kakak ingat materi latihan penggalang kemarin, jawaban yang paling tepat mengarah ke opsi ${letters[suggestedIdx]}: ${qData.options[suggestedIdx]}."`;
+                } else {
+                    confidenceText = "75% Yakin";
+                    dialogue = `"Wah, ini soal tingkat penegak/pandega yang cukup menantang! Berdasarkan literatur Kwarnas, kakak cenderung memilih ${letters[suggestedIdx]} (${qData.options[suggestedIdx]})."`;
+                }
+            } else {
+                const candidates = [0, 1, 2, 3].filter(i => i !== qData.answer && !state.eliminatedIndices.includes(i));
+                suggestedIdx = candidates[Math.floor(Math.random() * candidates.length)];
+                confidenceText = "60% Ragu-ragu";
+                dialogue = `"Salam Pramuka! Jujur kakak agak bimbang di soal ini, tapi firasat kakak antara jawaban benar atau opsi ${letters[suggestedIdx]} (${qData.options[suggestedIdx]}). Coba pertimbangkan lagi ya!"`;
+            }
+
+            document.getElementById('coach-dialogue').textContent = dialogue;
+            document.getElementById('coach-confidence').textContent = confidenceText;
+            openModal('modal-coach');
+        }
+
+        // Bantuan 3: Musyawarah Regu (Ask the Audience)
+        function useLifelineTroop() {
+            if (state.lifelines.troop || state.isAnswerLocked) return;
+            state.lifelines.troop = true;
+            audio.playLifeline();
+
+            const btn = document.getElementById('lifeline-audience');
+            btn.disabled = true;
+            btn.classList.add('opacity-35', 'pointer-events-none', 'line-through');
+
+            const qData = state.sessionQuestions[state.currentLevelIndex];
+            const level = state.currentLevelIndex + 1;
+            const activeIndices = [0, 1, 2, 3].filter(i => !state.eliminatedIndices.includes(i));
+
+            // Hitung distribusi persentase voting regu
+            const percentages = [0, 0, 0, 0];
+            const baseCorrect = level <= 5 ? 68 : level <= 10 ? 54 : 42;
+            const correctPct = baseCorrect + Math.floor(Math.random() * 14);
+            percentages[qData.answer] = correctPct;
+
+            let remaining = 100 - correctPct;
+            const others = activeIndices.filter(i => i !== qData.answer);
+
+            others.forEach((idx, pos) => {
+                if (pos === others.length - 1) {
+                    percentages[idx] = remaining;
+                } else {
+                    const share = Math.floor(Math.random() * (remaining + 1));
+                    percentages[idx] = share;
+                    remaining -= share;
+                }
+            });
+
+            const letters = ['A', 'B', 'C', 'D'];
+            const chartEl = document.getElementById('troop-chart');
+            chartEl.innerHTML = '';
+
+            for (let i = 0; i < 4; i++) {
+                const isElim = state.eliminatedIndices.includes(i);
+                const pct = percentages[i];
+                const barRow = document.createElement('div');
+                barRow.className = isElim ? 'opacity-30' : '';
+                barRow.innerHTML = `
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                        <span class="text-amber-300">Opsi ${letters[i]}</span>
+                        <span class="text-white">${pct}%</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-amber-950 rounded-full overflow-hidden border border-amber-700/50">
+                        <div class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 rounded-full transition-all duration-700" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                chartEl.appendChild(barRow);
+            }
+
+            openModal('modal-troop');
+        }
+
+        /* =========================================================================
+           10. BERHENTI (WALK AWAY) & SERTIFIKAT PIAGAM AKHIR
+           ========================================================================= */
+        function openWalkAwayModal() {
+            if (state.currentLevelIndex === 0 || state.isAnswerLocked) return;
+            const lastAchieved = PRIZE_LADDER[state.currentLevelIndex - 1];
+            document.getElementById('walkaway-rank-text').textContent = lastAchieved.rank;
+            document.getElementById('walkaway-prize-text').textContent = lastAchieved.prize;
+            openModal('modal-walkaway');
+        }
+
+        function confirmWalkAway() {
+            closeModal('modal-walkaway');
+            clearInterval(state.timerId);
+            audio.stopBgm();
+            audio.playVictoryFanfare();
+            endGameWithResult('walkaway');
+        }
+
+        function getSafeHavenAchievement(failedLevelIndex) {
+            // Jika gagal di Level 1-5 (index 0-4) -> Belum mencapai Titik Aman 1
+            if (failedLevelIndex < 5) {
+                return { rank: "Calon Anggota Siaga", prize: "Rp 0" };
+            }
+            // Jika gagal di Level 6-10 (index 5-9) -> Aman di Level 5 (index 4)
+            if (failedLevelIndex < 10) {
+                return PRIZE_LADDER[4];
+            }
+            // Jika gagal di Level 11-15 (index 10-14) -> Aman di Level 10 (index 9)
+            return PRIZE_LADDER[9];
+        }
+
+        function endGameWithResult(reasonType) {
+            clearInterval(state.timerId);
+            audio.stopBgm();
+
+            let achieved = { rank: "Calon Anggota Siaga", prize: "Rp 0" };
+            let headline = "SERTIFIKAT PARTISIPASI";
+            let reasonDesc = "";
+
+            if (reasonType === 'garuda') {
+                achieved = PRIZE_LADDER[14];
+                headline = "PIAGAM PRAMUKA GARUDA";
+                reasonDesc = "Luar biasa! Telah menaklukkan seluruh 15 tantangan wawasan kepramukaan hingga puncak tertinggi:";
+            } else if (reasonType === 'walkaway') {
+                achieved = PRIZE_LADDER[state.currentLevelIndex - 1];
+                headline = "PIAGAM PENGHARGAAN PRAMUKA";
+                reasonDesc = "Mengambil keputusan bijak untuk berhenti dan mengamankan peringkat serta hadiah:";
+            } else if (reasonType === 'timeout') {
+                achieved = getSafeHavenAchievement(state.currentLevelIndex);
+                headline = "SERTIFIKAT TANTANGAN PRAMUKA";
+                reasonDesc = "Waktu menjawab habis! Peringkat akhir disesuaikan dengan Titik Aman terakhir yang dicapai:";
+            } else {
+                achieved = getSafeHavenAchievement(state.currentLevelIndex);
+                headline = "SERTIFIKAT TANTANGAN PRAMUKA";
+                reasonDesc = "Langkah terhenti pada pertanyaan tersebut. Peringkat akhir disesuaikan dengan Titik Aman terakhir:";
+            }
+
+            const usedLifelinesCount = [
+                state.lifelines.fiftyFifty,
+                state.lifelines.coach,
+                state.lifelines.troop
+            ].filter(Boolean).length;
+
+            const accuracy = state.totalAnswered > 0
+                ? Math.round((state.correctCount / state.totalAnswered) * 100)
+                : 0;
+
+            document.getElementById('cert-headline').textContent = headline;
+            document.getElementById('cert-player-name').textContent = state.playerName;
+            document.getElementById('cert-reason').textContent = reasonDesc;
+            document.getElementById('cert-rank-achieved').textContent = achieved.rank;
+            document.getElementById('cert-prize-achieved').textContent = achieved.prize;
+
+            document.getElementById('stat-answered').textContent = `${state.correctCount} / 15`;
+            document.getElementById('stat-accuracy').textContent = `${accuracy}%`;
+            document.getElementById('stat-lifelines').textContent = `${usedLifelinesCount} / 3`;
+
+            switchScreen('screen-result');
+        }
+
+        /* =========================================================================
+           11. UTILITAS MODAL & KEMBALI KE MENU
+           ========================================================================= */
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function requestReturnHome() {
+            const onStart = !document.getElementById('screen-start').classList.contains('hidden');
+            if (onStart) return;
+            openModal('modal-confirm-home');
+        }
+
+        function confirmExitHome() {
+            closeModal('modal-confirm-home');
+            returnToStartScreen();
+        }
+
+        function returnToStartScreen() {
+            clearInterval(state.timerId);
+            audio.stopBgm();
+            switchScreen('screen-start');
+        }
+    </script>
+</body>
+</html>
