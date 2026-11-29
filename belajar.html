@@ -1224,6 +1224,9 @@ function openSku(id){
   html+='<div class="space-y-2 mt-3">'+itemSubs.map(s=>{const p=subpointStatus(currentUser.id,s.id_subpoint);return '<button data-subpoint="'+s.id_subpoint+'" class="sku-card w-full text-left p-3"><div class="flex justify-between gap-2"><b>'+esc(s.kode_subpoint)+' — '+esc(s.judul_subpoint)+'</b><span class="pill">'+esc(statusLabel(p?.status))+'</span></div><p class="text-xs muted mt-1">'+esc(s.persyaratan)+'</p><p class="text-xs font-semibold text-amber-800 mt-2">Buka materi, isi jawaban, unggah bukti & ajukan ujian →</p></button>';}).join('')+'</div></div>';
  }
 
+ if(x.tingkat==='Bantara'&&String(x.nomor_butir)==='1'){
+  html+='<section class="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4"><div class="flex items-center gap-2"><span class="text-xl">📚</span><h4 class="font-bold text-amber-950">Paket Belajar Butir 1 — Agama Islam</h4></div><p class="text-sm mt-2">Materi pembelajaran, lembar kerja peserta, dan format kegiatan yang dapat diunduh serta diedit.</p><a href="sku-bantara-butir-1-islam.html" class="inline-flex mt-3 rounded-lg bg-amber-800 px-4 py-2 text-sm font-bold text-white">Buka Paket Belajar & Unduh Dokumen →</a></section>';
+ }
  const docRefs=[{key:'sku-penegak-2011',label:'Panduan Penyelesaian SKU Penegak — SK 119 Tahun 2011'}];
  if((x.tingkat==='Bantara'&&['5','6','8'].includes(x.nomor_butir))||(x.tingkat==='Laksana'&&['5','6','8'].includes(x.nomor_butir)))docRefs.push({key:'jukran-gudep-05-2026',label:'Jukran 05 Tahun 2026 — Peraturan Gugus Depan'});
  if((x.tingkat==='Bantara'&&['5','8'].includes(x.nomor_butir))||(x.tingkat==='Laksana'&&['3','5','8'].includes(x.nomor_butir)))docRefs.push({key:'polmekbin-176-2013',label:'SK 176 Tahun 2013 — Pola dan Mekanisme Pembinaan Penegak dan Pandega'});
