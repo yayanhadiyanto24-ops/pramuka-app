@@ -100,7 +100,7 @@ function renderQuestion(){
  timerId=setInterval(()=>{seconds--;updateTimer();if(seconds<=0){clearInterval(timerId);advance();}},1000);
 }
 function updateTimer(){$('timer').textContent=seconds+' detik';$('timer').className='text-sm font-black '+(seconds<=8?'text-red-700':'text-amber-900');}
-function selectAnswer(i,button){if(locked)return;locked=true;answers[index]={question_id:questions[index].id,option_index:i};document.querySelectorAll('.choice').forEach(b=>b.disabled=true);button.classList.add('selected');$('next').disabled=false;$('answered').textContent=answers.length+' dari 20 dijawab';clearInterval(timerId);}
+function selectAnswer(i,button){if(locked)return;locked=true;answers[index]={question_id:questions[index].id,option_index:i};document.querySelectorAll('.choice').forEach(b=>b.disabled=true);button.classList.add('selected');$('next').disabled=false;$('answered').textContent=answers.filter(Boolean).length+' dari 20 dijawab';clearInterval(timerId);}
 function advance(){if(index<19){index++;renderQuestion();}else finishGame();}
 async function finishGame(){
  clearInterval(timerId);locked=true;showOnly('result');$('save-status').textContent='Menghitung dan menyimpan hasil secara aman...';
