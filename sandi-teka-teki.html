@@ -4,7 +4,7 @@ window.__rtSupabaseReady=new Promise(resolve=>{
  let finished=false,fallbackStarted=false,primaryTimer,finalTimer;
  const finish=ok=>{if(finished)return;finished=true;clearTimeout(primaryTimer);clearTimeout(finalTimer);resolve(ok);};
  const fallback=()=>{if(fallbackStarted||finished)return;fallbackStarted=true;load('https://unpkg.com/@supabase/supabase-js@2');};
- const load=src=>{const s=document.createElement('script');s.src=src;s.onload=()=>finish(!!window.supabase?.createClient);s.onerror=()=>{if(src.includes('jsdelivr'))fallback();else finish(false);};document.head.appendChild(s);};
+ const load=src=>{const s=document.createElement('script');s.src=src;s.onload=()=>{if(window.supabase?.createClient)finish(true);else if(src.includes('jsdelivr'))fallback();else finish(false);};s.onerror=()=>{if(src.includes('jsdelivr'))fallback();else finish(false);};document.head.appendChild(s);};
  primaryTimer=setTimeout(fallback,7000);
  finalTimer=setTimeout(()=>finish(false),22000);
  load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
