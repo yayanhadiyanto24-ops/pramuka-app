@@ -169,7 +169,7 @@ test('Bank soal aktif Tangga Prestasi memakai empat opsi unik dan indeks kunci y
     const options = JSON.parse('[' + row[3] + ']');
     const answer = Number(row[4]);
     assert.equal(options.length, 4);
-    assert.equal(new Set(options).size, 5);
+    assert.equal(new Set(options).size, 4);
     assert.ok(answer >= 0 && answer < options.length);
   }
   assert.match(html, /const letters = \['A', 'B', 'C', 'D'\]/);
