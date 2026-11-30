@@ -1,46 +1,64 @@
-/* Aksi global RUANG TEGAK — tombol berada di header seluruh halaman. */
+/* Tombol Bagikan dan Instal RUANG TEGAK pada slot aksi header. */
 (()=>{
  if(window.__rtGlobalShareReady)return;window.__rtGlobalShareReady=true;
  const start=()=>{
-  // Halaman utama pendaftaran memakai panel merek, bukan elemen <header>.
-  const header=document.querySelector('header')||document.querySelector('.max-w-lg > .bg-amber-900.text-white.p-6.text-center')||document.querySelector('.rt-header-brand')?.closest('.brand')||document.querySelector('.top');
-  if(!header||document.getElementById('rt-global-app-actions'))return;
-  // Hilangkan tombol unduh lama di header; distribusi aplikasi menggunakan PWA, bukan APK.
+  const header=document.querySelector('header');if(!header)return;
+  let install=document.getElementById('installAppBtn');
   [...header.querySelectorAll('a,button,[role="button"]')].forEach(el=>{
+   if(el===install)return;
    const label=(el.innerText||el.getAttribute('aria-label')||'').trim().toLowerCase();
    if(/^(unduh|download)( aplikasi| app)?$/.test(label))el.remove();
   });
-  const wrap=document.createElement('div');wrap.id='rt-global-app-actions';wrap.setAttribute('aria-label','Bagikan atau instal RUANG TEGAK');
-  wrap.innerHTML='<button type="button" id="rt-global-share" aria-label="Bagikan aplikasi RUANG TEGAK">↗ <span>Bagikan</span></button><button type="button" id="rt-global-install" aria-label="Instal aplikasi RUANG TEGAK">＋ <span>Instal</span></button><span id="rt-global-app-status" role="status" aria-live="polite"></span>';
+  let wrap=document.getElementById('rt-global-app-actions');
+  if(!wrap){
+   wrap=document.createElement('div');wrap.id='rt-global-app-actions';
+   wrap.setAttribute('aria-label','Bagikan dan instal RUANG TEGAK');
+   wrap.innerHTML='<button type="button" id="rt-global-share" aria-label="Bagikan aplikasi RUANG TEGAK">↗ Bagikan</button>';
+  }
+  if(install){
+   const oldParent=install.parentElement;
+   install.textContent='＋ Instal';
+   install.setAttribute('aria-label','Instal aplikasi RUANG TEGAK');
+   install.classList.add('rt-install-action');
+   if(!wrap.isConnected)oldParent.insertBefore(wrap,install);
+   if(!wrap.contains(install))wrap.appendChild(install);
+  }else{
+   const installBtn=document.createElement('button');
+   installBtn.type='button';installBtn.id='rt-global-install';installBtn.textContent='＋ Instal';
+   installBtn.setAttribute('aria-label','Instal aplikasi RUANG TEGAK');
+   wrap.appendChild(installBtn);
+   const slot=document.querySelector('#headerButtons')||document.querySelector('#headerActions')||document.querySelector('#admin-header-nav')||header.querySelector('.max-w-6xl > div:last-child')||header.querySelector('.max-w-6xl')||header;
+   slot.appendChild(wrap);
+   let promptEvent=null;
+   addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;});
+   addEventListener('appinstalled',()=>{promptEvent=null;installBtn.hidden=true;say('RUANG TEGAK berhasil dipasang.');});
+   installBtn.addEventListener('click',async()=>{
+    if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){say('RUANG TEGAK sudah terpasang di perangkat ini.');return;}
+    if(promptEvent){try{await promptEvent.prompt();const choice=await promptEvent.userChoice;say(choice?.outcome==='accepted'?'Permintaan pemasangan diterima.':'Pemasangan belum dilakukan.');}catch(_){say('Pemasangan belum tersedia. Gunakan menu Chrome.')}promptEvent=null;}
+    else say('Buka menu Chrome (⋮), lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama”.');
+   });
+  }
   const style=document.createElement('style');style.id='rt-global-app-actions-style';
-  style.textContent='#rt-global-app-actions{position:relative;z-index:35;width:100%;box-sizing:border-box;display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:0 0 8px;margin:0 0 4px;font:700 13px/1.2 system-ui,sans-serif}#rt-global-app-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:8px 13px;border-radius:11px;font-weight:850;box-shadow:0 2px 5px #24170e25;transition:filter .18s ease,transform .15s ease}#rt-global-app-actions #rt-global-share{background:linear-gradient(135deg,#d7353e,#a91825)!important;color:#fff!important;border:1px solid #941722!important}#rt-global-app-actions #rt-global-install{background:#fff!important;color:#382817!important;border:1px solid #d8c8b3!important}#rt-global-app-actions button:active{transform:translateY(1px)}#rt-global-app-actions button:focus-visible{outline:3px solid #765638;outline-offset:2px}#rt-global-app-actions #rt-global-app-status{position:absolute;right:0;top:calc(100% - 2px);max-width:min(88vw,360px);padding:8px 11px;border-radius:10px;background:#3b2619;color:white;font-weight:600;display:none;box-shadow:0 3px 12px #0003}#rt-global-app-actions #rt-global-app-status.show{display:block}@media(max-width:380px){#rt-global-app-actions{gap:6px;padding-bottom:7px}#rt-global-app-actions button{min-height:35px;padding:7px 10px;font-size:12px}}';
-  document.head.appendChild(style);
-  if(header.matches('.max-w-lg > .bg-amber-900.text-white.p-6.text-center'))header.appendChild(wrap);
-  else header.insertBefore(wrap,header.firstChild);
-  const share=wrap.querySelector('#rt-global-share'),install=wrap.querySelector('#rt-global-install'),status=wrap.querySelector('#rt-global-app-status');
-  const url=new URL('./',location.href).href;
-  const data={title:'RUANG TEGAK',text:'Aplikasi RUANG TEGAK — ruang belajar dan aktivitas Pramuka Penegak.',url};
-  let promptEvent=null;
-  const say=msg=>{status.textContent=msg;status.classList.add('show');clearTimeout(say.timer);say.timer=setTimeout(()=>status.classList.remove('show'),5500)};
-  const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  if(installed())install.hidden=true;
-  addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;install.hidden=installed()});
-  addEventListener('appinstalled',()=>{promptEvent=null;install.hidden=true;say('RUANG TEGAK sudah terpasang di perangkat ini.')});
-  install.addEventListener('click',async()=>{
-   if(installed()){say('Aplikasi RUANG TEGAK sudah terpasang.');return}
-   if(!promptEvent){say('Untuk memasang, buka menu Chrome (⋮), lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama”.');return}
-   install.disabled=true;
-   try{await promptEvent.prompt();const choice=await promptEvent.userChoice;say(choice?.outcome==='accepted'?'Permintaan pemasangan diterima.':'Pemasangan belum dilakukan.')}
-   catch(e){say('Pemasangan belum tersedia. Gunakan menu Chrome untuk menambahkan ke layar utama.')}
-   promptEvent=null;install.disabled=false;
-  });
-  share.addEventListener('click',async()=>{
-   try{
-    if(navigator.share&&(!navigator.canShare||navigator.canShare(data))){await navigator.share(data);say('Menu berbagi telah dibuka.')}
-    else if(navigator.clipboard&&isSecureContext){await navigator.clipboard.writeText(url);say('Tautan aplikasi berhasil disalin.')}
-    else{const field=document.createElement('textarea');field.value=url;field.style.cssText='position:fixed;opacity:0';document.body.appendChild(field);field.select();const ok=document.execCommand('copy');field.remove();say(ok?'Tautan aplikasi berhasil disalin.':'Salin tautan: '+url)}
-   }catch(e){if(e?.name==='AbortError')say('Berbagi dibatalkan.');else say('Tautan aplikasi: '+url)}
-  });
+  style.textContent='#rt-global-app-actions{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;gap:5px!important;width:132px!important;min-width:132px!important;max-width:132px!important;margin:0!important;padding:0!important;box-sizing:border-box!important;position:static!important;z-index:35!important}#rt-global-app-actions button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:100%!important;min-width:0!important;max-width:none!important;min-height:32px!important;height:auto!important;margin:0!important;padding:6px 8px!important;border-radius:9px!important;box-sizing:border-box!important;font:800 11px/1.15 system-ui,sans-serif!important;white-space:nowrap!important;box-shadow:0 2px 5px #24170e25!important}#rt-global-app-actions #rt-global-share{background:linear-gradient(135deg,#d7353e,#a91825)!important;color:#fff!important;border:1px solid #941722!important}#rt-global-app-actions #installAppBtn,#rt-global-app-actions #rt-global-install{background:#fff!important;color:#c62828!important;border:1px solid #c62828!important;text-shadow:none!important}#rt-global-app-actions button:active{transform:translateY(1px)}#rt-global-app-actions button:focus-visible{outline:3px solid #ffd400!important;outline-offset:2px}#rt-global-app-actions #rt-global-app-status{max-width:100%;padding:6px 8px;border-radius:8px;background:#3b2619;color:#fff;font-size:10px;display:none}#rt-global-app-actions #rt-global-app-status.show{display:block}';
+  if(!document.getElementById('rt-global-app-actions-style'))document.head.appendChild(style);
+  const share=wrap.querySelector('#rt-global-share');
+  if(share&&!share.dataset.bound){
+   share.dataset.bound='1';
+   share.addEventListener('click',async()=>{
+    const url=new URL('./',location.href).href;
+    const data={title:'RUANG TEGAK',text:'Aplikasi RUANG TEGAK — ruang belajar dan aktivitas Pramuka Penegak.',url};
+    try{
+     if(navigator.share&&(!navigator.canShare||navigator.canShare(data)))await navigator.share(data);
+     else if(navigator.clipboard&&isSecureContext){await navigator.clipboard.writeText(url);say('Tautan RUANG TEGAK berhasil disalin.');}
+     else{const t=document.createElement('textarea');t.value=url;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();say(ok?'Tautan RUANG TEGAK berhasil disalin.':'Tautan: '+url);}
+    }catch(e){if(e?.name!=='AbortError')say('Tautan RUANG TEGAK: '+url);}
+   });
+  }
+  function say(message){
+   let status=document.getElementById('rt-global-app-status');
+   if(!status){status=document.createElement('span');status.id='rt-global-app-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');wrap.appendChild(status);}
+   status.textContent=message;status.classList.add('show');clearTimeout(say.timer);say.timer=setTimeout(()=>status.classList.remove('show'),5000);
+  }
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
