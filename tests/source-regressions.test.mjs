@@ -154,3 +154,47 @@ test('Inline JavaScript pada halaman inti lolos pemeriksaan sintaks Node', () =>
     }
   }
 });
+
+
+test('TTS Pramuka menggantikan kuis pilihan ganda dengan lima level teka-teki silang', () => {
+  const html = read('sandi-teka-teki.html');
+  assert.match(html, /id="crossword" class="crossword"/);
+  assert.match(html, /id="across-clues"/);
+  assert.match(html, /id="down-clues"/);
+  assert.match(html, /id="cell-/);
+  assert.match(html, /data-direction|direction/);
+  assert.doesNotMatch(html, /class="choice"/);
+  assert.match(html, /Tamu.*Calon.*Bantara.*Laksana.*Garuda/s);
+  assert.match(html, /tts_pramuka_results/);
+  const start = html.indexOf('const PUZZLES=');
+  const end = html.indexOf('\n};\nlet sb=', start) + 2;
+  assert.ok(start >= 0 && end > start, 'data teka-teki ditemukan');
+  const puzzles = JSON.parse(html.slice(start + 'const PUZZLES='.length, end));
+  const ranges = { Tamu:[5,8], Calon:[9,14], Bantara:[15,20], Laksana:[21,28], Garuda:[29,40] };
+  for (const [name, puzzle] of Object.entries(puzzles)) {
+    const [min,max] = ranges[name];
+    assert.ok(puzzle.words.length >= min && puzzle.words.length <= max, name + ' jumlah kata');
+    assert.ok(puzzle.words.some(w => w.direction === 'across'), name + ' mendatar');
+    assert.ok(puzzle.words.some(w => w.direction === 'down'), name + ' menurun');
+    assert.ok(puzzle.words.every(w => /^[A-Z]+$/.test(w.answer)), name + ' jawaban alfabet');
+    const cells = new Map();
+    for (const word of puzzle.words) {
+      [...word.answer].forEach((letter,i) => {
+        const r = word.row + (word.direction === 'down' ? i : 0);
+        const col = word.col + (word.direction === 'across' ? i : 0);
+        const key = r + ',' + col;
+        if (cells.has(key)) assert.equal(cells.get(key), letter, name + ' persilangan ' + key);
+        else cells.set(key, letter);
+      });
+    }
+  }
+});
+
+test('TTS Pramuka memiliki penyimpanan hasil dan kebijakan RLS terpisah', () => {
+  const migration = read('supabase/migrations/20261130190000_create_tts_pramuka_results.sql');
+  assert.match(migration, /create table if not exists public\.tts_pramuka_results/);
+  assert.match(migration, /enable row level security/);
+  assert.match(migration, /private\.can_review_student/);
+  assert.match(migration, /student_user_id = \(select auth\.uid\(\)\)/);
+  assert.match(migration, /grant select, insert on public\.tts_pramuka_results to authenticated/);
+});
