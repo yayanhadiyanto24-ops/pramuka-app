@@ -372,6 +372,7 @@ test('Ingatan Pramuka memiliki permainan pasangan, tray lima kartu, dan bantuan 
   assert.match(html, /if\(remaining<p\)/);
   assert.match(html, /finish\('loss'\)/);
   assert.match(html, /cards\.every\(x=>x\.matched\)/);
+  assert.match(html, /\(x\.revealed\|\|x\.hinted\)&&!x\.matched/);
   assert.match(html, /sb\.rpc\('ingatan_pramuka_finish_round_v2'/);
   assert.match(html, /sb\.rpc\('ingatan_pramuka_start_round'/);
   assert.match(html, /\$\('board'\)\.addEventListener\('click'/);
@@ -399,7 +400,7 @@ test('Ingatan Pramuka ditautkan dari Pusat Game dan masuk cache aplikasi', () =>
   const hub = read('pusat-game.html');
   const sw = read('sw.js');
   assert.match(hub, /href="ingatan-pramuka\.html">Mainkan Ingatan Pramuka/);
-  assert.match(sw, /ruang-tegak-shell-v50/);
+  assert.match(sw, /ruang-tegak-shell-v51/);
   assert.match(sw, /\.\/ingatan-pramuka\.html/);
 });
 
