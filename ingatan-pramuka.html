@@ -11,7 +11,7 @@ header{background:linear-gradient(115deg,#21140d,#60402a 55%,#2b1b12);color:#fff
 .panel{background:#fff;border:1px solid #eadcc9;border-radius:18px;box-shadow:0 8px 24px #3b26190d}
 .btn{background:linear-gradient(115deg,#d99c00,#ffd400 48%,#e3ad00);color:#24190c;font-weight:900;border-radius:12px;padding:10px 14px}
 .btn:disabled{opacity:.45;cursor:not-allowed}.tile{min-height:76px;border-radius:14px;border:2px solid #c9a875;background:linear-gradient(145deg,#63452e,#2d1b11);color:#ffe28a;font-size:28px;font-weight:900;box-shadow:0 4px 0 #20140e;display:grid;place-items:center;position:relative}
-.tile.open,.tile.face-up{background:linear-gradient(145deg,#fff8df,#f2e2bd);color:#392719;border-color:#d2a83d}.tile.blocked{opacity:1;filter:none;cursor:default}.tile.matched,.tile.placeholder{visibility:hidden;pointer-events:none}.tile:disabled{opacity:1}.card-pile{position:relative;min-width:0;height:108px;isolation:isolate}.card-pile .tile{position:absolute;inset:0;width:100%;height:88px;min-height:88px}.card-pile .tile[data-layer="1"]{transform:translate(7px,7px);z-index:1}.card-pile .tile[data-layer="2"]{transform:translate(14px,14px);z-index:2}.card-pile .tile[data-layer="3"]{transform:translate(21px,21px);z-index:3}.card-pile .tile[data-layer="0"]{z-index:4}.card-pile .tile.placeholder{visibility:hidden}
+.tile.open,.tile.face-up{background:linear-gradient(145deg,#fff8df,#f2e2bd);color:#392719;border-color:#d2a83d}.tile.blocked{opacity:1;filter:none;cursor:default}.tile.matched,.tile.placeholder{visibility:hidden;pointer-events:none}.tile:disabled{opacity:1}.board-stage{position:relative;width:100%;max-width:600px;height:clamp(470px,125vw,720px);margin:16px auto 0;overflow:hidden;border:1px solid #d7c39e;border-radius:18px;background:radial-gradient(ellipse at center,#fffdf7 0%,#f2e7d4 72%,#e7d5b8 100%);box-shadow:inset 0 2px 12px #6b4b2b18}.board-stage .tile{position:absolute;width:23%;height:108px;min-height:0;padding:0;border-radius:14px;font-size:clamp(25px,7vw,38px);line-height:1;box-shadow:0 5px 0 #6c211b,0 7px 12px #24150f55;transition:left .22s ease,top .22s ease,transform .12s ease}.board-stage .tile.blocked{opacity:1;filter:none;cursor:not-allowed}.board-stage .tile:disabled{opacity:1}.board-stage .tile.hinted{outline:4px solid #16a34a}
 .tray-slot{min-height:66px;border:1px dashed #c8ae83;border-radius:12px;background:#fffaf0;display:grid;place-items:center;font-size:25px}
 .help{border:1px solid #e2d1b4;border-radius:12px;background:#fffaf0;padding:10px;text-align:left}
 .help:disabled{opacity:.45}.help strong{display:block;color:#432b13}.muted{color:#766a5b}
@@ -31,7 +31,7 @@ header{background:linear-gradient(115deg,#21140d,#60402a 55%,#2b1b12);color:#fff
 </section>
 <section class="panel p-4">
 <div class="flex items-center justify-between gap-3"><div><h2 class="font-black text-lg text-amber-950">Papan Ingatan</h2><p id="board-info" class="text-xs muted">Cocokkan gambar yang sama.</p></div><span id="pairs-left" class="text-xs font-black bg-amber-100 rounded-full px-3 py-2">4 pasangan</span></div>
-<div id="board" class="grid grid-cols-4 gap-x-2 gap-y-3 mt-4 items-start"></div>
+<div id="board" class="board-stage"></div>
 <div class="mt-4"><div class="flex justify-between items-center mb-2"><b class="text-sm text-amber-950">Tempat kartu sementara</b><span id="tray-count" class="text-xs muted">0/5</span></div><div id="tray" class="grid grid-cols-5 gap-2"></div><p class="text-xs muted mt-2">Kartu yang belum menemukan pasangannya akan berada di sini. Jika lima tempat terisi, putaran berakhir.</p></div>
 </section>
 <section class="panel p-4"><div class="flex justify-between items-center gap-3"><div><h2 class="font-black text-lg text-amber-950">Bantuan</h2><p class="text-xs muted">Pembelian memakai Bank Koin; penggunaan mengurangi calon hadiah putaran.</p></div><button id="shop-toggle" class="btn text-sm">Toko Bantuan</button></div>
@@ -65,8 +65,14 @@ function cardSlot(c){return cards.filter(x=>Number(x.layer||0)===Number(c.layer|
 function isCardAccessible(c){
  if(!c||c.matched||tray.includes(c))return false;
  if(c.revealed)return true;
- const layer=Number(c.layer||0),slot=cardSlot(c);
- return !cards.some(x=>!x.matched&&!tray.includes(x)&&Number(x.layer||0)<layer&&cardSlot(x)===slot);
+ const x=Number(c.x||0),y=Number(c.y||0),w=23,h=21.6,z=Number(c.z||0);
+ return !cards.some(other=>{
+  if(other===c||other.matched||tray.includes(other)||Number(other.z||0)<=z)return false;
+  const ox=Number(other.x||0),oy=Number(other.y||0);
+  const overlapW=Math.max(0,Math.min(x+w,ox+w)-Math.max(x,ox));
+  const overlapH=Math.max(0,Math.min(y+h,oy+h)-Math.max(y,oy));
+  return (overlapW*overlapH)/(w*h)>0.08;
+ });
 }
 function candidateReward(){return Math.max(0,100-Object.entries(used).reduce((n,[c,q])=>n+price(c)*q,0))}
 function renderStats(){$('coins').textContent=coins.toLocaleString('id-ID');$('level').textContent=level;$('reward').textContent=candidateReward();$('tray-count').textContent=tray.length+'/5';$('pairs-left').textContent=cards.filter(c=>!c.matched).length/2+' pasangan'}
@@ -75,31 +81,21 @@ function renderHelp(){
  $('shop-items').innerHTML=HELP.map(h=>'<button class="help" data-buy="'+h.code+'" '+(coins<h.price?'disabled':'')+'><span class="text-xl">'+h.icon+'</span><strong>'+h.name+'</strong><span class="text-xs muted">Harga '+h.price+' koin</span></button>').join('');
 }
 function renderBoard(){
- const layerNumbers=[...new Set(cards.map(c=>Number(c.layer||0)))].sort((a,b)=>a-b);
- const maxPerLayer=Math.max(1,...layerNumbers.map(layer=>cards.filter(c=>Number(c.layer||0)===layer).length));
- const pileCount=maxPerLayer;
- $('board').style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
- const piles=Array.from({length:pileCount},(_,slot)=>{
-  const pileCards=layerNumbers.slice().reverse().map(layer=>{
-   const layerCards=cards.filter(c=>Number(c.layer||0)===layer);
-   return layerCards[slot]||null;
-  }).filter(Boolean);
-  return '<div class="card-pile">'+pileCards.map(c=>{
-   const layer=Number(c.layer||0),active=isCardAccessible(c),gone=c.matched||tray.includes(c);
-   if(gone)return '<button class="tile placeholder" data-layer="'+layer+'" disabled aria-hidden="true" tabindex="-1"></button>';
-   return '<button class="tile face-up '+(!active?'blocked':'')+'" data-layer="'+layer+'" data-card="'+c.id+'" '+(!running||ended||!active||c.open?'disabled':'')+' aria-label="'+esc(c.symbol)+' · '+(active?'dapat dipilih':'tertutup tumpukan')+'">'+art(c.symbol)+'</button>';
-  }).join('')+'</div>';
+ $('board').innerHTML=cards.map(c=>{
+  const active=isCardAccessible(c),gone=c.matched||tray.includes(c);
+  if(gone)return '';
+  const x=Math.max(0,Math.min(77,Number(c.x||0))),y=Math.max(0,Math.min(82,Number(c.y||0)));
+  return '<button class="tile face-up '+(!active?'blocked':'')+(c.hinted?' hinted':'')+'" data-card="'+c.id+'" style="left:'+x+'%;top:'+y+'%;z-index:'+Math.max(1,Number(c.z||1))+'" '+(!running||ended||!active||c.open?'disabled':'')+' aria-label="'+esc(c.symbol)+' · '+(active?'dapat dipilih':'tertutup kartu lain')+'">'+art(c.symbol)+'</button>';
  }).join('');
- $('board').innerHTML=piles;
  $('tray').innerHTML=Array.from({length:5},(_,i)=>{const c=tray[i];return '<div class="tray-slot">'+(c?art(c.symbol):'')+'</div>'}).join('');
- $('board-info').textContent='Lapisan aktif '+(currentLayer()+1)+' dari '+totalLayers+'. Semua gambar terlihat; kartu lapisan bawah belum dapat dipilih sebelum tumpukan di atasnya diselesaikan.';
+ $('board-info').textContent=cards.length/2+' pasangan · '+totalLayers+' tingkat tumpukan. Kartu yang bebas dari tumpang-tindih dapat langsung dipilih.';
  renderStats();renderHelp();
 }
 async function newBoard(targetLevel=unlockedLevel){
  level=Math.max(1,Number(targetLevel)||1);playedLevel=level;
  $('start').disabled=true;$('retry').disabled=true;$('next-level').disabled=true;$('board-info').textContent='Menyiapkan papan permainan…';
  try{const {data,error}=await sb.rpc('ingatan_pramuka_start_round',{p_level:level});if(error)throw error;
- sessionId=data.session_id;totalLayers=Number(data.layer_count||1);cards=(data.board||[]).map(c=>({...c,layer:Number(c.layer||0),matched:false,open:false,faceUp:true,revealed:false,hinted:false}));
+ sessionId=data.session_id;totalLayers=Number(data.layer_count||1);cards=(data.board||[]).map(c=>({...c,layer:Number(c.layer||0),x:Number(c.x||0),y:Number(c.y||0),z:Number(c.z||0),matched:false,open:false,faceUp:true,revealed:false,hinted:false}));
  if(cards.length<8||cards.length%2!==0)throw new Error('Susunan kartu dari server tidak valid.');
  tray=[];used={};hintIds=[];running=true;ended=false;startedAt=Date.now();$('result').classList.add('hidden');$('start').classList.add('hidden');$('retry').classList.add('hidden');$('next-level').classList.add('hidden');$('board-info').textContent=cards.length/2+' pasangan gambar. Selesaikan semua pasangan.';renderBoard();
  }catch(e){$('board-info').textContent='Tidak dapat memulai putaran: '+(e.message||'koneksi bermasalah');$('start').classList.remove('hidden');$('retry').classList.remove('hidden');}
@@ -128,7 +124,7 @@ async function applyHelp(code){
   if(error)throw error;
   inventory[code]--;used[code]=(used[code]||0)+1;
   $('help-note').textContent='Bantuan '+HELP.find(x=>x.code===code).name+' digunakan. Calon hadiah tersisa '+data.remaining_reward+' koin.';
-  if(code==='shuffle'){cards=shuffleArray(cards);}
+  if(code==='shuffle'){const remaining=shuffleArray(cards.filter(x=>!x.matched&&!tray.includes(x)));const spots=remaining.map(x=>({x:x.x,y:x.y,z:x.z}));shuffleArray(spots);remaining.forEach((x,i)=>Object.assign(x,spots[i]));}
   if(code==='undo'){const last=tray.pop();if(last)last.open=false;}
   if(code==='hint'){
    hintIds=[hintPair.id,hintOther.id];hintIds.forEach(id=>{const card=cards.find(x=>x.id===id);if(card)card.hinted=true;});
