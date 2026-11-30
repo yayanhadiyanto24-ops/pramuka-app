@@ -260,3 +260,9 @@ test('Monitoring Seluruh Game memakai tabel hasil Misi Sangga yang aktif dan men
   assert.match(monitor, /\['misi-active','misi_sangga_sessions', 'active'\]/);
   assert.match(monitor, /id="misi-active"/);
 });
+
+
+test('Menu monitoring TTS staf mengarah ke halaman monitoring khusus', () => {
+  const html = read('pusat-game.html');
+  assert.match(html, /href="monitoring-sandi-teka-teki\.html"[^>]*><b class="text-amber-950">Monitoring TTS Pramuka/);
+});
