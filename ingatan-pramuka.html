@@ -68,7 +68,7 @@ function renderHelp(){
 }
 function renderBoard(){
  const active=cards.filter(c=>!c.matched);
- $('board').innerHTML=cards.map(c=>'<button class="tile '+(c.matched?'matched':'')+' '+(c.open?'open':'')+'" data-card="'+c.id+'" '+(!running||ended||c.matched||c.open?'disabled':'')+' aria-label="'+(c.open?c.symbol:'Kartu tertutup')+'">'+(c.open?c.symbol:'✦')+'</button>').join('');
+ $('board').innerHTML=cards.filter(c=>!c.matched&&!tray.includes(c)).map(c=>'<button class="tile '+(c.open?'open':'')+'" data-card="'+c.id+'" '+(!running||ended||(c.open&&!c.revealed)?'disabled':'')+' aria-label="'+(c.open?c.symbol:'Kartu tertutup')+'">'+(c.open?c.symbol:'✦')+'</button>').join('');
  $('tray').innerHTML=Array.from({length:5},(_,i)=>{const c=tray[i];return '<div class="tray-slot">'+(c?c.symbol:'')+'</div>'}).join('');
  $('board-info').textContent='Pilih kartu untuk mencari pasangan. Kartu yang sama akan hilang.';
  renderStats();renderHelp();
@@ -85,13 +85,13 @@ function applyHelp(code){
  if((inventory[code]||0)<1){$('help-note').textContent='Persediaan bantuan tidak tersedia.';return}
  if(remaining<p){$('help-note').textContent='Bantuan ditolak: sisa calon hadiah hanya '+remaining+' koin, sedangkan bantuan ini bernilai '+p+' koin.';return}
  inventory[code]--;markUsed(code);$('help-note').textContent='Bantuan '+HELP.find(x=>x.code===code).name+' digunakan. Calon hadiah berkurang '+p+' koin.';
- if(code==='shuffle'){const remainingCards=cards.filter(c=>!c.matched&&!c.open);const positions=shuffleArray(remainingCards.map(c=>c.id));remainingCards.forEach((c,i)=>c.id=positions[i]);}
+ if(code==='shuffle'){cards=shuffleArray(cards);}
  if(code==='undo'){const last=tray.pop();if(last){const target=cards.find(c=>c.id===last.id);if(target){target.open=false;}}else{$('help-note').textContent='Belum ada kartu di tempat sementara untuk diurungkan.';used[code]--;inventory[code]++;}}
  if(code==='hint'){
   const available=cards.filter(c=>!c.matched&&!c.open);const pair=available.find((c,i)=>available.slice(i+1).some(x=>x.symbol===c.symbol));
   if(pair){const other=available.find(x=>x.id!==pair.id&&x.symbol===pair.symbol);hintIds=[pair.id,other.id];renderBoard();hintIds.forEach(id=>{const el=document.querySelector('[data-card="'+id+'"]');if(el)el.style.outline='4px solid #16a34a'});clearTimeout(highlightTimer);highlightTimer=setTimeout(()=>{hintIds=[];renderBoard()},1800);}
  }
- if(code==='reveal'){const c=cards.find(x=>!x.matched&&!x.open);if(c)c.open=true;else{used[code]--;inventory[code]++;}}
+ if(code==='reveal'){const c=cards.find(x=>!x.matched&&!x.open&&!tray.includes(x));if(c){c.open=true;c.revealed=true;}else{used[code]--;inventory[code]++;$('help-note').textContent='Tidak ada kartu tertutup yang bisa dibuka.';}}
  renderBoard();
 }
 async function finish(outcome){
@@ -107,10 +107,10 @@ async function finish(outcome){
  }catch(e){ended=false;running=false;$('result').classList.remove('hidden');$('result').innerHTML='<p class="font-bold text-red-700">Hasil belum tersimpan: '+esc(e.message||'Kesalahan jaringan')+'. Jangan tutup halaman; tekan Coba Simpan Lagi.</p><button id="save-again" class="btn mt-3">Coba Simpan Lagi</button>'; $('save-again').onclick=()=>{ended=false;finish(outcome)};}
 }
 function chooseCard(id){
- if(!running||ended)return;const c=cards.find(x=>x.id===id);if(!c||c.matched||c.open)return;
- c.open=true;
- const pair=tray.find(x=>x.symbol===c.symbol);
- if(pair){c.matched=true;pair.matched=true;tray=tray.filter(x=>x!==pair);cards.filter(x=>x.symbol===c.symbol).forEach(x=>x.matched=true);if(cards.every(x=>x.matched)){renderBoard();finish('win');return;}}
+ if(!running||ended)return;const c=cards.find(x=>x.id===id);if(!c||c.matched||tray.includes(c)||(c.open&&!c.revealed))return;
+ c.open=true;c.revealed=false;
+ const pair=tray.find(x=>x.symbol===c.symbol)||cards.find(x=>x!==c&&x.revealed&&!x.matched&&x.symbol===c.symbol);
+ if(pair){c.matched=true;pair.matched=true;pair.revealed=false;tray=tray.filter(x=>x!==pair);cards.filter(x=>x.symbol===c.symbol).forEach(x=>{x.matched=true;x.revealed=false;});if(cards.every(x=>x.matched)){renderBoard();finish('win');return;}}
  else{tray.push(c);if(tray.length>=5){renderBoard();finish('loss');return;}}
  renderBoard();
 }
