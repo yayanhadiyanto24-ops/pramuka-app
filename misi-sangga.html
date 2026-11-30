@@ -168,13 +168,14 @@ async function refreshData(){
   sb.from('misi_sangga_members').select('id,user_id,display_name,joined_at,last_seen_at').eq('session_id',session.id).order('joined_at'),
   sb.from('misi_sangga_tasks').select('id,session_id,post_no,task_no,category,title,prompt,visual,options,answer_key,explanation,assigned_user_id,answer,status,points,completed_at').eq('session_id',session.id).order('post_no').order('task_no')
  ]);
- if(mr.error)throw mr.error;if(tr.error)throw tr.error;members=mr.data||[];tasks=tr.data||[];
+ if(mr.error)throw mr.error;if(tr.error)throw tr.error;members=mr.data||[];tasks=tr.data||[];const sr=await sb.from('misi_sangga_sessions').select('status').eq('id',session.id).maybeSingle();if(sr.error)throw sr.error;if(sr.data)session.status=sr.data.status;
  const mine=members.find(m=>m.user_id===user.id);if(!mine){await joinCurrent();return refreshData();}
  await sb.from('misi_sangga_members').update({last_seen_at:new Date().toISOString()}).eq('session_id',session.id).eq('user_id',user.id);
  $('exp-team').textContent=teamName;$('exp-members').textContent=members.length+' / 8 anggota bergabung · '+members.map(m=>m.display_name).join(', ');
  const done=tasks.filter(t=>t.status==='completed').length,total=tasks.length,score=tasks.reduce((n,t)=>n+(t.status==='completed'?Number(t.points||0):0),0);
  $('overall-count').textContent=done+'/'+total;$('overall-bar').style.width=(total?done/total*100:0)+'%';$('score-summary').textContent=score+' poin · '+done+' tantangan selesai';$('sync-state').textContent='✓ Sinkronisasi diperbarui '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
- renderMap();renderPost();
+ renderMap();renderPost();$('finish').disabled=session.created_by!==user.id;$('finish').textContent=session.created_by===user.id?'Akhiri Ekspedisi':'Menunggu ketua ekspedisi';
+ if(session.status==='completed'){renderCompleted();return;}
  if(activeTaskId){const t=tasks.find(x=>x.id===activeTaskId);if(t)renderActiveTask(t);else{$('active-task').classList.add('hidden');activeTaskId=null;}}
  if(session.status==='completed')renderCompleted();
 }
@@ -182,7 +183,7 @@ function renderMap(){
  const doneByPost=posts.map((p,i)=>tasks.filter(t=>t.post_no===i+1&&t.status==='completed').length),totalByPost=posts.map((p,i)=>tasks.filter(t=>t.post_no===i+1).length);
  document.querySelectorAll('.post[data-post]').forEach(el=>{const n=Number(el.dataset.post),d=doneByPost[n-1],tot=totalByPost[n-1];el.classList.toggle('done',tot>0&&d===tot);el.classList.toggle('current',n===activePost&&d<tot);el.classList.toggle('locked',d===0&&n>1&&doneByPost[n-2]!==totalByPost[n-2]);el.title='Pos '+n+': '+d+'/'+tot+' tantangan selesai';});
  $('post-tabs').innerHTML=posts.map((p,i)=>{const n=i+1,d=doneByPost[i],tot=totalByPost[i];return '<button data-goto="'+n+'" class="rounded-xl border p-2 text-center '+(n===activePost?'bg-amber-100 border-amber-500':'bg-white border-stone-200')+'"><span class="block text-xl">'+(d===tot&&tot?'✅':p.icon)+'</span><span class="block text-[10px] font-black">POS '+n+'</span><span class="block text-[10px] muted">'+d+'/'+tot+'</span></button>';}).join('');
- document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{activePost=Number(b.dataset.goto);activeTaskId=null;$('active-task').classList.add('hidden');renderMap();renderPost();}));
+ document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{activePost=Number(b.dataset.goto);activeTaskId=null;$('active-task').classList.add('hidden');renderMap();renderPost();}));document.querySelectorAll('.post[data-post]').forEach(b=>b.addEventListener('click',()=>{activePost=Number(b.dataset.post);activeTaskId=null;$('active-task').classList.add('hidden');renderMap();renderPost();}));
 }
 function renderPost(){
  const p=posts[activePost-1],list=tasks.filter(t=>t.post_no===activePost),done=list.filter(t=>t.status==='completed').length;
