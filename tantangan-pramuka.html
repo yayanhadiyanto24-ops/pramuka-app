@@ -407,7 +407,7 @@
                     </div>
                 </div>
 
-                <!-- 4 Pilihan Jawaban A, B, C, D -->
+                <!-- 5 Pilihan Jawaban A, B, C, D, E -->
                 <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5">
                     <button type="button" onclick="selectOption(0)" id="opt-btn-0"
                         class="option-hex px-6 sm:px-8 py-3.5 sm:py-4 text-left flex items-center gap-3 cursor-pointer">
@@ -431,6 +431,12 @@
                         class="option-hex px-6 sm:px-8 py-3.5 sm:py-4 text-left flex items-center gap-3 cursor-pointer">
                         <span class="font-display font-black text-amber-400 text-sm sm:text-base shrink-0">D:</span>
                         <span id="opt-text-3" class="font-semibold text-xs sm:text-sm md:text-base leading-snug">Opsi D</span>
+                    </button>
+
+                    <button type="button" onclick="selectOption(4)" id="opt-btn-4"
+                        class="option-hex px-6 sm:px-8 py-3.5 sm:py-4 text-left flex items-center gap-3 cursor-pointer">
+                        <span class="font-display font-black text-amber-400 text-sm sm:text-base shrink-0">E:</span>
+                        <span id="opt-text-4" class="font-semibold text-xs sm:text-sm md:text-base leading-snug">Opsi E</span>
                     </button>
                 </div>
 
@@ -1948,7 +1954,7 @@
             document.getElementById('btn-walk-away').disabled = state.currentLevelIndex === 0;
 
             // Reset UI Pilihan A, B, C, D
-            for (let i = 0; i < 4; i++) {
+            for (let i = 0; i < qData.options.length; i++) {
                 const btn = document.getElementById(`opt-btn-${i}`);
                 btn.disabled = false;
                 btn.className = 'option-hex px-6 sm:px-8 py-3.5 sm:py-4 text-left flex items-center gap-3 cursor-pointer';
@@ -2014,7 +2020,7 @@
                 }
             }
 
-            const letters = ['A', 'B', 'C', 'D'];
+            const letters = ['A', 'B', 'C', 'D', 'E'];
             const qData = state.sessionQuestions[state.currentLevelIndex];
             document.getElementById('lock-confirm-text').textContent =
                 `Yakin mengunci jawaban ${letters[index]}: "${qData.options[index]}"?`;
@@ -2129,8 +2135,8 @@
             btn.classList.add('opacity-35', 'pointer-events-none', 'line-through');
 
             const qData = state.sessionQuestions[state.currentLevelIndex];
-            const wrongIndices = [0, 1, 2, 3].filter(i => i !== qData.answer);
-            const toRemove = shuffleArray(wrongIndices).slice(0, 2);
+            const wrongIndices = Array.from({ length: qData.options.length }, (_, i) => i).filter(i => i !== qData.answer);
+            const toRemove = shuffleArray(wrongIndices).slice(0, Math.max(0, wrongIndices.length - 1));
 
             state.eliminatedIndices = toRemove;
             toRemove.forEach(idx => {
@@ -2177,7 +2183,7 @@
                     dialogue = `"Wah, ini soal tingkat Penegak yang cukup menantang! Berdasarkan literatur Kwarnas, kakak cenderung memilih ${letters[suggestedIdx]} (${qData.options[suggestedIdx]})."`;
                 }
             } else {
-                const candidates = [0, 1, 2, 3].filter(i => i !== qData.answer && !state.eliminatedIndices.includes(i));
+                const candidates = Array.from({ length: qData.options.length }, (_, i) => i).filter(i => i !== qData.answer && !state.eliminatedIndices.includes(i));
                 suggestedIdx = candidates[Math.floor(Math.random() * candidates.length)];
                 confidenceText = "60% Ragu-ragu";
                 dialogue = `"Salam Pramuka! Jujur kakak agak bimbang di soal ini, tapi firasat kakak antara jawaban benar atau opsi ${letters[suggestedIdx]} (${qData.options[suggestedIdx]}). Coba pertimbangkan lagi ya!"`;
@@ -2200,10 +2206,10 @@
 
             const qData = state.sessionQuestions[state.currentLevelIndex];
             const level = state.currentLevelIndex + 1;
-            const activeIndices = [0, 1, 2, 3].filter(i => !state.eliminatedIndices.includes(i));
+            const activeIndices = Array.from({ length: qData.options.length }, (_, i) => i).filter(i => !state.eliminatedIndices.includes(i));
 
             // Hitung distribusi persentase voting Sangga
-            const percentages = [0, 0, 0, 0];
+            const percentages = Array(qData.options.length).fill(0);
             const baseCorrect = level <= 10 ? 68 : level <= 30 ? 54 : 42;
             const correctPct = baseCorrect + Math.floor(Math.random() * 14);
             percentages[qData.answer] = correctPct;
