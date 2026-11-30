@@ -2,108 +2,237 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RUANG TEGAK · Misi Sangga</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.tailwindcss.com"></script>
+<meta name="theme-color" content="#2b1b12"><title>RUANG TEGAK · Misi Sangga</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.tailwindcss.com"></script>
 <style>
-:root{--brown:#302014;--deep:#21140d;--gold:#ffd400;--red:#c62828}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#fff4c5,#f7f2e9 48%,#eadcc9);color:#30261d}
-header{background:linear-gradient(115deg,#21140d,#60402a 55%,#2b1b12);color:white;border-bottom:6px solid var(--red)}
-.card{background:#fff;border:1px solid #eadcc9;border-radius:20px;box-shadow:0 10px 28px #3b26190d}
-.btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(115deg,#d99c00,#ffd400 48%,#e3ad00);color:#24190c;font-weight:900;border-radius:13px;padding:12px 18px}
-.btn:disabled{opacity:.45;cursor:not-allowed}.choice{width:100%;text-align:left;padding:14px;border:1px solid #e7d8bd;border-radius:14px;background:#fff;display:flex;gap:12px;align-items:flex-start}
-.choice:focus-visible,.btn:focus-visible{outline:3px solid #c62828;outline-offset:3px}.choice.selected{border:2px solid #b77912;background:#fff8dc}
-.kicker{font-size:11px;font-weight:900;letter-spacing:.16em;color:#8b5b12}.progress{height:9px;background:#eee4d4;border-radius:20px;overflow:hidden}.progress>span{display:block;height:100%;background:linear-gradient(90deg,#d99c00,#ffd400);width:0}
-@media(min-width:700px){.wrap{max-width:860px;margin:auto}}
-</style>
-</head>
+:root{--ink:#2c1c12;--brown:#3a2619;--gold:#f4c542;--red:#b82b25;--paper:#fffaf0}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(circle at 50% 0,#fff2bd 0,#f6f0e4 48%,#e9ddca 100%);font-family:ui-sans-serif,system-ui}
+header{color:#fff;background:linear-gradient(115deg,#21140d,#65432b 58%,#2b1b12);border-bottom:5px solid var(--red)}
+.wrap{max-width:1000px;margin:auto}.panel{background:#fff;border:1px solid #eadcc7;border-radius:22px;box-shadow:0 12px 34px #38241612}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 17px;font-weight:900;background:linear-gradient(115deg,#d99c00,#ffdc53 52%,#e3ad00);color:#24190c}
+.btn:disabled{opacity:.45}.btn-dark{background:linear-gradient(115deg,#2b1b12,#62432b);color:#fff}.btn-soft{background:#fff5d8;border:1px solid #e8cf8e;color:#5a3b15}
+.kicker{font-size:10px;letter-spacing:.19em;font-weight:1000;color:#946512}.muted{color:#786b5d}.map-board{position:relative;overflow:hidden;border-radius:20px;background:linear-gradient(160deg,#b9d5a1,#d8e5b3 48%,#b4c99a);min-height:320px;border:4px solid #fff;box-shadow:inset 0 0 0 1px #839d6c}
+.map-board:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 20% 25%,#e7edbf 0 8%,transparent 9%),radial-gradient(ellipse at 78% 20%,#89ae79 0 12%,transparent 13%),radial-gradient(ellipse at 20% 80%,#86aa72 0 14%,transparent 15%),radial-gradient(ellipse at 82% 82%,#d5dfaa 0 15%,transparent 16%);opacity:.9}
+.map-path{position:absolute;inset:0;width:100%;height:100%;z-index:1}.post{position:absolute;z-index:2;width:54px;height:54px;border-radius:18px;border:3px solid #fff;background:#fff4d5;display:grid;place-items:center;font-size:25px;box-shadow:0 5px 12px #293d2250;transform:translate(-50%,-50%)}
+.post.done{background:#d6f5c7;border-color:#27763c}.post.current{background:#ffdf65;border-color:#9b6500;animation:pulse 1.5s infinite}.post.locked{filter:grayscale(.65);opacity:.65}
+.post-label{position:absolute;z-index:2;transform:translate(-50%,0);font-size:10px;font-weight:1000;color:#23351e;background:#ffffffd9;border-radius:8px;padding:3px 6px;white-space:nowrap}
+@keyframes pulse{50%{box-shadow:0 0 0 9px #f8d04b50,0 5px 12px #293d2250}}
+.progress{height:10px;border-radius:20px;background:#eee5d4;overflow:hidden}.progress span{display:block;height:100%;background:linear-gradient(90deg,#2e7d42,#9ccc65);transition:width .25s}
+.task-card{border:1px solid #eadcc7;border-radius:17px;background:#fff;padding:14px}.task-card.claimed{border-color:#e6b841;background:#fffbec}.task-card.done{border-color:#8cc69a;background:#f1faef}
+.visual-tile{border-radius:17px;background:linear-gradient(145deg,#e8f2d7,#d6e6bc);border:1px solid #c4d5ad;min-height:115px;display:grid;place-items:center;font-size:58px;position:relative;overflow:hidden}
+.visual-tile:after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;border:1px solid #ffffff88;right:-70px;top:-70px}
+.option{width:100%;text-align:left;border:1px solid #e5d9c8;border-radius:13px;padding:12px;background:#fff;font-weight:700;font-size:14px}
+.option:disabled{opacity:.75}.option.correct{border:2px solid #38834b;background:#eaf8ec}.option.wrong{border:2px solid #c94a3e;background:#fff0ed}
+.tag{display:inline-flex;align-items:center;border-radius:99px;padding:5px 9px;background:#f7edd5;color:#795514;font-size:11px;font-weight:900}
+@media(min-width:700px){.post{width:62px;height:62px;font-size:30px}.map-board{min-height:390px}}
+</style></head>
 <body class="min-h-screen">
-<header class="px-4 py-5"><div class="wrap flex items-center gap-3"><img src="https://bopxmtxfrlrnywwhywne.supabase.co/storage/v1/object/public/ruang-tegak-brand/brand/logo.png" alt="Logo RUANG TEGAK" class="w-14 h-14 object-contain"><div><p class="text-xs tracking-widest text-amber-200 font-black">RUANG TEGAK · PRAMUKA PENEGAK</p><h1 class="text-2xl font-black">🧭 MISI SANGGA</h1><p class="text-xs text-amber-100">Berpikir bersama, bergerak sebagai satu tim</p></div></div></header>
+<header class="px-4 py-5"><div class="wrap flex items-center gap-3"><img src="https://bopxmtxfrlrnywwhywne.supabase.co/storage/v1/object/public/ruang-tegak-brand/brand/logo.png" alt="Logo RUANG TEGAK" class="w-14 h-14 object-contain"><div><p class="text-xs tracking-widest text-amber-200 font-black">RUANG TEGAK · PRAMUKA PENEGAK</p><h1 class="text-2xl font-black">🧭 MISI SANGGA</h1><p class="text-xs text-amber-100">Jelajahi posnya. Bagi tugasnya. Selesaikan bersama.</p></div></div></header>
 <main class="wrap p-4 md:p-6 space-y-4">
-<a href="pusat-game.html" class="text-sm font-bold text-amber-950">← Kembali ke Pusat Game</a>
-<section id="loading" class="card p-6 text-center"><p class="font-bold">Memeriksa akun dan data sangga...</p><p class="text-sm text-slate-500 mt-1">Mohon tunggu sebentar.</p></section>
-<section id="denied" class="hidden card p-6"><h2 class="text-xl font-black text-red-800">Belum dapat memulai</h2><p id="denied-msg" class="text-sm mt-2 text-slate-700"></p><a href="belajar.html" class="btn mt-4">Kembali ke RUANG TEGAK</a></section>
-<section id="home" class="hidden card p-5 md:p-7 space-y-4">
-<div class="flex items-start justify-between gap-3"><div><p class="kicker">TANTANGAN KOLABORASI</p><h2 class="text-2xl font-black text-amber-950 mt-1">Satu Sangga, Lima Misi</h2></div><span class="text-4xl">🏕️</span></div>
-<p class="text-sm text-slate-600">Kumpulkan anggota sangga dan diskusikan setiap situasi. Pilih satu keputusan yang paling disepakati bersama. Permainan ini dapat dimainkan bergantian pada satu perangkat.</p>
-<div class="rounded-xl bg-amber-50 border border-amber-200 p-4"><p class="text-xs font-black text-amber-900">IDENTITAS TIM</p><p id="team-name" class="text-xl font-black text-amber-950 mt-1">—</p><p id="member-name" class="text-xs text-slate-600 mt-1">—</p></div>
-<div class="grid sm:grid-cols-3 gap-2 text-center"><div class="rounded-xl bg-stone-50 p-3"><b class="block text-xl">5</b><span class="text-xs text-slate-500">Misi</span></div><div class="rounded-xl bg-stone-50 p-3"><b class="block text-xl">100</b><span class="text-xs text-slate-500">Nilai maksimal</span></div><div class="rounded-xl bg-stone-50 p-3"><b class="block text-xl">Tim</b><span class="text-xs text-slate-500">Diskusi bersama</span></div></div>
-<div class="rounded-xl border border-amber-200 p-4"><h3 class="font-black text-amber-950">Aturan permainan</h3><ul class="list-disc pl-5 text-sm text-slate-600 mt-2 space-y-1"><li>Baca situasi sampai tuntas.</li><li>Diskusikan pilihan dengan anggota sangga.</li><li>Pilih satu keputusan yang disepakati.</li><li>Setiap misi memberi nilai sesuai pertimbangan kerja sama dan tanggung jawab.</li><li>Hasil dicatat sebagai aktivitas belajar, bukan penilaian kelulusan SKU.</li></ul></div>
-<button id="start" class="btn w-full">Mulai Misi Sangga ▶</button>
+<a href="pusat-game.html" class="text-sm font-black text-amber-950">← Kembali ke Pusat Game</a>
+<section id="loading" class="panel p-6 text-center"><div class="text-4xl mb-2">🧭</div><b>Memeriksa akun dan sangga...</b><p class="text-sm muted mt-1">Mohon tunggu sebentar.</p></section>
+<section id="denied" class="hidden panel p-6"><h2 class="text-xl font-black text-red-800">Belum dapat memulai</h2><p id="denied-msg" class="text-sm mt-2"></p></section>
+<section id="home" class="hidden space-y-4">
+<div class="panel p-5 md:p-6"><div class="flex justify-between gap-3 items-start"><div><p class="kicker">EKSPEDISI KOLABORASI</p><h2 class="text-2xl font-black mt-1">Satu Sangga, Satu Perjalanan</h2><p class="text-sm muted mt-2">Setiap anggota menggunakan HP masing-masing. Tantangan dibagi per orang, tetapi nilai dan pencapaian tetap atas nama sangga.</p></div><span class="text-5xl">🏕️</span></div>
+<div class="grid grid-cols-3 gap-2 mt-4"><div class="rounded-xl bg-amber-50 p-3 text-center"><b class="text-2xl">5</b><p class="text-xs muted">Pos jelajah</p></div><div class="rounded-xl bg-amber-50 p-3 text-center"><b class="text-2xl">1–8</b><p class="text-xs muted">Tantangan/pos</p></div><div class="rounded-xl bg-amber-50 p-3 text-center"><b class="text-2xl">1–8</b><p class="text-xs muted">Anggota</p></div></div>
+<div class="mt-4 rounded-xl bg-stone-50 border p-3"><p class="kicker">IDENTITAS SANGGA</p><p id="team-name" class="text-xl font-black mt-1">—</p><p id="member-name" class="text-xs muted mt-1">—</p></div>
+<div id="active-session-box" class="hidden mt-4 rounded-xl border-2 border-emerald-300 bg-emerald-50 p-4"><p class="font-black text-emerald-900">🟢 Ada ekspedisi yang sedang berlangsung!</p><p id="active-session-info" class="text-sm text-emerald-900 mt-1"></p><button id="resume" class="btn mt-3 w-full">Masuk ke Ekspedisi →</button></div>
+<div id="create-box" class="mt-4 rounded-xl border border-amber-200 p-4"><h3 class="font-black">Mulai ekspedisi baru</h3><p class="text-sm muted mt-1">Pilih jumlah tantangan yang tersedia di setiap pos. Anggota lain dari sangga yang sama dapat bergabung melalui akun mereka.</p>
+<div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-3" id="post-counts"></div><button id="create" class="btn w-full mt-4">🧭 Buat Ekspedisi Sangga</button><p id="create-note" class="text-xs muted mt-2"></p></div>
+</div>
+<div class="panel p-5"><h3 class="font-black">Cara bermain</h3><div class="grid sm:grid-cols-3 gap-3 mt-3 text-sm"><div class="rounded-xl bg-stone-50 p-3"><b>1. Bergabung</b><p class="muted mt-1">Setiap anggota masuk dengan akun masing-masing. Maksimal delapan orang.</p></div><div class="rounded-xl bg-stone-50 p-3"><b>2. Bagi tugas</b><p class="muted mt-1">Anggota mengambil tantangan yang belum dikerjakan di setiap pos.</p></div><div class="rounded-xl bg-stone-50 p-3"><b>3. Tuntaskan</b><p class="muted mt-1">Progres semua HP diperbarui otomatis. Nilai dihitung sebagai nilai sangga.</p></div></div></div>
 </section>
-<section id="game" class="hidden card p-5 md:p-7 space-y-4">
-<div class="flex justify-between items-center gap-3"><div><p class="kicker">MISI SANGGA</p><p id="counter" class="font-black text-amber-950 text-lg">Misi 1 dari 5</p></div><span id="score-live" class="rounded-full bg-amber-100 text-amber-950 px-3 py-2 text-sm font-black">Nilai: 0</span></div>
-<div class="progress"><span id="bar"></span></div>
-<div class="rounded-xl bg-amber-50 p-4"><p class="text-xs font-black text-amber-800" id="category">PERENCANAAN</p><h2 id="prompt" class="text-xl font-black text-amber-950 mt-2"></h2><p id="context" class="text-sm text-slate-600 mt-2"></p></div>
-<p class="text-sm font-bold text-slate-700">Diskusikan bersama, lalu pilih keputusan sangga:</p>
-<div id="choices" class="space-y-2"></div>
-<p id="feedback" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900" role="status"></p>
-<button id="next" class="btn w-full" disabled>Lanjut ke Misi Berikutnya</button>
+<section id="expedition" class="hidden space-y-4">
+<div class="panel p-4 md:p-5"><div class="flex justify-between gap-3 items-center"><div><p class="kicker">EKSPEDISI AKTIF</p><h2 id="exp-team" class="text-xl font-black">Sangga</h2><p id="exp-members" class="text-xs muted mt-1">Memuat anggota...</p></div><span class="text-4xl">🧭</span></div>
+<div class="flex justify-between text-xs font-black mt-4"><span id="overall-label">Progres perjalanan</span><span id="overall-count">0/0</span></div><div class="progress mt-2"><span id="overall-bar" style="width:0%"></span></div>
+<div class="map-board mt-4" id="map">
+<svg class="map-path" viewBox="0 0 600 360" preserveAspectRatio="none" aria-hidden="true"><path d="M70 290 C130 270 110 195 210 205 S280 90 350 130 S430 220 520 165" fill="none" stroke="#f7f0c5" stroke-width="19" stroke-linecap="round"/><path d="M70 290 C130 270 110 195 210 205 S280 90 350 130 S430 220 520 165" fill="none" stroke="#a98243" stroke-width="3" stroke-dasharray="7 10" stroke-linecap="round"/></svg>
+<div class="post" data-post="1" style="left:12%;top:80%">🏕️</div><div class="post-label" style="left:12%;top:88%">POS 1 · GERBANG</div>
+<div class="post" data-post="2" style="left:35%;top:57%">🧭</div><div class="post-label" style="left:35%;top:66%">POS 2 · ORIENTASI</div>
+<div class="post" data-post="3" style="left:57%;top:36%">🌉</div><div class="post-label" style="left:57%;top:45%">POS 3 · KETERAMPILAN</div>
+<div class="post" data-post="4" style="left:75%;top:61%">🌳</div><div class="post-label" style="left:75%;top:70%">POS 4 · KECAKAPAN</div>
+<div class="post" data-post="5" style="left:88%;top:22%">🏁</div><div class="post-label" style="left:88%;top:31%">POS 5 · PUNCAK</div>
+</div>
+<div id="post-tabs" class="grid grid-cols-5 gap-2 mt-4"></div>
+</div>
+<div class="panel p-4 md:p-5"><div class="flex flex-wrap justify-between gap-2 items-center"><div><p class="kicker">POS YANG DIPILIH</p><h3 id="post-title" class="text-xl font-black">Pos 1</h3><p id="post-desc" class="text-sm muted mt-1"></p></div><span id="post-progress" class="tag">0/0 selesai</span></div>
+<div id="task-list" class="space-y-3 mt-4"></div></div>
+<div id="active-task" class="hidden panel p-4 md:p-5"><div class="flex justify-between items-center gap-2"><div><p class="kicker">TANTANGAN ANGGOTA</p><h3 id="task-title" class="text-lg font-black"></h3></div><span id="task-owner" class="tag">Tugasmu</span></div><div id="task-visual" class="visual-tile mt-3"></div><p id="task-prompt" class="font-bold mt-3"></p><div id="task-options" class="grid gap-2 mt-3"></div><p id="task-feedback" class="hidden rounded-xl p-3 text-sm mt-3" role="status"></p></div>
+<div class="panel p-4 flex flex-wrap justify-between items-center gap-3"><div><p class="kicker">KEMAJUAN SANGGA</p><p id="score-summary" class="font-black text-lg">0 poin · 0 tantangan selesai</p><p id="sync-state" class="text-xs muted">Sinkronisasi aktif setiap beberapa detik.</p></div><button id="finish" class="btn btn-dark">Akhiri Ekspedisi</button></div>
 </section>
-<section id="result" class="hidden card p-5 md:p-7 space-y-4 text-center">
-<div class="text-5xl">🏅</div><p class="kicker">MISI SELESAI</p><h2 class="text-2xl font-black text-amber-950">Kerja Hebat, <span id="result-team"></span>!</h2>
-<div class="rounded-2xl bg-gradient-to-br from-amber-100 to-yellow-50 border border-amber-300 p-5"><p class="text-sm font-bold text-amber-900">NILAI KOLABORASI</p><p id="final-score" class="text-5xl font-black text-amber-950 mt-1">0</p><p id="result-label" class="text-sm text-amber-900 mt-1"></p></div>
-<p id="save-status" class="text-sm text-slate-600" role="status">Menyimpan hasil...</p>
-<div id="review" class="text-left space-y-2"></div>
-<div class="grid sm:grid-cols-2 gap-2"><button id="retry" class="btn">Ulangi Misi</button><a href="pusat-game.html" class="rounded-xl border border-amber-300 bg-amber-50 p-3 font-black text-amber-950">Kembali ke Pusat Game</a></div>
-</section>
-<p class="text-center text-xs text-slate-500">RUANG TEGAK · Satyaku Kudarmakan, Darmaku Kubaktikan</p>
+<section id="result" class="hidden panel p-6 text-center space-y-4"><div class="text-6xl">🏆</div><p class="kicker">EKSPEDISI SELESAI</p><h2 class="text-2xl font-black">Hebat, <span id="result-team"></span>!</h2><div class="rounded-2xl bg-gradient-to-br from-amber-100 to-yellow-50 border border-amber-300 p-5"><p class="text-xs font-black text-amber-900">NILAI AKHIR SANGGA</p><p id="final-score" class="text-6xl font-black mt-1">0</p><p id="final-detail" class="text-sm text-amber-900 mt-1"></p></div><p id="save-status" class="text-sm muted"></p><a href="pusat-game.html" class="btn">Kembali ke Pusat Game</a></section>
+<p class="text-center text-xs muted">RUANG TEGAK · Satyaku Kudarmakan, Darmaku Kubaktikan</p>
 </main>
 <script>
-const SUPABASE_URL='https://bopxmtxfrlrnywwhywne.supabase.co';
-const SUPABASE_KEY='sb_publishable_cVuaKtOM6yrSsQr1MNmzFg_HUv8mxw0';
-const $=id=>document.getElementById(id);
+const SUPABASE_URL='https://bopxmtxfrlrnywwhywne.supabase.co',SUPABASE_KEY='sb_publishable_cVuaKtOM6yrSsQr1MNmzFg_HUv8mxw0';
 const sb=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'sb-bopxmtxfrlrnywwhywne-auth-token'}}):null;
-const waitFor=(promise,label,ms=12000)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' melewati batas waktu 12 detik. Periksa koneksi atau sesi login, lalu muat ulang.')),ms))]);
-const missions=[
-{category:'PERENCANAAN KEGIATAN',title:'Sangga mendapat tugas menyiapkan kegiatan ambalan. Waktu persiapan terbatas. Apa langkah pertama?',context:'Ada beberapa pekerjaan yang harus diselesaikan dan semua anggota ingin berkontribusi.',choices:[['Menyepakati tujuan, membagi peran sesuai kemampuan, lalu membuat urutan kerja bersama.',20,'Tim memiliki arah yang jelas dan setiap anggota mendapat tanggung jawab.'],['Ketua sangga membagi tugas sendiri agar cepat.',15,'Keputusan cepat membantu, tetapi akan lebih kuat jika anggota ikut menyepakati pembagian tugas.'],['Semua anggota mengerjakan bagian yang disukai tanpa koordinasi.',10,'Semangat anggota baik, tetapi koordinasi dan pembagian tanggung jawab belum jelas.'],['Menunggu pembina menentukan semua langkah.',5,'Arahan pembina penting, namun sangga juga perlu berlatih merencanakan secara mandiri.']]},
-{category:'KOMUNIKASI DAN KEKOMPAKAN',title:'Dalam diskusi, satu anggota belum menyampaikan pendapat dan terlihat ragu. Apa yang sebaiknya dilakukan?',context:'Sangga ingin mengambil keputusan yang mempertimbangkan seluruh anggotanya.',choices:[['Memberi ruang bicara, mendengarkan tanpa menyela, dan mengajak anggota menyampaikan ide.',20,'Setiap anggota merasa dihargai dan keputusan menjadi lebih inklusif.'],['Meminta pendapatnya setelah diskusi selesai.',15,'Tetap memberi kesempatan, tetapi sebaiknya dilibatkan sejak awal.'],['Melanjutkan diskusi karena waktu terbatas.',10,'Waktu memang perlu dijaga, tetapi suara anggota tetap perlu diperhatikan.'],['Menganggap ia setuju karena tidak berbicara.',5,'Diam bukan berarti setuju. Pastikan setiap anggota mendapat kesempatan.']]},
-{category:'ADAPTASI DAN TANGGUNG JAWAB',title:'Rencana kegiatan luar ruang perlu diubah karena kondisi cuaca tidak mendukung. Bagaimana sangga mengambil keputusan?',context:'Keselamatan dan kelancaran kegiatan harus menjadi pertimbangan utama.',choices:[['Menghentikan rencana luar ruang, berkonsultasi dengan pembina, lalu memilih tempat aman atau menjadwalkan ulang.',20,'Sangga mengutamakan keselamatan dan tetap berkoordinasi.'],['Memindahkan kegiatan ke lokasi teduh yang sudah dipastikan aman bersama pembina.',15,'Adaptif dan bertanggung jawab setelah memastikan kondisi tempat.'],['Menunggu kondisi membaik tanpa menyampaikan perubahan kepada siapa pun.',10,'Menunggu bisa dipertimbangkan, tetapi komunikasi tetap diperlukan.'],['Tetap menjalankan rencana awal agar jadwal tidak berubah.',5,'Jadwal tidak boleh mengalahkan pertimbangan keselamatan.']]},
-{category:'KREATIVITAS DAN SUMBER DAYA',title:'Perlengkapan kegiatan ternyata tidak sebanyak yang direncanakan. Apa solusi terbaik?',context:'Sangga harus tetap membuat kegiatan bermakna tanpa membebani anggota.',choices:[['Mendata perlengkapan yang tersedia, menyederhanakan rancangan, dan memakai bahan aman yang dapat digunakan kembali.',20,'Solusi realistis, hemat, dan tetap memperhatikan keamanan.'],['Meminjam perlengkapan dari pihak lain dengan izin dan pencatatan yang jelas.',15,'Kolaborasi baik, selama ada izin dan tanggung jawab pengembalian.'],['Meminta setiap anggota membeli perlengkapan sendiri.',10,'Bisa menambah beban dan belum tentu adil bagi semua anggota.'],['Membatalkan seluruh kegiatan tanpa mencoba alternatif.',5,'Sebelum membatalkan, sangga dapat mengevaluasi pilihan yang lebih sederhana.']]},
-{category:'EVALUASI DAN KEPEMIMPINAN',title:'Kegiatan selesai, tetapi ada bagian yang belum berjalan sesuai rencana. Bagaimana sangga melakukan evaluasi?',context:'Tujuan evaluasi adalah belajar dan memperbaiki kegiatan berikutnya, bukan mencari pihak yang disalahkan.',choices:[['Membahas hal yang berhasil dan perlu diperbaiki, mendengar semua anggota, lalu menyusun tindak lanjut.',20,'Evaluasi terbuka menghasilkan pembelajaran dan langkah perbaikan.'],['Ketua menyampaikan catatan perbaikan berdasarkan pengamatan.',15,'Catatan pemimpin berguna, dan akan lebih lengkap bila anggota ikut memberi masukan.'],['Hanya membahas keberhasilan agar suasana tetap menyenangkan.',10,'Apresiasi penting, namun pembelajaran dari kekurangan juga dibutuhkan.'],['Menentukan siapa yang paling bertanggung jawab atas kekurangan.',5,'Mencari kambing hitam tidak membantu kerja sama. Fokus pada proses dan solusi.']]}
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const posts=[{name:'Gerbang Penjelajahan',short:'GERBANG',icon:'🏕️',desc:'Kenali perlengkapan dan persiapan sebelum berangkat.'},{name:'Orientasi Medan',short:'ORIENTASI',icon:'🧭',desc:'Baca peta, arah, tanda, dan petunjuk perjalanan.'},{name:'Jembatan Keterampilan',short:'KETERAMPILAN',icon:'🌉',desc:'Amati pola, simpul, sandi, dan kecakapan kepramukaan.'},{name:'Rimba Kecakapan',short:'KECAKAPAN',icon:'🌳',desc:'Pilih tindakan bijak untuk menjaga lingkungan dan tim.'},{name:'Puncak Pengabdian',short:'PUNCAK',icon:'🏁',desc:'Tuntaskan tantangan kepemimpinan dan kerja sama.'}];
+const bank=[
+[
+['Persiapan','Pilih perlengkapan utama untuk membaca arah saat perjalanan.','🧭',['Kompas','Peluit','Tempat makan','Buku catatan'],'Kompas','Kompas membantu menentukan arah.'],
+['Persiapan','Peta menunjukkan jalur, tetapi cuaca berubah. Apa yang perlu diperiksa sebelum berangkat?','🌦️',['Kondisi cuaca dan jalur aman','Warna tas teman','Jumlah foto','Merek sepatu'],'Kondisi cuaca dan jalur aman','Rencana perjalanan perlu menimbang cuaca dan keamanan jalur.'],
+['Kerja Tim','Semua anggota siap, tetapi belum ada pembagian peran. Apa langkah tepat?','🤝',['Membagi peran dan menyepakatinya bersama','Berjalan sendiri-sendiri','Menunggu tanpa rencana','Menentukan tugas secara acak tanpa diskusi'],'Membagi peran dan menyepakatinya bersama','Pembagian peran membuat tim lebih terkoordinasi.'],
+['Pengamatan','Pada gambar perlengkapan, benda mana yang digunakan untuk memberi tanda suara?','📯',['Peluit','Kompas','Peta','Botol minum'],'Peluit','Peluit dapat digunakan sebagai alat isyarat suara.'],
+['Rencana','Kelompok menemukan jalur yang tertutup. Apa keputusan paling bijak?','🗺️',['Berhenti, cek peta, pilih jalur aman bersama pembina','Memaksa melewati jalur','Berpisah mencari jalan','Mengabaikan petunjuk'],'Berhenti, cek peta, pilih jalur aman bersama pembina','Utamakan jalur aman dan koordinasi.'],
+['Etika','Apa yang sebaiknya dilakukan terhadap sampah selama penjelajahan?','♻️',['Dibawa kembali dan dipilah','Disembunyikan di semak','Ditinggal dekat sungai','Dibakar sembarangan'],'Dibawa kembali dan dipilah','Prinsip tidak meninggalkan sampah menjaga alam.'],
+['Komunikasi','Anggota tertinggal dari rombongan. Apa kebiasaan tim yang paling tepat?','👥',['Tetap bersama dan lakukan pengecekan anggota','Mempercepat langkah','Membiarkan mencari sendiri','Mengubah rute tanpa kabar'],'Tetap bersama dan lakukan pengecekan anggota','Pengecekan anggota menjaga kebersamaan dan keselamatan.'],
+['Peta','Simbol tenda pada peta penjelajahan biasanya menunjukkan apa?','⛺',['Lokasi perkemahan','Jalan raya','Jembatan','Puncak gunung'],'Lokasi perkemahan','Simbol membantu membaca informasi pada peta.']
+],
+[
+['Arah Mata Angin','Jika arah utara berada di atas peta, arah timur berada di sisi mana?','🧭',['Kanan','Kiri','Bawah','Tengah'],'Kanan','Pada orientasi peta standar, timur berada di kanan.'],
+['Peta','Garis kontur yang sangat rapat menunjukkan bentuk medan seperti apa?','⛰️',['Lereng curam','Dataran luas','Danau','Jalan lurus'],'Lereng curam','Kontur rapat menandakan perubahan ketinggian yang cepat.'],
+['Tanda Jejak','Tanda panah pada jalur penjelajahan berfungsi untuk menunjukkan apa?','➡️',['Arah perjalanan','Tempat istirahat saja','Nama regu','Jumlah peserta'],'Arah perjalanan','Ikuti tanda arah yang telah disepakati.'],
+['Koordinat','Mengapa legenda peta perlu dibaca?','🗺️',['Memahami arti simbol pada peta','Menghitung usia peta','Menentukan warna tas','Mengukur kecepatan berjalan'],'Memahami arti simbol pada peta','Legenda menerangkan simbol dan tanda pada peta.'],
+['Orientasi','Sebelum menentukan arah di peta, apa yang dilakukan?','📍',['Samakan orientasi peta dengan arah medan','Lipat peta sekecil mungkin','Tutup legenda','Pilih arah secara acak'],'Samakan orientasi peta dengan arah medan','Orientasi peta membantu mencocokkan peta dan keadaan sekitar.'],
+['Navigasi','Pada peta, skala 1:50.000 berarti 1 cm pada peta mewakili berapa jarak sebenarnya?','📏',['500 meter','50 meter','5 kilometer','50 kilometer'],'500 meter','1 cm × 50.000 = 50.000 cm = 500 meter.'],
+['Pengamatan','Simbol garis biru berkelok pada peta umumnya menunjukkan apa?','💧',['Sungai','Jalan setapak','Batas wilayah','Rel kereta'],'Sungai','Warna biru sering dipakai untuk unsur perairan.'],
+['Rute','Dua jalur menuju tujuan tersedia. Satu lebih pendek tetapi belum jelas kondisinya. Pilih apa?','🥾',['Jalur yang telah diketahui aman','Selalu jalur terpendek','Jalur tanpa tanda','Jalur yang paling curam'],'Jalur yang telah diketahui aman','Pertimbangan keselamatan lebih penting daripada jarak semata.']
+],
+[
+['Simpul','Simpul yang umum digunakan untuk menyambung dua tali sama besar adalah?','🪢',['Simpul mati','Simpul pangkal','Simpul jangkar','Simpul kursi'],'Simpul mati','Simpul mati dikenal untuk menyambung dua tali yang sama besar.'],
+['Ikatan','Ikatan palang digunakan untuk mengikat dua tongkat yang posisinya bagaimana?','🪵',['Bersilangan tegak lurus','Sejajar rapat','Membentuk lingkaran','Terpisah jauh'],'Bersilangan tegak lurus','Ikatan palang mengikat dua tongkat yang bersilangan tegak lurus.'],
+['Sandi','Dalam semaphore, informasi disampaikan menggunakan apa?','🚩',['Posisi dua bendera','Ketukan meja','Warna pakaian','Gerakan kaki'],'Posisi dua bendera','Semaphore memakai posisi dua bendera untuk membentuk huruf.'],
+['Morse','Kode Morse untuk huruf S adalah pola apa?','🔦',['Tiga titik','Tiga garis','Satu titik satu garis','Dua titik satu garis'],'Tiga titik','Huruf S dalam Morse adalah tiga titik.'],
+['Keterampilan','Mengapa simpul perlu diperiksa sebelum digunakan dalam kegiatan?','🪢',['Memastikan ikatan sesuai dan tidak mudah terlepas','Agar terlihat rumit','Supaya tali lebih pendek','Untuk mengubah warna tali'],'Memastikan ikatan sesuai dan tidak mudah terlepas','Periksa kesesuaian dan kekuatan ikatan untuk penggunaan yang aman.'],
+['Kode','Jika pola Morse terdiri dari tiga garis, huruf apakah itu?','— — —',['O','S','E','T'],'O','Huruf O dalam Morse adalah tiga garis.'],
+['Pengamatan','Alat apa yang digunakan untuk mengukur panjang pada peta atau gambar?','📐',['Penggaris','Peluit','Kompas','Bendera'],'Penggaris','Penggaris membantu mengukur jarak pada gambar sebelum dikonversi dengan skala.'],
+['Kolaborasi','Satu anggota mahir membaca peta, anggota lain mahir membuat simpul. Bagaimana membagi tugas?','🧑‍🤝‍🧑',['Sesuai kemampuan dan tetap saling belajar','Semua tugas diberikan ke satu orang','Tidak perlu pembagian','Pilih berdasarkan urutan nama'],'Sesuai kemampuan dan tetap saling belajar','Pembagian peran sesuai kemampuan membuat tim efektif sekaligus saling belajar.']
+],
+[
+['Lingkungan','Saat menemukan tanaman yang tidak dikenal, tindakan terbaik adalah?','🌿',['Amati tanpa merusak atau mengambilnya','Mencabut untuk dibawa pulang','Menginjak area sekitarnya','Memetik sebanyak mungkin'],'Amati tanpa merusak atau mengambilnya','Pengamatan alam dilakukan tanpa merusak lingkungan.'],
+['Kebersihan','Tempat istirahat selesai digunakan. Apa yang harus dilakukan sebelum pergi?','🧹',['Periksa area dan pastikan bersih','Tinggalkan perlengkapan','Buang sisa makanan','Tutup sampah dengan daun'],'Periksa area dan pastikan bersih','Pastikan lokasi kembali bersih setelah digunakan.'],
+['Komunikasi','Dua anggota memiliki pendapat berbeda tentang rute. Apa yang dilakukan?','💬',['Bandingkan informasi peta dan sepakati pilihan aman','Memaksakan pendapat terkeras','Berjalan ke arah berbeda','Mengabaikan keduanya'],'Bandingkan informasi peta dan sepakati pilihan aman','Keputusan sebaiknya berdasar informasi dan kesepakatan.'],
+['Cuaca','Awan gelap dan hujan mulai turun saat kegiatan. Prioritas tim adalah?','🌧️',['Menuju tempat aman dan mengikuti arahan pembina','Melanjutkan permainan','Berlindung di bawah pohon tinggi','Berpisah mencari tempat'],'Menuju tempat aman dan mengikuti arahan pembina','Utamakan tempat aman dan arahan pembina.'],
+['Perbekalan','Mengapa air minum perlu diatur selama kegiatan?','🚰',['Agar kebutuhan seluruh anggota terjaga','Agar tas lebih berat','Supaya cepat habis','Untuk dibagikan hanya ke ketua'],'Agar kebutuhan seluruh anggota terjaga','Pengelolaan perbekalan perlu memperhatikan kebutuhan semua anggota.'],
+['Etika Alam','Ketika melewati area warga, sikap yang tepat adalah?','🏘️',['Sopan, menghormati aturan, dan menjaga ketertiban','Berteriak sepanjang jalan','Mengambil hasil kebun','Membuang sampah'],'Sopan, menghormati aturan, dan menjaga ketertiban','Hormati masyarakat dan aturan setempat.'],
+['Pengamatan','Jika menemukan papan informasi kawasan, apa yang dilakukan?','🪧',['Baca dan patuhi petunjuknya','Abaikan seluruhnya','Pindahkan papan','Coret papan'],'Baca dan patuhi petunjuknya','Papan informasi membantu pengunjung memahami aturan kawasan.'],
+['Tim','Satu anggota tampak lelah. Apa respons sangga?','💚',['Berhenti di tempat aman, tanyakan kondisinya, dan koordinasi dengan pembina','Menyuruhnya terus berjalan','Meninggalkan rombongan','Menertawakannya'],'Berhenti di tempat aman, tanyakan kondisinya, dan koordinasi dengan pembina','Perhatikan kondisi anggota dan minta arahan pembina.']
+],
+[
+['Kepemimpinan','Apa ciri pemimpin sangga yang baik?','⭐',['Mendengar, memberi teladan, dan membagi tanggung jawab','Selalu memutuskan sendiri','Mengambil semua pujian','Menghindari evaluasi'],'Mendengar, memberi teladan, dan membagi tanggung jawab','Pemimpin yang baik menguatkan partisipasi dan tanggung jawab.'],
+['Evaluasi','Setelah misi selesai, apa langkah evaluasi yang baik?','📋',['Mencatat keberhasilan, kendala, dan perbaikan','Hanya menghitung nilai','Menyalahkan anggota','Tidak membahas pengalaman'],'Mencatat keberhasilan, kendala, dan perbaikan','Evaluasi menjadi dasar peningkatan kegiatan berikutnya.'],
+['Pengabdian','Sangga melihat lingkungan sekitar kegiatan kurang bersih. Apa inisiatif yang tepat?','🌱',['Mengajak kegiatan bersih lingkungan dengan izin dan koordinasi','Menyalahkan warga','Membuat keributan','Mengabaikannya'],'Mengajak kegiatan bersih lingkungan dengan izin dan koordinasi','Pengabdian dilakukan secara tertib dan berkoordinasi.'],
+['Musyawarah','Jika hasil voting seri, apa yang dapat dilakukan?','🗳️',['Musyawarah kembali dengan mendengar alasan tiap pilihan','Memilih secara diam-diam','Menghentikan komunikasi','Menyerahkan tanpa penjelasan'],'Musyawarah kembali dengan mendengar alasan tiap pilihan','Musyawarah membantu menemukan kesepakatan yang dipahami bersama.'],
+['Tanggung Jawab','Satu tugas belum selesai sementara waktu hampir habis. Apa tindakan terbaik?','⏳',['Koordinasikan bantuan dan sesuaikan rencana','Sembunyikan kendala','Mengubah hasil tanpa izin','Menyalahkan petugas'],'Koordinasikan bantuan dan sesuaikan rencana','Komunikasi dan penyesuaian rencana adalah bentuk tanggung jawab.'],
+['Kreativitas','Perlengkapan terbatas. Cara menyusun kegiatan yang baik adalah?','💡',['Gunakan sumber yang tersedia secara aman dan kreatif','Memaksakan semua rencana','Membebani satu anggota','Membatalkan tanpa diskusi'],'Gunakan sumber yang tersedia secara aman dan kreatif','Kreativitas perlu mempertimbangkan sumber daya dan keselamatan.'],
+['Persatuan','Apa makna menyelesaikan misi atas nama sangga?','🏕️',['Keberhasilan merupakan kontribusi bersama','Hanya nilai ketua yang dihitung','Anggota tidak perlu membantu','Setiap anggota bekerja sendiri'],'Keberhasilan merupakan kontribusi bersama','Semua kontribusi menjadi bagian pencapaian sangga.'],
+['Komitmen','Apa yang dilakukan jika sangga membuat kesepakatan bersama?','🤝',['Menjalankannya dan mengevaluasi bersama','Mengabaikan jika tidak diawasi','Mengubah tanpa memberi tahu','Menyerahkan ke satu orang'],'Menjalankannya dan mengevaluasi bersama','Komitmen berarti menjalankan kesepakatan dan bertanggung jawab.']
+]
 ];
-let user=null,profile=null,teamName='',index=0,answers=[],startedAt=0,locked=false;
-function show(id){['loading','denied','home','game','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+let user=null,profile=null,teamName='',session=null,members=[],tasks=[],activePost=1,activeTaskId=null,pollTimer=null,creating=false;
+const descriptions=['Persiapan dan kerja tim','Membaca peta dan arah','Kecakapan kepramukaan','Lingkungan dan keputusan bijak','Kepemimpinan dan pengabdian'];
+function show(id){['loading','denied','home','expedition','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 function deny(msg){$('denied-msg').textContent=msg;show('denied');}
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function countsUI(){ $('post-counts').innerHTML=posts.map((p,i)=>'<label class="rounded-xl bg-stone-50 border p-2 text-center"><span class="block text-lg">'+p.icon+'</span><span class="block text-[10px] font-black">'+p.short+'</span><select data-count="'+(i+1)+'" class="mt-1 w-full rounded-lg border p-2 text-sm font-black bg-white">'+[1,2,3,4,5,6,7,8].map(n=>'<option value="'+n+'" '+(n===4?'selected':'')+'>'+n+' tantangan</option>').join('')+'</select></label>').join('');}
 async function init(){
  try{
-  if(!sb)throw new Error('Pustaka Supabase belum termuat. Muat ulang halaman dengan koneksi internet aktif.');
-  const {data:{session},error}=await waitFor(sb.auth.getSession(),'Pemeriksaan sesi akun');if(error)throw error;
-  if(!session?.user){deny('Sesi akun tidak ditemukan. Silakan masuk melalui RUANG TEGAK, lalu buka kembali Misi Sangga.');return;}
-  const {data:p,error:pe}=await waitFor(sb.from('profil_peserta_didik').select('id_user,nama_lengkap,id_pangkalan,id_sangga,sangga,status_keanggotaan,tingkatan').eq('id_user',session.user.id).maybeSingle(),'Pemeriksaan profil peserta dan sangga');if(pe)throw pe;
-  if(!p||p.status_keanggotaan!=='aktif'||!p.id_pangkalan||!p.id_sangga){deny('Profil peserta atau penempatan sangga belum lengkap/aktif. Minta Pembina memeriksa data peserta didik.');return;}
-  user=session.user;profile=p;teamName=p.sangga||'Sangga Penegak';
-  $('team-name').textContent=teamName;$('member-name').textContent='Pencatat hasil: '+(p.nama_lengkap||'Anggota sangga');
-  show('home');
+  if(!sb)throw new Error('Pustaka Supabase tidak termuat. Periksa koneksi dan muat ulang.');
+  const {data:{session:s},error}=await sb.auth.getSession();if(error)throw error;if(!s?.user){deny('Sesi akun tidak ditemukan. Silakan masuk melalui RUANG TEGAK.');return;}
+  const {data:p,error:pe}=await sb.from('profil_peserta_didik').select('id_user,nama_lengkap,id_pangkalan,id_sangga,sangga,status_keanggotaan').eq('id_user',s.user.id).maybeSingle();if(pe)throw pe;
+  if(!p||p.status_keanggotaan!=='aktif'||!p.id_pangkalan||!p.id_sangga){deny('Profil peserta didik aktif dan penempatan sangga belum lengkap. Hubungi Pembina.');return;}
+  user=s.user;profile=p;teamName=p.sangga||'Sangga Penegak';$('team-name').textContent=teamName;$('member-name').textContent='Anggota: '+(p.nama_lengkap||'Peserta didik');
+  countsUI();await findActiveSession();show('home');
  }catch(e){deny('Tidak dapat memeriksa akun: '+(e.message||String(e)));}
 }
-function renderMission(){
- const m=missions[index];locked=false;$('counter').textContent='Misi '+(index+1)+' dari 5';$('category').textContent=m.category;$('prompt').textContent=m.title;$('context').textContent=m.context;
- $('bar').style.width=(index/5*100)+'%';$('score-live').textContent='Nilai: '+answers.reduce((n,a)=>n+a.points,0);
- $('feedback').classList.add('hidden');$('next').disabled=true;$('next').textContent=index===4?'Selesaikan Misi ✓':'Lanjut ke Misi Berikutnya';
- $('choices').innerHTML=m.choices.map((c,i)=>'<button type="button" class="choice" data-i="'+i+'"><span class="flex-shrink-0 w-8 h-8 rounded-full bg-amber-100 text-amber-950 font-black flex items-center justify-center">'+String.fromCharCode(65+i)+'</span><span class="text-sm font-semibold text-slate-800">'+esc(c[0])+'</span></button>').join('');
- document.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>choose(Number(b.dataset.i))));
+async function findActiveSession(){
+ const {data,error}=await sb.from('misi_sangga_sessions').select('*').eq('id_pangkalan',profile.id_pangkalan).eq('id_sangga',profile.id_sangga).eq('status','active').order('created_at',{ascending:false}).limit(1);
+ if(error)throw error;session=data?.[0]||null;
+ if(session){$('active-session-box').classList.remove('hidden');$('active-session-info').textContent='Ekspedisi '+new Date(session.created_at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})+' · '+teamName;$('create-box').classList.add('hidden');}
+ else{$('active-session-box').classList.add('hidden');$('create-box').classList.remove('hidden');}
 }
-function choose(i){
- if(locked)return;locked=true;const c=missions[index].choices[i];answers.push({mission:index+1,title:missions[index].category,choice:i,choice_text:c[0],points:c[1],feedback:c[2]});
- document.querySelectorAll('.choice').forEach((b,j)=>{b.disabled=true;if(j===i)b.classList.add('selected');});
- $('score-live').textContent='Nilai: '+answers.reduce((n,a)=>n+a.points,0);
- $('feedback').textContent='+'+c[1]+' poin. '+c[2];$('feedback').classList.remove('hidden');$('next').disabled=false;
-}
-function start(){index=0;answers=[];startedAt=Date.now();renderMission();show('game');}
-async function finish(){
- const score=answers.reduce((n,a)=>n+a.points,0),duration=Math.max(0,Math.round((Date.now()-startedAt)/1000));
- $('final-score').textContent=score;$('result-team').textContent=teamName;
- $('result-label').textContent=score>=90?'Kolaborasi sangat kuat':score>=75?'Kerja sama sangga berjalan baik':score>=60?'Terus tingkatkan koordinasi': 'Jadikan pengalaman ini bahan diskusi dan perbaikan';
- $('review').innerHTML=answers.map(a=>'<div class="rounded-xl border border-amber-100 p-3"><p class="text-xs font-black text-amber-800">MISI '+a.mission+' · '+esc(a.title)+'</p><p class="text-sm font-semibold mt-1">'+esc(a.choice_text)+'</p><p class="text-xs text-slate-500 mt-1">'+a.points+' poin — '+esc(a.feedback)+'</p></div>').join('');
- show('result');$('save-status').textContent='Menyimpan hasil permainan...';
+async function createExpedition(){
+ if(creating)return;creating=true;$('create').disabled=true;$('create-note').textContent='Menyiapkan peta dan tantangan pos...';
  try{
-  const {error}=await sb.from('misi_sangga_results').insert({student_user_id:user.id,id_pangkalan:profile.id_pangkalan,id_sangga:profile.id_sangga,sangga_name:teamName,missions_total:5,score:score,answers:answers,duration_seconds:duration});
-  if(error)throw error;$('save-status').textContent='✓ Hasil berhasil disimpan. Pembina dapat melihatnya pada Monitoring Misi Sangga.';
- }catch(e){$('save-status').textContent='Hasil tampil di perangkat ini, tetapi belum tersimpan ke server: '+(e.message||'periksa koneksi dan hak akses').toString();}
+  const postCounts=[1,2,3,4,5].map(n=>Number(document.querySelector('[data-count="'+n+'"]').value));
+  const {data:s,error}=await sb.from('misi_sangga_sessions').insert({id_pangkalan:profile.id_pangkalan,id_sangga:profile.id_sangga,sangga_name:teamName,created_by:user.id,status:'active',tasks_per_post:Math.max(...postCounts),post_task_counts:postCounts}).select().single();
+  if(error)throw error;session=s;
+  const {error:me}=await sb.from('misi_sangga_members').insert({session_id:s.id,user_id:user.id,display_name:profile.nama_lengkap||'Anggota sangga'});if(me)throw me;
+  const rows=[];postCounts.forEach((count,pi)=>bank[pi].slice(0,count).forEach((t,ti)=>rows.push({session_id:s.id,post_no:pi+1,task_no:ti+1,category:t[0],title:t[1],prompt:t[1],visual:t[2],options:t[3],answer_key:t[4],explanation:t[5]})));
+  const {error:te}=await sb.from('misi_sangga_tasks').insert(rows);if(te)throw te;
+  await enterExpedition();
+ }catch(e){$('create-note').textContent='Belum berhasil membuat ekspedisi: '+(e.message||String(e));}finally{creating=false;$('create').disabled=false;}
 }
-$('start').addEventListener('click',start);$('next').addEventListener('click',()=>{if(index<4){index++;renderMission();}else finish();});$('retry').addEventListener('click',start);
+async function joinCurrent(){
+ if(!session)await findActiveSession();if(!session)throw new Error('Belum ada ekspedisi aktif.');
+ const {data:existing,error}=await sb.from('misi_sangga_members').select('id').eq('session_id',session.id).eq('user_id',user.id).maybeSingle();if(error)throw error;
+ if(!existing){const {error:e}=await sb.from('misi_sangga_members').insert({session_id:session.id,user_id:user.id,display_name:profile.nama_lengkap||'Anggota sangga'});if(e)throw e;}
+}
+async function enterExpedition(){
+ try{await joinCurrent();await refreshData();show('expedition');if(pollTimer)clearInterval(pollTimer);pollTimer=setInterval(()=>refreshData().catch(()=>{$('sync-state').textContent='Koneksi terputus. Mencoba sinkronisasi kembali...';}),4500);}
+ catch(e){deny('Tidak dapat bergabung ke ekspedisi: '+(e.message||String(e)));}
+}
+async function refreshData(){
+ if(!session)return;
+ const [mr,tr]=await Promise.all([
+  sb.from('misi_sangga_members').select('id,user_id,display_name,joined_at,last_seen_at').eq('session_id',session.id).order('joined_at'),
+  sb.from('misi_sangga_tasks').select('id,session_id,post_no,task_no,category,title,prompt,visual,options,answer_key,explanation,assigned_user_id,answer,status,points,completed_at').eq('session_id',session.id).order('post_no').order('task_no')
+ ]);
+ if(mr.error)throw mr.error;if(tr.error)throw tr.error;members=mr.data||[];tasks=tr.data||[];
+ const mine=members.find(m=>m.user_id===user.id);if(!mine){await joinCurrent();return refreshData();}
+ await sb.from('misi_sangga_members').update({last_seen_at:new Date().toISOString()}).eq('session_id',session.id).eq('user_id',user.id);
+ $('exp-team').textContent=teamName;$('exp-members').textContent=members.length+' / 8 anggota bergabung · '+members.map(m=>m.display_name).join(', ');
+ const done=tasks.filter(t=>t.status==='completed').length,total=tasks.length,score=tasks.reduce((n,t)=>n+(t.status==='completed'?Number(t.points||0):0),0);
+ $('overall-count').textContent=done+'/'+total;$('overall-bar').style.width=(total?done/total*100:0)+'%';$('score-summary').textContent=score+' poin · '+done+' tantangan selesai';$('sync-state').textContent='✓ Sinkronisasi diperbarui '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ renderMap();renderPost();
+ if(activeTaskId){const t=tasks.find(x=>x.id===activeTaskId);if(t)renderActiveTask(t);else{$('active-task').classList.add('hidden');activeTaskId=null;}}
+ if(session.status==='completed')renderCompleted();
+}
+function renderMap(){
+ const doneByPost=posts.map((p,i)=>tasks.filter(t=>t.post_no===i+1&&t.status==='completed').length),totalByPost=posts.map((p,i)=>tasks.filter(t=>t.post_no===i+1).length);
+ document.querySelectorAll('.post[data-post]').forEach(el=>{const n=Number(el.dataset.post),d=doneByPost[n-1],tot=totalByPost[n-1];el.classList.toggle('done',tot>0&&d===tot);el.classList.toggle('current',n===activePost&&d<tot);el.classList.toggle('locked',d===0&&n>1&&doneByPost[n-2]!==totalByPost[n-2]);el.title='Pos '+n+': '+d+'/'+tot+' tantangan selesai';});
+ $('post-tabs').innerHTML=posts.map((p,i)=>{const n=i+1,d=doneByPost[i],tot=totalByPost[i];return '<button data-goto="'+n+'" class="rounded-xl border p-2 text-center '+(n===activePost?'bg-amber-100 border-amber-500':'bg-white border-stone-200')+'"><span class="block text-xl">'+(d===tot&&tot?'✅':p.icon)+'</span><span class="block text-[10px] font-black">POS '+n+'</span><span class="block text-[10px] muted">'+d+'/'+tot+'</span></button>';}).join('');
+ document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{activePost=Number(b.dataset.goto);activeTaskId=null;$('active-task').classList.add('hidden');renderMap();renderPost();}));
+}
+function renderPost(){
+ const p=posts[activePost-1],list=tasks.filter(t=>t.post_no===activePost),done=list.filter(t=>t.status==='completed').length;
+ $('post-title').textContent='Pos '+activePost+' — '+p.name;$('post-desc').textContent=p.desc;$('post-progress').textContent=done+'/'+list.length+' selesai';
+ $('task-list').innerHTML=list.map(t=>{
+  const member=members.find(m=>m.user_id===t.assigned_user_id),mine=t.assigned_user_id===user.id;
+  const status=t.status==='completed'?'Selesai':mine?'Tugasmu':t.status==='claimed'?'Dikerjakan '+(member?.display_name||'anggota'):'Belum diambil';
+  const cls=t.status==='completed'?'done':t.status==='claimed'?'claimed':'';
+  return '<article class="task-card '+cls+'"><div class="flex items-start gap-3"><div class="w-12 h-12 rounded-xl bg-emerald-50 grid place-items-center text-2xl flex-shrink-0">'+esc(t.visual)+'</div><div class="flex-1 min-w-0"><p class="text-[10px] font-black text-amber-800">TANTANGAN '+t.task_no+'</p><p class="text-sm font-black mt-1">'+esc(t.category)+'</p><p class="text-xs muted mt-1">'+esc(t.prompt)+'</p><div class="flex flex-wrap items-center gap-2 mt-2"><span class="tag">'+status+'</span>'+(t.status==='completed'?'<span class="text-xs font-black text-emerald-800">+'+t.points+' poin</span>':'')+'</div></div></div><div class="mt-3">'+(t.status==='available'?'<button data-claim="'+t.id+'" class="btn btn-soft w-full">Ambil tantangan ini</button>':mine&&t.status==='claimed'?'<button data-open="'+t.id+'" class="btn w-full">Lanjutkan tantangan →</button>':'')+'</div></article>';
+ }).join('')||'<p class="text-sm muted">Tidak ada tantangan pada pos ini.</p>';
+ document.querySelectorAll('[data-claim]').forEach(b=>b.addEventListener('click',()=>claimTask(b.dataset.claim)));
+ document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openTask(b.dataset.open)));
+}
+async function claimTask(id){
+ const {data,error}=await sb.from('misi_sangga_tasks').update({assigned_user_id:user.id,status:'claimed'}).eq('id',id).eq('status','available').is('assigned_user_id',null).select().maybeSingle();
+ if(error){alert('Tantangan belum dapat diambil: '+error.message);return;}if(!data){alert('Tantangan sudah diambil anggota lain. Pilih tantangan yang masih tersedia.');await refreshData();return;}
+ activeTaskId=id;await refreshData();const t=tasks.find(x=>x.id===id);if(t)renderActiveTask(t);
+}
+function openTask(id){activeTaskId=id;const t=tasks.find(x=>x.id===id);if(t)renderActiveTask(t);}
+function renderActiveTask(t){
+ $('active-task').classList.remove('hidden');$('task-title').textContent='Tantangan '+t.task_no+' · '+t.category;$('task-owner').textContent=t.status==='completed'?'Selesai':'Ditangani olehmu';$('task-visual').textContent=t.visual;$('task-prompt').textContent=t.prompt;
+ const opts=Array.isArray(t.options)?t.options:[];
+ $('task-options').innerHTML=opts.map((o,i)=>'<button class="option '+(t.status==='completed'?(o===t.answer_key?'correct':o===t.answer?'wrong':''):'')+'" data-answer="'+i+'" '+(t.status==='completed'?'disabled':'')+'>'+String.fromCharCode(65+i)+'. '+esc(o)+'</button>').join('');
+ $('task-feedback').classList.toggle('hidden',t.status!=='completed');
+ if(t.status==='completed'){$('task-feedback').className='rounded-xl p-3 text-sm mt-3 '+(t.answer===t.answer_key?'bg-emerald-50 text-emerald-900':'bg-amber-50 text-amber-900');$('task-feedback').textContent=(t.answer===t.answer_key?'Tepat! ':'Belum tepat. ')+t.explanation+' · '+t.points+' poin';}
+ else{$('task-feedback').classList.add('hidden');}
+ document.querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>submitAnswer(t,b.dataset.answer)));
+}
+async function submitAnswer(t,index){
+ const options=Array.isArray(t.options)?t.options:[],answer=options[Number(index)],correct=answer===t.answer_key,points=correct?10:4;
+ const {data,error}=await sb.from('misi_sangga_tasks').update({answer,status:'completed',points,completed_at:new Date().toISOString()}).eq('id',t.id).eq('assigned_user_id',user.id).eq('status','claimed').select().maybeSingle();
+ if(error||!data){alert('Jawaban belum tersimpan: '+(error?.message||'status tantangan berubah'));return;}
+ await refreshData();const updated=tasks.find(x=>x.id===t.id);if(updated)renderActiveTask(updated);
+}
+async function finishExpedition(){
+ const done=tasks.filter(t=>t.status==='completed').length,total=tasks.length;
+ if(done<total&&!confirm('Masih ada '+(total-done)+' tantangan yang belum selesai. Akhiri ekspedisi sekarang?'))return;
+ if(session.created_by!==user.id){alert('Hanya pembuat ekspedisi yang dapat mengakhiri perjalanan. Hubungi anggota yang memulai misi.');return;}
+ const score=total?Math.round(tasks.reduce((n,t)=>n+(t.status==='completed'?Number(t.points||0):0),0)/(total*10)*100):0;
+ const summary={posts:posts.map((p,i)=>({post:i+1,name:p.name,completed:tasks.filter(t=>t.post_no===i+1&&t.status==='completed').length,total:tasks.filter(t=>t.post_no===i+1).length})),members:members.map(m=>m.display_name)};
+ const {error:re}=await sb.from('misi_sangga_team_results').insert({session_id:session.id,id_pangkalan:profile.id_pangkalan,id_sangga:profile.id_sangga,sangga_name:teamName,score,tasks_completed:done,tasks_total:total,member_count:members.length,summary});
+ if(re&&re.code!=='23505'){alert('Hasil belum tersimpan: '+re.message);return;}
+ const {error:se}=await sb.from('misi_sangga_sessions').update({status:'completed',completed_at:new Date().toISOString()}).eq('id',session.id).eq('created_by',user.id);
+ if(se){alert('Hasil tersimpan, tetapi status ekspedisi belum dapat ditutup: '+se.message);return;}
+ session.status='completed';renderCompleted();
+}
+function renderCompleted(){
+ if(pollTimer)clearInterval(pollTimer);const done=tasks.filter(t=>t.status==='completed').length,total=tasks.length,score=total?Math.round(tasks.reduce((n,t)=>n+(t.status==='completed'?Number(t.points||0):0),0)/(total*10)*100):0;
+ $('result-team').textContent=teamName;$('final-score').textContent=score;$('final-detail').textContent=done+' dari '+total+' tantangan selesai · '+members.length+' anggota berkontribusi';$('save-status').textContent='Hasil ekspedisi tersimpan atas nama '+teamName+'. Pembina dapat memantau hasil sangga.';show('result');
+}
+$('create').addEventListener('click',createExpedition);$('resume').addEventListener('click',enterExpedition);$('finish').addEventListener('click',finishExpedition);
 init();
-</script>
-</body></html>
+</script></body></html>
