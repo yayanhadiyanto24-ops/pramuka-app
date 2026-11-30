@@ -143,7 +143,7 @@ test('Workflow Android mendukung keystore rilis melalui GitHub Secrets', () => {
 });
 
 test('Inline JavaScript pada halaman inti lolos pemeriksaan sintaks Node', () => {
-  const pages = ['tantangan-pramuka.html','adu-cerdas.html','index.html','belajar.html','admin-utama.html','admin-kwarran.html','sekretaris-kwarcab.html','login-confirm.html','sekretaris-daftar.html','sandi-teka-teki.html','monitoring-sandi-teka-teki.html','riwayat-tts-pramuka.html','pusat-game.html','monitoring-seluruh-game.html','misi-sangga.html','monitoring-misi-sangga.html'];
+  const pages = ['tantangan-pramuka.html','adu-cerdas.html','index.html','belajar.html','admin-utama.html','admin-kwarran.html','sekretaris-kwarcab.html','login-confirm.html','sekretaris-daftar.html','sandi-teka-teki.html','monitoring-sandi-teka-teki.html','riwayat-tts-pramuka.html','pusat-game.html','monitoring-seluruh-game.html','misi-sangga.html','monitoring-misi-sangga.html','ingatan-pramuka.html'];
   for (const page of pages) {
     const html = read(page);
     const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
@@ -360,4 +360,40 @@ test('Halaman monitoring memeriksa pustaka Supabase sebelum inisialisasi agar er
     assert.match(html, /sb=window\.supabase\.createClient/);
     assert.doesNotMatch(html, /const sb=window\.supabase\.createClient/);
   }
+});
+
+
+test('Ingatan Pramuka memiliki permainan pasangan, tray lima kartu, dan bantuan berharga', () => {
+  const html = read('ingatan-pramuka.html');
+  for (const text of ['Papan Ingatan','Tempat kartu sementara','0/5','Acak Kartu','Urungkan','Petunjuk Pasangan','Buka Kartu','ingatan_pramuka_init','ingatan_pramuka_purchase_help','ingatan_pramuka_finish_round']) {
+    assert.ok(html.includes(text), 'Fitur Ingatan Pramuka hilang: ' + text);
+  }
+  assert.match(html, /function candidateReward\(\)[\s\S]*?Math\.max\(0,100-/);
+  assert.match(html, /if\(remaining<p\)/);
+  assert.match(html, /finish\('loss'\)/);
+  assert.match(html, /cards\.every\(x=>x\.matched\)/);
+  assert.match(html, /sb\.rpc\('ingatan_pramuka_finish_round'/);
+  assert.match(html, /Bank Koin berkurang/);
+});
+
+test('Bank Koin Ingatan Pramuka terpisah dan transaksi bantuan divalidasi secara atomik di database', () => {
+  const sql = read('supabase/migrations/20261130213000_ingatan_pramuka_wallet_and_rewards.sql');
+  for (const table of ['ingatan_pramuka_wallets','ingatan_pramuka_inventory','ingatan_pramuka_progress','ingatan_pramuka_round_results']) {
+    assert.match(sql, new RegExp('create table if not exists public\\.' + table));
+  }
+  assert.match(sql, /coins bigint not null default 0 check \(coins >= 0\)/);
+  assert.match(sql, /v_price:=case p_help_code when 'shuffle' then 30 when 'undo' then 30 when 'hint' then 50 when 'reveal' then 70/);
+  assert.match(sql, /set coins=coins-v_price\*p_quantity/);
+  assert.match(sql, /v_net:=greatest\(0,v_base-v_total\)/);
+  assert.match(sql, /if p_outcome='win' and v_total>v_base then raise exception/);
+  assert.match(sql, /enable row level security/);
+  assert.match(sql, /grant execute on function public\.ingatan_pramuka_finish_round/);
+});
+
+test('Ingatan Pramuka ditautkan dari Pusat Game dan masuk cache aplikasi', () => {
+  const hub = read('pusat-game.html');
+  const sw = read('sw.js');
+  assert.match(hub, /href="ingatan-pramuka\.html">Mainkan Ingatan Pramuka/);
+  assert.match(sw, /ruang-tegak-shell-v48/);
+  assert.match(sw, /\.\/ingatan-pramuka\.html/);
 });
