@@ -158,8 +158,13 @@ async function joinCurrent(){
  const {data:existing,error}=await sb.from('misi_sangga_members').select('id').eq('session_id',session.id).eq('user_id',user.id).maybeSingle();if(error)throw error;
  if(!existing){const {error:e}=await sb.from('misi_sangga_members').insert({session_id:session.id,user_id:user.id,display_name:profile.nama_lengkap||'Anggota sangga'});if(e)throw e;}
 }
+async function ensureTasksForCreator(){
+ if(!session||session.created_by!==user.id)return;
+ const {count,error}=await sb.from('misi_sangga_tasks').select('id',{count:'exact',head:true}).eq('session_id',session.id);if(error)throw error;
+ if(count===0){const counts=Array.isArray(session.post_task_counts)?session.post_task_counts:[4,4,4,4,4],rows=[];counts.forEach((n,pi)=>bank[pi].slice(0,Math.max(1,Math.min(8,Number(n)||4))).forEach((t,ti)=>rows.push({session_id:session.id,post_no:pi+1,task_no:ti+1,category:t[0],title:t[1],prompt:t[1],visual:t[2],options:t[3],answer_key:t[4],explanation:t[5]})));const {error:insertError}=await sb.from('misi_sangga_tasks').insert(rows);if(insertError)throw insertError;}
+}
 async function enterExpedition(){
- try{await joinCurrent();await refreshData();show('expedition');if(pollTimer)clearInterval(pollTimer);pollTimer=setInterval(()=>refreshData().catch(()=>{$('sync-state').textContent='Koneksi terputus. Mencoba sinkronisasi kembali...';}),4500);}
+ try{await joinCurrent();await ensureTasksForCreator();await refreshData();show('expedition');if(pollTimer)clearInterval(pollTimer);pollTimer=setInterval(()=>refreshData().catch(()=>{$('sync-state').textContent='Koneksi terputus. Mencoba sinkronisasi kembali...';}),4500);}
  catch(e){deny('Tidak dapat bergabung ke ekspedisi: '+(e.message||String(e)));}
 }
 async function refreshData(){
