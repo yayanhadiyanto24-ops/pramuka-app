@@ -1,46 +1,59 @@
-/* Tombol Bagikan dan Instal RUANG TEGAK pada slot aksi header. */
+/* Aksi aplikasi RUANG TEGAK. Selalu menggantikan tombol unduh pada slot header yang sama. */
 (()=>{
  if(window.__rtGlobalShareReady)return;window.__rtGlobalShareReady=true;
  const start=()=>{
   const header=document.querySelector('header');if(!header)return;
   let install=document.getElementById('installAppBtn');
-  [...header.querySelectorAll('a,button,[role="button"]')].forEach(el=>{
+  let wrap=document.getElementById('rt-global-app-actions');
+  // Kenali tombol unduh lama berdasarkan teks, bila halaman belum memakai ID standar.
+  if(!install){
+   const old=[...header.querySelectorAll('button,a,[role="button"]')].find(el=>/^(unduh|download)( aplikasi| app)?$/i.test((el.innerText||el.textContent||'').trim()));
+   if(old){install=old;install.id='installAppBtn';install.textContent='＋ Instal';}
+  }
+  // Jika ada tombol unduh lain yang tersisa, hapus. Jangan menghapus tombol Instal utama.
+  [...header.querySelectorAll('button,a,[role="button"]')].forEach(el=>{
    if(el===install)return;
-   const label=(el.innerText||el.getAttribute('aria-label')||'').trim().toLowerCase();
+   const label=(el.innerText||el.textContent||el.getAttribute('aria-label')||'').trim().toLowerCase();
    if(/^(unduh|download)( aplikasi| app)?$/.test(label))el.remove();
   });
-  let wrap=document.getElementById('rt-global-app-actions');
   if(!wrap){
    wrap=document.createElement('div');wrap.id='rt-global-app-actions';
    wrap.setAttribute('aria-label','Bagikan dan instal RUANG TEGAK');
    wrap.innerHTML='<button type="button" id="rt-global-share" aria-label="Bagikan aplikasi RUANG TEGAK">↗ Bagikan</button>';
   }
-  if(install){
-   const oldParent=install.parentElement;
-   install.textContent='＋ Instal';
+  // Hapus tombol Instal duplikat yang pernah dibuat oleh versi komponen sebelumnya.
+  wrap.querySelectorAll('#rt-global-install').forEach(el=>el.remove());
+  if(!install){
+   install=document.createElement('button');install.type='button';install.id='rt-global-install';
    install.setAttribute('aria-label','Instal aplikasi RUANG TEGAK');
-   install.classList.add('rt-install-action');
-   if(!wrap.isConnected)oldParent.insertBefore(wrap,install);
-   if(!wrap.contains(install))wrap.appendChild(install);
-  }else{
-   const installBtn=document.createElement('button');
-   installBtn.type='button';installBtn.id='rt-global-install';installBtn.textContent='＋ Instal';
-   installBtn.setAttribute('aria-label','Instal aplikasi RUANG TEGAK');
-   wrap.appendChild(installBtn);
-   const slot=document.querySelector('#headerButtons')||document.querySelector('#headerActions')||document.querySelector('#admin-header-nav')||header.querySelector('.max-w-6xl > div:last-child')||header.querySelector('.max-w-6xl')||header;
-   slot.appendChild(wrap);
    let promptEvent=null;
    addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;});
-   addEventListener('appinstalled',()=>{promptEvent=null;installBtn.hidden=true;say('RUANG TEGAK berhasil dipasang.');});
-   installBtn.addEventListener('click',async()=>{
-    if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){say('RUANG TEGAK sudah terpasang di perangkat ini.');return;}
-    if(promptEvent){try{await promptEvent.prompt();const choice=await promptEvent.userChoice;say(choice?.outcome==='accepted'?'Permintaan pemasangan diterima.':'Pemasangan belum dilakukan.');}catch(_){say('Pemasangan belum tersedia. Gunakan menu Chrome.')}promptEvent=null;}
+   addEventListener('appinstalled',()=>{promptEvent=null;install.hidden=true;say('RUANG TEGAK berhasil dipasang.');});
+   install.addEventListener('click',async()=>{
+    if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){say('RUANG TEGAK sudah terpasang.');return;}
+    if(promptEvent){try{await promptEvent.prompt();const choice=await promptEvent.userChoice;say(choice?.outcome==='accepted'?'Permintaan pemasangan diterima.':'Pemasangan belum dilakukan.');}catch(_){say('Pemasangan belum tersedia. Gunakan menu Chrome.');}promptEvent=null;}
     else say('Buka menu Chrome (⋮), lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama”.');
    });
   }
-  const style=document.createElement('style');style.id='rt-global-app-actions-style';
-  style.textContent='#rt-global-app-actions{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;gap:5px!important;width:132px!important;min-width:132px!important;max-width:132px!important;margin:0!important;padding:0!important;box-sizing:border-box!important;position:static!important;z-index:35!important}#rt-global-app-actions button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:100%!important;min-width:0!important;max-width:none!important;min-height:32px!important;height:auto!important;margin:0!important;padding:6px 8px!important;border-radius:9px!important;box-sizing:border-box!important;font:800 11px/1.15 system-ui,sans-serif!important;white-space:nowrap!important;box-shadow:0 2px 5px #24170e25!important}#rt-global-app-actions #rt-global-share{background:linear-gradient(135deg,#d7353e,#a91825)!important;color:#fff!important;border:1px solid #941722!important}#rt-global-app-actions #installAppBtn,#rt-global-app-actions #rt-global-install{background:#fff!important;color:#c62828!important;border:1px solid #c62828!important;text-shadow:none!important}#rt-global-app-actions button:active{transform:translateY(1px)}#rt-global-app-actions button:focus-visible{outline:3px solid #ffd400!important;outline-offset:2px}#rt-global-app-actions #rt-global-app-status{max-width:100%;padding:6px 8px;border-radius:8px;background:#3b2619;color:#fff;font-size:10px;display:none}#rt-global-app-actions #rt-global-app-status.show{display:block}';
-  if(!document.getElementById('rt-global-app-actions-style'))document.head.appendChild(style);
+  install.textContent='＋ Instal';
+  install.setAttribute('aria-label','Instal aplikasi RUANG TEGAK');
+  install.classList.add('rt-install-action');
+  // Letakkan grup persis pada posisi tombol unduh/instal sebelumnya.
+  const targetParent=install.parentElement||header.querySelector('#headerButtons')||header.querySelector('#headerActions')||header;
+  if(!wrap.isConnected)targetParent.insertBefore(wrap,install.parentElement===targetParent?install:null);
+  else if(wrap.parentElement!==targetParent)targetParent.insertBefore(wrap,install.parentElement===targetParent?install:null);
+  if(!wrap.contains(install))wrap.appendChild(install);
+  // Jika grup sudah berada di tempat yang salah dari versi lama, pindahkan ke sebelah tombol Perbarui.
+  const buttons=header.querySelector('#headerButtons');
+  if(buttons&&wrap.parentElement!==buttons){
+   const oldParent=install.parentElement;
+   if(oldParent&&oldParent!==wrap&&oldParent.contains(install))oldParent.insertBefore(wrap,install);
+   else buttons.appendChild(wrap);
+  }
+  const style=document.getElementById('rt-global-app-actions-style')||document.createElement('style');
+  style.id='rt-global-app-actions-style';
+  style.textContent='#rt-global-app-actions{display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;box-sizing:border-box!important;position:static!important;vertical-align:middle!important}#rt-global-app-actions button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-width:0!important;max-width:none!important;width:auto!important;min-height:38px!important;height:auto!important;margin:0!important;padding:8px 11px!important;border-radius:10px!important;box-sizing:border-box!important;font:800 12px/1.15 system-ui,sans-serif!important;white-space:nowrap!important;box-shadow:0 2px 5px #24170e25!important}#rt-global-app-actions #rt-global-share{background:linear-gradient(135deg,#d7353e,#a91825)!important;color:#fff!important;border:1px solid #941722!important}#rt-global-app-actions #installAppBtn,#rt-global-app-actions #rt-global-install{background:#fff!important;color:#c62828!important;border:1px solid #c62828!important;text-shadow:none!important}#rt-global-app-actions button:active{transform:translateY(1px)}#rt-global-app-actions button:focus-visible{outline:3px solid #ffd400!important;outline-offset:2px}#rt-global-app-actions #rt-global-app-status{max-width:220px;padding:6px 8px;border-radius:8px;background:#3b2619;color:#fff;font-size:10px;display:none}#rt-global-app-actions #rt-global-app-status.show{display:block}@media(max-width:420px){#rt-global-app-actions{gap:5px!important}#rt-global-app-actions button{padding:7px 9px!important;font-size:11px!important;min-height:34px!important}}';
+  if(!style.isConnected)document.head.appendChild(style);
   const share=wrap.querySelector('#rt-global-share');
   if(share&&!share.dataset.bound){
    share.dataset.bound='1';
