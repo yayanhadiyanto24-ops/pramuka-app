@@ -34,11 +34,11 @@ header{color:#fff;background:linear-gradient(115deg,#21140d,#65432b 58%,#2b1b12)
 <section id="denied" class="hidden panel p-6"><h2 class="text-xl font-black text-red-800">Belum dapat memulai</h2><p id="denied-msg" class="text-sm mt-2"></p></section>
 <section id="home" class="hidden space-y-4">
 <div class="panel p-5 md:p-6"><div class="flex justify-between gap-3 items-start"><div><p class="kicker">EKSPEDISI KOLABORASI</p><h2 class="text-2xl font-black mt-1">Satu Sangga, Satu Perjalanan</h2><p class="text-sm muted mt-2">Setiap anggota menggunakan HP masing-masing. Tantangan dibagi per orang, tetapi nilai dan pencapaian tetap atas nama sangga.</p></div><span class="text-5xl">🏕️</span></div>
-<div class="grid grid-cols-3 gap-2 mt-4"><div class="rounded-xl bg-amber-50 p-3 text-center"><b class="text-2xl">5</b><p class="text-xs muted">Pos jelajah</p></div><div class="rounded-xl bg-amber-50 p-3 text-center"><b class="text-2xl">1–8</b><p class="text-xs muted">Tantangan/pos</p></div><div class="rounded-xl bg-amber-50 p-3 text-center"><b class="text-2xl">1–8</b><p class="text-xs muted">Anggota</p></div></div>
+<div class="grid grid-cols-3 gap-2 mt-4"><div class="rounded-xl bg-amber-50 p-3 text-center"><b class="text-2xl">5</b><p class="text-xs muted">Pos jelajah</p></div><div class="rounded-xl bg-amber-50 p-3 text-center"><b class="text-2xl">8</b><p class="text-xs muted">Tantangan/pos</p></div><div class="rounded-xl bg-amber-50 p-3 text-center"><b class="text-2xl">1–8</b><p class="text-xs muted">Anggota</p></div></div>
 <div class="mt-4 rounded-xl bg-stone-50 border p-3"><p class="kicker">IDENTITAS SANGGA</p><p id="team-name" class="text-xl font-black mt-1">—</p><p id="member-name" class="text-xs muted mt-1">—</p></div>
 <div id="active-session-box" class="hidden mt-4 rounded-xl border-2 border-emerald-300 bg-emerald-50 p-4"><p class="font-black text-emerald-900">🟢 Ada ekspedisi yang sedang berlangsung!</p><p id="active-session-info" class="text-sm text-emerald-900 mt-1"></p><button id="resume" class="btn mt-3 w-full">Masuk ke Ekspedisi →</button></div>
-<div id="create-box" class="mt-4 rounded-xl border border-amber-200 p-4"><h3 class="font-black">Mulai ekspedisi baru</h3><p class="text-sm muted mt-1">Pilih jumlah tantangan yang tersedia di setiap pos. Anggota lain dari sangga yang sama dapat bergabung melalui akun mereka.</p>
-<div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-3" id="post-counts"></div><button id="create" class="btn w-full mt-4">🧭 Buat Ekspedisi Sangga</button><p id="create-note" class="text-xs muted mt-2"></p></div>
+<div id="create-box" class="mt-4 rounded-xl border border-amber-200 p-4"><h3 class="font-black">Mulai ekspedisi baru</h3><p class="text-sm muted mt-1">Setiap pos selalu memiliki 8 tantangan yang sama untuk semua sangga. Anggota lain bergabung dari HP masing-masing dan bebas membagi 40 tantangan tersebut.</p>
+<div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-3" id="post-counts"></div><p class="text-xs font-bold text-emerald-800 mt-2">Total tetap: 5 pos × 8 tantangan = 40 tantangan. Jumlah anggota tidak mengubah beban tantangan.</p><button id="create" class="btn w-full mt-4">🧭 Buat Ekspedisi Sangga</button><p id="create-note" class="text-xs muted mt-2"></p></div>
 </div>
 <div class="panel p-5"><h3 class="font-black">Cara bermain</h3><div class="grid sm:grid-cols-3 gap-3 mt-3 text-sm"><div class="rounded-xl bg-stone-50 p-3"><b>1. Bergabung</b><p class="muted mt-1">Setiap anggota masuk dengan akun masing-masing. Maksimal delapan orang.</p></div><div class="rounded-xl bg-stone-50 p-3"><b>2. Bagi tugas</b><p class="muted mt-1">Anggota mengambil tantangan yang belum dikerjakan di setiap pos.</p></div><div class="rounded-xl bg-stone-50 p-3"><b>3. Tuntaskan</b><p class="muted mt-1">Progres semua HP diperbarui otomatis. Nilai dihitung sebagai nilai sangga.</p></div></div></div>
 </section>
@@ -124,7 +124,7 @@ let user=null,profile=null,teamName='',session=null,members=[],tasks=[],activePo
 const descriptions=['Persiapan dan kerja tim','Membaca peta dan arah','Kecakapan kepramukaan','Lingkungan dan keputusan bijak','Kepemimpinan dan pengabdian'];
 function show(id){['loading','denied','home','expedition','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 function deny(msg){$('denied-msg').textContent=msg;show('denied');}
-function countsUI(){ $('post-counts').innerHTML=posts.map((p,i)=>'<label class="rounded-xl bg-stone-50 border p-2 text-center"><span class="block text-lg">'+p.icon+'</span><span class="block text-[10px] font-black">'+p.short+'</span><select data-count="'+(i+1)+'" class="mt-1 w-full rounded-lg border p-2 text-sm font-black bg-white">'+[1,2,3,4,5,6,7,8].map(n=>'<option value="'+n+'" '+(n===4?'selected':'')+'>'+n+' tantangan</option>').join('')+'</select></label>').join('');}
+function countsUI(){ $('post-counts').innerHTML=posts.map((p,i)=>'<div class="rounded-xl bg-stone-50 border p-2 text-center"><span class="block text-lg">'+p.icon+'</span><span class="block text-[10px] font-black">'+p.short+'</span><b class="block text-sm text-emerald-800 mt-1">8 tantangan</b></div>').join('');}
 async function init(){
  try{
   if(!sb)throw new Error('Pustaka Supabase tidak termuat. Periksa koneksi dan muat ulang.');
@@ -144,8 +144,9 @@ async function findActiveSession(){
 async function createExpedition(){
  if(creating)return;creating=true;$('create').disabled=true;$('create-note').textContent='Menyiapkan peta dan tantangan pos...';
  try{
-  const postCounts=[1,2,3,4,5].map(n=>Number(document.querySelector('[data-count="'+n+'"]').value));
-  const {data:s,error}=await sb.from('misi_sangga_sessions').insert({id_pangkalan:profile.id_pangkalan,id_sangga:profile.id_sangga,sangga_name:teamName,created_by:user.id,status:'active',tasks_per_post:Math.max(...postCounts),post_task_counts:postCounts}).select().single();
+  const postCounts=[8,8,8,8,8];
+  if(bank.some((items)=>items.length!==8))throw new Error('Data tantangan belum lengkap: setiap pos harus memiliki 8 tantangan.');
+  const {data:s,error}=await sb.from('misi_sangga_sessions').insert({id_pangkalan:profile.id_pangkalan,id_sangga:profile.id_sangga,sangga_name:teamName,created_by:user.id,status:'active',tasks_per_post:8,post_task_counts:postCounts}).select().single();
   if(error)throw error;session=s;
   const {error:me}=await sb.from('misi_sangga_members').insert({session_id:s.id,user_id:user.id,display_name:profile.nama_lengkap||'Anggota sangga'});if(me)throw me;
   const rows=[];postCounts.forEach((count,pi)=>bank[pi].slice(0,count).forEach((t,ti)=>rows.push({session_id:s.id,post_no:pi+1,task_no:ti+1,category:t[0],title:t[1],prompt:t[1],visual:t[2],options:t[3],answer_key:t[4],explanation:t[5]})));
@@ -160,8 +161,10 @@ async function joinCurrent(){
 }
 async function ensureTasksForCreator(){
  if(!session||session.created_by!==user.id)return;
- const {count,error}=await sb.from('misi_sangga_tasks').select('id',{count:'exact',head:true}).eq('session_id',session.id);if(error)throw error;
- if(count===0){const counts=Array.isArray(session.post_task_counts)?session.post_task_counts:[4,4,4,4,4],rows=[];counts.forEach((n,pi)=>bank[pi].slice(0,Math.max(1,Math.min(8,Number(n)||4))).forEach((t,ti)=>rows.push({session_id:session.id,post_no:pi+1,task_no:ti+1,category:t[0],title:t[1],prompt:t[1],visual:t[2],options:t[3],answer_key:t[4],explanation:t[5]})));const {error:insertError}=await sb.from('misi_sangga_tasks').insert(rows);if(insertError)throw insertError;}
+ const {data:existing,error}=await sb.from('misi_sangga_tasks').select('post_no,task_no').eq('session_id',session.id);if(error)throw error;
+ const have=new Set((existing||[]).map(t=>t.post_no+':'+t.task_no)),rows=[];
+ bank.forEach((items,pi)=>items.forEach((t,ti)=>{if(!have.has((pi+1)+':'+(ti+1)))rows.push({session_id:session.id,post_no:pi+1,task_no:ti+1,category:t[0],title:t[1],prompt:t[1],visual:t[2],options:t[3],answer_key:t[4],explanation:t[5]});}));
+ if(rows.length){const {error:insertError}=await sb.from('misi_sangga_tasks').insert(rows);if(insertError)throw insertError;}
 }
 async function enterExpedition(){
  try{await joinCurrent();await ensureTasksForCreator();await refreshData();show('expedition');if(pollTimer)clearInterval(pollTimer);pollTimer=setInterval(()=>refreshData().catch(()=>{$('sync-state').textContent='Koneksi terputus. Mencoba sinkronisasi kembali...';}),4500);}
@@ -227,16 +230,16 @@ async function finishExpedition(){
  const done=tasks.filter(t=>t.status==='completed').length,total=tasks.length;
  if(done<total&&!confirm('Masih ada '+(total-done)+' tantangan yang belum selesai. Akhiri ekspedisi sekarang?'))return;
  const score=total?Math.round(tasks.reduce((n,t)=>n+(t.status==='completed'?Number(t.points||0):0),0)/(total*10)*100):0;
- const summary={posts:posts.map((p,i)=>({post:i+1,name:p.name,completed:tasks.filter(t=>t.post_no===i+1&&t.status==='completed').length,total:tasks.filter(t=>t.post_no===i+1).length})),members:members.map(m=>m.display_name)};
+ const summary={posts:posts.map((p,i)=>{const list=tasks.filter(t=>t.post_no===i+1),points=list.reduce((n,t)=>n+(t.status==='completed'?Number(t.points||0):0),0);return {post:i+1,name:p.name,completed:list.filter(t=>t.status==='completed').length,total:8,points,score:Math.round(points/80*100)};}),members:members.map(m=>m.display_name)};
  const {error:re}=await sb.from('misi_sangga_team_results').insert({session_id:session.id,id_pangkalan:profile.id_pangkalan,id_sangga:profile.id_sangga,sangga_name:teamName,score,tasks_completed:done,tasks_total:total,member_count:members.length,summary});
  if(re&&re.code!=='23505'){alert('Hasil belum tersimpan: '+re.message);return;}
- const {error:se}=await sb.from('misi_sangga_sessions').update({status:'completed',completed_at:new Date().toISOString()}).eq('id',session.id).eq('created_by',user.id);
+ const {error:se}=await sb.from('misi_sangga_sessions').update({status:'completed',completed_at:new Date().toISOString()}).eq('id',session.id).eq('status','active');
  if(se){alert('Hasil tersimpan, tetapi status ekspedisi belum dapat ditutup: '+se.message);return;}
  session.status='completed';renderCompleted();
 }
 function renderCompleted(){
  if(pollTimer)clearInterval(pollTimer);const done=tasks.filter(t=>t.status==='completed').length,total=tasks.length,score=total?Math.round(tasks.reduce((n,t)=>n+(t.status==='completed'?Number(t.points||0):0),0)/(total*10)*100):0;
- $('result-team').textContent=teamName;$('final-score').textContent=score;$('final-detail').textContent=done+' dari '+total+' tantangan selesai · '+members.length+' anggota berkontribusi';$('save-status').textContent='Hasil ekspedisi tersimpan atas nama '+teamName+'. Pembina dapat memantau hasil sangga.';show('result');
+ $('result-team').textContent=teamName;$('final-score').textContent=score;$('final-detail').textContent=done+' dari '+total+' tantangan selesai · 40 tantangan dalam 5 pos · '+members.length+' anggota berkontribusi';$('save-status').textContent='Hasil ekspedisi tersimpan atas nama '+teamName+'. Pembina dapat memantau hasil sangga.';show('result');
 }
 $('create').addEventListener('click',createExpedition);$('resume').addEventListener('click',enterExpedition);$('finish').addEventListener('click',finishExpedition);
 init();
