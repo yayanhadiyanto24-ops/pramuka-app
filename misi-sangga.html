@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RUANG TEGAK · Misi Sangga</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{--brown:#302014;--deep:#21140d;--gold:#ffd400;--red:#c62828}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#fff4c5,#f7f2e9 48%,#eadcc9);color:#30261d}
+header{background:linear-gradient(115deg,#21140d,#60402a 55%,#2b1b12);color:white;border-bottom:6px solid var(--red)}
+.card{background:#fff;border:1px solid #eadcc9;border-radius:20px;box-shadow:0 10px 28px #3b26190d}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(115deg,#d99c00,#ffd400 48%,#e3ad00);color:#24190c;font-weight:900;border-radius:13px;padding:12px 18px}
+.btn:disabled{opacity:.45;cursor:not-allowed}.choice{width:100%;text-align:left;padding:14px;border:1px solid #e7d8bd;border-radius:14px;background:#fff;display:flex;gap:12px;align-items:flex-start}
+.choice:focus-visible,.btn:focus-visible{outline:3px solid #c62828;outline-offset:3px}.choice.selected{border:2px solid #b77912;background:#fff8dc}
+.kicker{font-size:11px;font-weight:900;letter-spacing:.16em;color:#8b5b12}.progress{height:9px;background:#eee4d4;border-radius:20px;overflow:hidden}.progress>span{display:block;height:100%;background:linear-gradient(90deg,#d99c00,#ffd400);width:0}
+@media(min-width:700px){.wrap{max-width:860px;margin:auto}}
+</style>
+</head>
+<body class="min-h-screen">
+<header class="px-4 py-5"><div class="wrap flex items-center gap-3"><img src="https://bopxmtxfrlrnywwhywne.supabase.co/storage/v1/object/public/ruang-tegak-brand/brand/logo.png" alt="Logo RUANG TEGAK" class="w-14 h-14 object-contain"><div><p class="text-xs tracking-widest text-amber-200 font-black">RUANG TEGAK · PRAMUKA PENEGAK</p><h1 class="text-2xl font-black">🧭 MISI SANGGA</h1><p class="text-xs text-amber-100">Berpikir bersama, bergerak sebagai satu tim</p></div></div></header>
+<main class="wrap p-4 md:p-6 space-y-4">
+<a href="pusat-game.html" class="text-sm font-bold text-amber-950">← Kembali ke Pusat Game</a>
+<section id="loading" class="card p-6 text-center"><p class="font-bold">Memeriksa akun dan data sangga...</p><p class="text-sm text-slate-500 mt-1">Mohon tunggu sebentar.</p></section>
+<section id="denied" class="hidden card p-6"><h2 class="text-xl font-black text-red-800">Belum dapat memulai</h2><p id="denied-msg" class="text-sm mt-2 text-slate-700"></p><a href="belajar.html" class="btn mt-4">Kembali ke RUANG TEGAK</a></section>
+<section id="home" class="hidden card p-5 md:p-7 space-y-4">
+<div class="flex items-start justify-between gap-3"><div><p class="kicker">TANTANGAN KOLABORASI</p><h2 class="text-2xl font-black text-amber-950 mt-1">Satu Sangga, Lima Misi</h2></div><span class="text-4xl">🏕️</span></div>
+<p class="text-sm text-slate-600">Kumpulkan anggota sangga dan diskusikan setiap situasi. Pilih satu keputusan yang paling disepakati bersama. Permainan ini dapat dimainkan bergantian pada satu perangkat.</p>
+<div class="rounded-xl bg-amber-50 border border-amber-200 p-4"><p class="text-xs font-black text-amber-900">IDENTITAS TIM</p><p id="team-name" class="text-xl font-black text-amber-950 mt-1">—</p><p id="member-name" class="text-xs text-slate-600 mt-1">—</p></div>
+<div class="grid sm:grid-cols-3 gap-2 text-center"><div class="rounded-xl bg-stone-50 p-3"><b class="block text-xl">5</b><span class="text-xs text-slate-500">Misi</span></div><div class="rounded-xl bg-stone-50 p-3"><b class="block text-xl">100</b><span class="text-xs text-slate-500">Nilai maksimal</span></div><div class="rounded-xl bg-stone-50 p-3"><b class="block text-xl">Tim</b><span class="text-xs text-slate-500">Diskusi bersama</span></div></div>
+<div class="rounded-xl border border-amber-200 p-4"><h3 class="font-black text-amber-950">Aturan permainan</h3><ul class="list-disc pl-5 text-sm text-slate-600 mt-2 space-y-1"><li>Baca situasi sampai tuntas.</li><li>Diskusikan pilihan dengan anggota sangga.</li><li>Pilih satu keputusan yang disepakati.</li><li>Setiap misi memberi nilai sesuai pertimbangan kerja sama dan tanggung jawab.</li><li>Hasil dicatat sebagai aktivitas belajar, bukan penilaian kelulusan SKU.</li></ul></div>
+<button id="start" class="btn w-full">Mulai Misi Sangga ▶</button>
+</section>
+<section id="game" class="hidden card p-5 md:p-7 space-y-4">
+<div class="flex justify-between items-center gap-3"><div><p class="kicker">MISI SANGGA</p><p id="counter" class="font-black text-amber-950 text-lg">Misi 1 dari 5</p></div><span id="score-live" class="rounded-full bg-amber-100 text-amber-950 px-3 py-2 text-sm font-black">Nilai: 0</span></div>
+<div class="progress"><span id="bar"></span></div>
+<div class="rounded-xl bg-amber-50 p-4"><p class="text-xs font-black text-amber-800" id="category">PERENCANAAN</p><h2 id="prompt" class="text-xl font-black text-amber-950 mt-2"></h2><p id="context" class="text-sm text-slate-600 mt-2"></p></div>
+<p class="text-sm font-bold text-slate-700">Diskusikan bersama, lalu pilih keputusan sangga:</p>
+<div id="choices" class="space-y-2"></div>
+<p id="feedback" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900" role="status"></p>
+<button id="next" class="btn w-full" disabled>Lanjut ke Misi Berikutnya</button>
+</section>
+<section id="result" class="hidden card p-5 md:p-7 space-y-4 text-center">
+<div class="text-5xl">🏅</div><p class="kicker">MISI SELESAI</p><h2 class="text-2xl font-black text-amber-950">Kerja Hebat, <span id="result-team"></span>!</h2>
+<div class="rounded-2xl bg-gradient-to-br from-amber-100 to-yellow-50 border border-amber-300 p-5"><p class="text-sm font-bold text-amber-900">NILAI KOLABORASI</p><p id="final-score" class="text-5xl font-black text-amber-950 mt-1">0</p><p id="result-label" class="text-sm text-amber-900 mt-1"></p></div>
+<p id="save-status" class="text-sm text-slate-600" role="status">Menyimpan hasil...</p>
+<div id="review" class="text-left space-y-2"></div>
+<div class="grid sm:grid-cols-2 gap-2"><button id="retry" class="btn">Ulangi Misi</button><a href="pusat-game.html" class="rounded-xl border border-amber-300 bg-amber-50 p-3 font-black text-amber-950">Kembali ke Pusat Game</a></div>
+</section>
+<p class="text-center text-xs text-slate-500">RUANG TEGAK · Satyaku Kudarmakan, Darmaku Kubaktikan</p>
+</main>
+<script>
+const URL='https://bopxmtxfrlrnywwhywne.supabase.co',KEY='sb_publishable_cVuaKtOM6yrSsQr1MNmzFg_HUv8mxw0';
+const $=id=>document.getElementById(id);
+const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'sb-bopxmtxfrlrnywwhywne-auth-token'}});
+const missions=[
+{category:'PERENCANAAN KEGIATAN',title:'Sangga mendapat tugas menyiapkan kegiatan ambalan. Waktu persiapan terbatas. Apa langkah pertama?',context:'Ada beberapa pekerjaan yang harus diselesaikan dan semua anggota ingin berkontribusi.',choices:[['Menyepakati tujuan, membagi peran sesuai kemampuan, lalu membuat urutan kerja bersama.',20,'Tim memiliki arah yang jelas dan setiap anggota mendapat tanggung jawab.'],['Ketua sangga membagi tugas sendiri agar cepat.',15,'Keputusan cepat membantu, tetapi akan lebih kuat jika anggota ikut menyepakati pembagian tugas.'],['Semua anggota mengerjakan bagian yang disukai tanpa koordinasi.',10,'Semangat anggota baik, tetapi koordinasi dan pembagian tanggung jawab belum jelas.'],['Menunggu pembina menentukan semua langkah.',5,'Arahan pembina penting, namun sangga juga perlu berlatih merencanakan secara mandiri.']]},
+{category:'KOMUNIKASI DAN KEKOMPAKAN',title:'Dalam diskusi, satu anggota belum menyampaikan pendapat dan terlihat ragu. Apa yang sebaiknya dilakukan?',context:'Sangga ingin mengambil keputusan yang mempertimbangkan seluruh anggotanya.',choices:[['Memberi ruang bicara, mendengarkan tanpa menyela, dan mengajak anggota menyampaikan ide.',20,'Setiap anggota merasa dihargai dan keputusan menjadi lebih inklusif.'],['Meminta pendapatnya setelah diskusi selesai.',15,'Tetap memberi kesempatan, tetapi sebaiknya dilibatkan sejak awal.'],['Melanjutkan diskusi karena waktu terbatas.',10,'Waktu memang perlu dijaga, tetapi suara anggota tetap perlu diperhatikan.'],['Menganggap ia setuju karena tidak berbicara.',5,'Diam bukan berarti setuju. Pastikan setiap anggota mendapat kesempatan.']]},
+{category:'ADAPTASI DAN TANGGUNG JAWAB',title:'Rencana kegiatan luar ruang perlu diubah karena kondisi cuaca tidak mendukung. Bagaimana sangga mengambil keputusan?',context:'Keselamatan dan kelancaran kegiatan harus menjadi pertimbangan utama.',choices:[['Menghentikan rencana luar ruang, berkonsultasi dengan pembina, lalu memilih tempat aman atau menjadwalkan ulang.',20,'Sangga mengutamakan keselamatan dan tetap berkoordinasi.'],['Memindahkan kegiatan ke lokasi teduh yang sudah dipastikan aman bersama pembina.',15,'Adaptif dan bertanggung jawab setelah memastikan kondisi tempat.'],['Menunggu kondisi membaik tanpa menyampaikan perubahan kepada siapa pun.',10,'Menunggu bisa dipertimbangkan, tetapi komunikasi tetap diperlukan.'],['Tetap menjalankan rencana awal agar jadwal tidak berubah.',5,'Jadwal tidak boleh mengalahkan pertimbangan keselamatan.']]},
+{category:'KREATIVITAS DAN SUMBER DAYA',title:'Perlengkapan kegiatan ternyata tidak sebanyak yang direncanakan. Apa solusi terbaik?',context:'Sangga harus tetap membuat kegiatan bermakna tanpa membebani anggota.',choices:[['Mendata perlengkapan yang tersedia, menyederhanakan rancangan, dan memakai bahan aman yang dapat digunakan kembali.',20,'Solusi realistis, hemat, dan tetap memperhatikan keamanan.'],['Meminjam perlengkapan dari pihak lain dengan izin dan pencatatan yang jelas.',15,'Kolaborasi baik, selama ada izin dan tanggung jawab pengembalian.'],['Meminta setiap anggota membeli perlengkapan sendiri.',10,'Bisa menambah beban dan belum tentu adil bagi semua anggota.'],['Membatalkan seluruh kegiatan tanpa mencoba alternatif.',5,'Sebelum membatalkan, sangga dapat mengevaluasi pilihan yang lebih sederhana.']]},
+{category:'EVALUASI DAN KEPEMIMPINAN',title:'Kegiatan selesai, tetapi ada bagian yang belum berjalan sesuai rencana. Bagaimana sangga melakukan evaluasi?',context:'Tujuan evaluasi adalah belajar dan memperbaiki kegiatan berikutnya, bukan mencari pihak yang disalahkan.',choices:[['Membahas hal yang berhasil dan perlu diperbaiki, mendengar semua anggota, lalu menyusun tindak lanjut.',20,'Evaluasi terbuka menghasilkan pembelajaran dan langkah perbaikan.'],['Ketua menyampaikan catatan perbaikan berdasarkan pengamatan.',15,'Catatan pemimpin berguna, dan akan lebih lengkap bila anggota ikut memberi masukan.'],['Hanya membahas keberhasilan agar suasana tetap menyenangkan.',10,'Apresiasi penting, namun pembelajaran dari kekurangan juga dibutuhkan.'],['Menentukan siapa yang paling bertanggung jawab atas kekurangan.',5,'Mencari kambing hitam tidak membantu kerja sama. Fokus pada proses dan solusi.']]}
+];
+let user=null,profile=null,teamName='',index=0,answers=[],startedAt=0,locked=false;
+function show(id){['loading','denied','home','game','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+function deny(msg){$('denied-msg').textContent=msg;show('denied');}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function init(){
+ try{
+  const {data:{session},error}=await sb.auth.getSession();if(error)throw error;
+  if(!session?.user){deny('Sesi akun tidak ditemukan. Silakan masuk melalui RUANG TEGAK, lalu buka kembali Misi Sangga.');return;}
+  const {data:u,error:ue}=await sb.from('users').select('role,status_akun').eq('id_user',session.user.id).maybeSingle();if(ue)throw ue;
+  if(!u||u.status_akun!=='aktif'){deny('Akun belum aktif atau profil akun tidak ditemukan. Hubungi Pembina atau Admin Utama.');return;}
+  if(u.role!=='peserta_didik'){deny('Misi Sangga dimainkan oleh Peserta Didik. Pembina dan Admin Utama dapat melihat hasil melalui menu Monitoring Game di Pusat Game.');return;}
+  const {data:p,error:pe}=await sb.from('profil_peserta_didik').select('id_user,nama_lengkap,id_pangkalan,id_sangga,sangga,status_keanggotaan,tingkatan').eq('id_user',session.user.id).maybeSingle();if(pe)throw pe;
+  if(!p||p.status_keanggotaan!=='aktif'||!p.id_pangkalan||!p.id_sangga){deny('Profil sangga belum lengkap. Minta Pembina memperbarui penempatan sangga pada data peserta didik.');return;}
+  user=session.user;profile=p;teamName=p.sangga||'Sangga Penegak';
+  $('team-name').textContent=teamName;$('member-name').textContent='Pencatat hasil: '+(p.nama_lengkap||'Anggota sangga');
+  show('home');
+ }catch(e){deny('Tidak dapat memeriksa akun: '+(e.message||String(e)));}
+}
+function renderMission(){
+ const m=missions[index];locked=false;$('counter').textContent='Misi '+(index+1)+' dari 5';$('category').textContent=m.category;$('prompt').textContent=m.title;$('context').textContent=m.context;
+ $('bar').style.width=(index/5*100)+'%';$('score-live').textContent='Nilai: '+answers.reduce((n,a)=>n+a.points,0);
+ $('feedback').classList.add('hidden');$('next').disabled=true;$('next').textContent=index===4?'Selesaikan Misi ✓':'Lanjut ke Misi Berikutnya';
+ $('choices').innerHTML=m.choices.map((c,i)=>'<button type="button" class="choice" data-i="'+i+'"><span class="flex-shrink-0 w-8 h-8 rounded-full bg-amber-100 text-amber-950 font-black flex items-center justify-center">'+String.fromCharCode(65+i)+'</span><span class="text-sm font-semibold text-slate-800">'+esc(c[0])+'</span></button>').join('');
+ document.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>choose(Number(b.dataset.i))));
+}
+function choose(i){
+ if(locked)return;locked=true;const c=missions[index].choices[i];answers.push({mission:index+1,title:missions[index].category,choice:i,choice_text:c[0],points:c[1],feedback:c[2]});
+ document.querySelectorAll('.choice').forEach((b,j)=>{b.disabled=true;if(j===i)b.classList.add('selected');});
+ $('score-live').textContent='Nilai: '+answers.reduce((n,a)=>n+a.points,0);
+ $('feedback').textContent='+'+c[1]+' poin. '+c[2];$('feedback').classList.remove('hidden');$('next').disabled=false;
+}
+function start(){index=0;answers=[];startedAt=Date.now();renderMission();show('game');}
+async function finish(){
+ const score=answers.reduce((n,a)=>n+a.points,0),duration=Math.max(0,Math.round((Date.now()-startedAt)/1000));
+ $('final-score').textContent=score;$('result-team').textContent=teamName;
+ $('result-label').textContent=score>=90?'Kolaborasi sangat kuat':score>=75?'Kerja sama sangga berjalan baik':score>=60?'Terus tingkatkan koordinasi': 'Jadikan pengalaman ini bahan diskusi dan perbaikan';
+ $('review').innerHTML=answers.map(a=>'<div class="rounded-xl border border-amber-100 p-3"><p class="text-xs font-black text-amber-800">MISI '+a.mission+' · '+esc(a.title)+'</p><p class="text-sm font-semibold mt-1">'+esc(a.choice_text)+'</p><p class="text-xs text-slate-500 mt-1">'+a.points+' poin — '+esc(a.feedback)+'</p></div>').join('');
+ show('result');$('save-status').textContent='Menyimpan hasil permainan...';
+ try{
+  const {error}=await sb.from('misi_sangga_results').insert({student_user_id:user.id,id_pangkalan:profile.id_pangkalan,id_sangga:profile.id_sangga,sangga_name:teamName,missions_total:5,score:score,answers:answers,duration_seconds:duration});
+  if(error)throw error;$('save-status').textContent='✓ Hasil berhasil disimpan. Pembina dapat melihatnya pada Monitoring Misi Sangga.';
+ }catch(e){$('save-status').textContent='Hasil tampil di perangkat ini, tetapi belum tersimpan ke server: '+(e.message||'periksa koneksi dan hak akses').toString();}
+}
+$('start').addEventListener('click',start);$('next').addEventListener('click',()=>{if(index<4){index++;renderMission();}else finish();});$('retry').addEventListener('click',start);
+init();
+</script>
+</body></html>
