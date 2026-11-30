@@ -156,7 +156,7 @@ test('Inline JavaScript pada halaman inti lolos pemeriksaan sintaks Node', () =>
 });
 
 
-test('Bank soal aktif Tangga Prestasi memakai lima opsi unik dan indeks kunci yang valid', () => {
+test('Bank soal aktif Tangga Prestasi memakai empat opsi unik dan indeks kunci yang valid', () => {
   const html = read('tantangan-pramuka.html');
   const start = html.indexOf('QUESTION_BANK.stages = {');
   const end = html.indexOf('\n        };', start);
@@ -168,10 +168,13 @@ test('Bank soal aktif Tangga Prestasi memakai lima opsi unik dan indeks kunci ya
   for (const row of rows) {
     const options = JSON.parse('[' + row[3] + ']');
     const answer = Number(row[4]);
-    assert.equal(options.length, 5);
+    assert.equal(options.length, 4);
     assert.equal(new Set(options).size, 5);
     assert.ok(answer >= 0 && answer < options.length);
   }
+  assert.match(html, /const letters = \['A', 'B', 'C', 'D'\]/);
+  assert.match(html, /slice\(0, 2\)/, 'bantuan 50:50 menghapus dua pengecoh');
+  assert.doesNotMatch(html, /id="opt-btn-4"/);
 });
 
 test('TTS Pramuka menggantikan kuis pilihan ganda dengan lima level teka-teki silang', () => {
