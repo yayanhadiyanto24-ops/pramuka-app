@@ -250,4 +250,13 @@ test('Misi Sangga selalu memakai 40 tantangan yang setara dan memiliki peringkat
   assert.match(monitor, /overall-ranking/);
   assert.match(monitor, /post-rankings/);
   assert.match(monitor, /p\.score/);
+  assert.match(monitor, /misi_sangga_sessions/);
+  assert.match(monitor, /Ekspedisi yang sedang berlangsung/);
+});
+
+test('Monitoring Seluruh Game memakai tabel hasil Misi Sangga yang aktif dan menghitung sesi berjalan', () => {
+  const monitor = read('monitoring-seluruh-game.html');
+  assert.match(monitor, /\['misi','misi_sangga_team_results'\]/);
+  assert.match(monitor, /\['misi-active','misi_sangga_sessions', 'active'\]/);
+  assert.match(monitor, /id="misi-active"/);
 });
