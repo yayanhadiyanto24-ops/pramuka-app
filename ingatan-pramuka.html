@@ -68,7 +68,7 @@ function renderHelp(){
 }
 function renderBoard(){
  $('board').style.gridTemplateColumns=cards.length>24?'repeat(6,minmax(0,1fr))':cards.length>16?'repeat(5,minmax(0,1fr))':'repeat(4,minmax(0,1fr))';
- $('board').innerHTML=cards.filter(c=>!c.matched&&!tray.includes(c)).map(c=>'<button class="tile '+((c.open||c.hinted)?'open':'')+'" data-card="'+c.id+'" '+(!running||ended||(c.open&&!c.revealed&&!c.hinted)?'disabled':'')+' aria-label="'+((c.open||c.hinted)?c.symbol:'Kartu tertutup')+'">'+((c.open||c.hinted)?art(c.symbol):'✦')+'</button>').join('');
+ $('board').innerHTML=cards.filter(c=>!c.matched&&!tray.includes(c)).map(c=>'<button class="tile '+((c.open||c.hinted)?'open':'')+'" data-card="'+c.id+'" '+(!running||ended||c.open?'disabled':'')+' aria-label="'+((c.open||c.hinted)?c.symbol:'Kartu tertutup')+'">'+((c.open||c.hinted)?art(c.symbol):'✦')+'</button>').join('');
  $('tray').innerHTML=Array.from({length:5},(_,i)=>{const c=tray[i];return '<div class="tray-slot">'+(c?art(c.symbol):'')+'</div>'}).join('');
  $('board-info').textContent='Pilih kartu untuk mencari pasangan. Kartu yang sama akan hilang.';
  renderStats();renderHelp();
@@ -112,7 +112,7 @@ async function finish(outcome){
  }catch(e){ended=false;running=false;$('result').classList.remove('hidden');$('result').innerHTML='<p class="font-bold text-red-700">Hasil belum tersimpan: '+esc(e.message||'Kesalahan jaringan')+'. Jangan tutup halaman; tekan Coba Simpan Lagi.</p><button id="save-again" class="btn mt-3">Coba Simpan Lagi</button>'; $('save-again').onclick=()=>{ended=false;finish(outcome)};}
 }
 function chooseCard(id){
- if(!running||ended)return;const c=cards.find(x=>x.id===id);if(!c||c.matched||tray.includes(c)||(c.open&&!c.revealed))return;
+ if(!running||ended)return;const c=cards.find(x=>x.id===id);if(!c||c.matched||tray.includes(c)||c.open)return;
  c.open=true;c.revealed=false;c.hinted=false;
  const pair=tray.find(x=>x.symbol===c.symbol)||cards.find(x=>x!==c&&x.revealed&&!x.matched&&x.symbol===c.symbol);
  if(pair){c.matched=true;pair.matched=true;pair.revealed=false;tray=tray.filter(x=>x!==pair);cards.filter(x=>x.symbol===c.symbol).forEach(x=>{x.matched=true;x.revealed=false;});if(cards.every(x=>x.matched)){renderBoard();finish('win');return;}}
@@ -134,6 +134,7 @@ async function init(){
   $('game-app').classList.remove('hidden');$('status').textContent='Akun aktif';renderStats();renderHelp();
  }catch(e){$('status').textContent='Tidak dapat dibuka';$('login-note').classList.remove('hidden');$('login-note').textContent=e.message||'Gagal memuat akun.';}
 }
+$('board').addEventListener('click',e=>{const card=e.target.closest('[data-card]');if(card)chooseCard(card.dataset.card)});
 $('start').onclick=()=>newBoard();$('retry').onclick=()=>newBoard();
 $('shop-toggle').onclick=()=>$('shop').classList.toggle('hidden');
 $('helps').addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(b)applyHelp(b.dataset.help)});
