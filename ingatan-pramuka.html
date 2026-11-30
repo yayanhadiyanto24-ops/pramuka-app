@@ -83,20 +83,38 @@ async function newBoard(){
  finally{$('start').disabled=false;$('retry').disabled=false;}
 }
 function markUsed(code){used[code]=(used[code]||0)+1;renderStats();renderHelp()}
-function applyHelp(code){
+async function applyHelp(code){
  if(!running||ended)return;
  const p=price(code),remaining=candidateReward();
  if((inventory[code]||0)<1){$('help-note').textContent='Persediaan bantuan tidak tersedia.';return}
  if(remaining<p){$('help-note').textContent='Bantuan ditolak: sisa calon hadiah hanya '+remaining+' koin, sedangkan bantuan ini bernilai '+p+' koin.';return}
- inventory[code]--;markUsed(code);$('help-note').textContent='Bantuan '+HELP.find(x=>x.code===code).name+' digunakan. Calon hadiah berkurang '+p+' koin.';
- if(code==='shuffle'){cards=shuffleArray(cards);}
- if(code==='undo'){const last=tray.pop();if(last){const target=cards.find(c=>c.id===last.id);if(target){target.open=false;}}else{$('help-note').textContent='Belum ada kartu di tempat sementara untuk diurungkan.';used[code]--;inventory[code]++;}}
+ let hintPair=null,hintOther=null,revealCard=null;
+ if(code==='undo'&&tray.length===0){$('help-note').textContent='Belum ada kartu di tempat sementara untuk diurungkan.';return}
  if(code==='hint'){
-  const available=cards.filter(c=>!c.matched&&!c.open&&!tray.includes(c));const pair=available.find((c,i)=>available.slice(i+1).some(x=>x.symbol===c.symbol));
-  if(pair){const other=available.find(x=>x.id!==pair.id&&x.symbol===pair.symbol);hintIds=[pair.id,other.id];hintIds.forEach(id=>{const card=cards.find(x=>x.id===id);if(card)card.hinted=true;});renderBoard();hintIds.forEach(id=>{const el=document.querySelector('[data-card="'+id+'"]');if(el)el.style.outline='4px solid #16a34a'});clearTimeout(highlightTimer);highlightTimer=setTimeout(()=>{hintIds.forEach(id=>{const card=cards.find(x=>x.id===id);if(card)card.hinted=false;});hintIds=[];renderBoard()},1800);}
+  const available=cards.filter(c=>!c.matched&&!c.open&&!tray.includes(c));
+  hintPair=available.find((c,i)=>available.slice(i+1).some(x=>x.symbol===c.symbol));
+  if(!hintPair){$('help-note').textContent='Tidak ada pasangan yang bisa ditunjukkan.';return}
+  hintOther=available.find(x=>x.id!==hintPair.id&&x.symbol===hintPair.symbol);
  }
- if(code==='reveal'){const c=cards.find(x=>!x.matched&&!x.open&&!tray.includes(x));if(c){c.open=true;c.revealed=true;}else{used[code]--;inventory[code]++;$('help-note').textContent='Tidak ada kartu tertutup yang bisa dibuka.';}}
- renderBoard();
+ if(code==='reveal'){
+  revealCard=cards.find(x=>!x.matched&&!x.open&&!tray.includes(x));
+  if(!revealCard){$('help-note').textContent='Tidak ada kartu tertutup yang bisa dibuka.';return}
+ }
+ try{
+  const {data,error}=await sb.rpc('ingatan_pramuka_use_help',{p_session_id:sessionId,p_help_code:code});
+  if(error)throw error;
+  inventory[code]--;used[code]=(used[code]||0)+1;
+  $('help-note').textContent='Bantuan '+HELP.find(x=>x.code===code).name+' digunakan. Calon hadiah tersisa '+data.remaining_reward+' koin.';
+  if(code==='shuffle'){cards=shuffleArray(cards);}
+  if(code==='undo'){const last=tray.pop();if(last)last.open=false;}
+  if(code==='hint'){
+   hintIds=[hintPair.id,hintOther.id];hintIds.forEach(id=>{const card=cards.find(x=>x.id===id);if(card)card.hinted=true;});
+   renderBoard();hintIds.forEach(id=>{const el=document.querySelector('[data-card="'+id+'"]');if(el)el.style.outline='4px solid #16a34a'});
+   clearTimeout(highlightTimer);highlightTimer=setTimeout(()=>{hintIds.forEach(id=>{const card=cards.find(x=>x.id===id);if(card)card.hinted=false;});hintIds=[];renderBoard()},1800);
+  }
+  if(code==='reveal'){revealCard.open=true;revealCard.revealed=true;}
+  renderBoard();
+ }catch(e){$('help-note').textContent=e.message||'Bantuan tidak dapat digunakan.';renderHelp();}
 }
 async function finish(outcome){
  if(ended)return;ended=true;running=false;
