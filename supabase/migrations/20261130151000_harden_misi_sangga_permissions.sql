@@ -52,3 +52,13 @@ end; $$;
 revoke all on function private.calculate_misi_sangga_team_result() from public,anon,authenticated;
 drop trigger if exists trg_calculate_misi_sangga_team_result on public.misi_sangga_team_results;
 create trigger trg_calculate_misi_sangga_team_result before insert on public.misi_sangga_team_results for each row execute function private.calculate_misi_sangga_team_result();
+
+-- Any current team member may end the shared expedition and persist its team result.
+drop policy if exists "misi sessions creator update" on public.misi_sangga_sessions;
+create policy "misi team members close expedition" on public.misi_sangga_sessions for update to authenticated
+using (exists(select 1 from public.misi_sangga_members m where m.session_id=misi_sangga_sessions.id and m.user_id=(select auth.uid())))
+with check (status='completed' and exists(select 1 from public.misi_sangga_members m where m.session_id=misi_sangga_sessions.id and m.user_id=(select auth.uid())));
+drop policy if exists "misi results creator insert" on public.misi_sangga_team_results;
+create policy "misi team members save result" on public.misi_sangga_team_results for insert to authenticated
+with check (exists(select 1 from public.misi_sangga_members m where m.session_id=misi_sangga_team_results.session_id and m.user_id=(select auth.uid()))
+ and exists(select 1 from public.misi_sangga_sessions s where s.id=misi_sangga_team_results.session_id and s.id_pangkalan=misi_sangga_team_results.id_pangkalan and s.id_sangga=misi_sangga_team_results.id_sangga));
