@@ -266,3 +266,9 @@ test('Menu monitoring TTS staf mengarah ke halaman monitoring khusus', () => {
   const html = read('pusat-game.html');
   assert.match(html, /href="monitoring-sandi-teka-teki\.html"[^>]*><b class="text-amber-950">Monitoring TTS Pramuka/);
 });
+
+
+test('Monitoring Seluruh Game membuka halaman monitoring TTS khusus', () => {
+  const html = read('monitoring-seluruh-game.html');
+  assert.match(html, /href="monitoring-sandi-teka-teki\.html"[^>]*><b>🔐 Monitoring TTS Pramuka/);
+});
