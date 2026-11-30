@@ -143,7 +143,7 @@ test('Workflow Android mendukung keystore rilis melalui GitHub Secrets', () => {
 });
 
 test('Inline JavaScript pada halaman inti lolos pemeriksaan sintaks Node', () => {
-  const pages = ['index.html','belajar.html','admin-utama.html','admin-kwarran.html','sekretaris-kwarcab.html','login-confirm.html','sekretaris-daftar.html','sandi-teka-teki.html','monitoring-sandi-teka-teki.html','riwayat-tts-pramuka.html','pusat-game.html','monitoring-seluruh-game.html'];
+  const pages = ['index.html','belajar.html','admin-utama.html','admin-kwarran.html','sekretaris-kwarcab.html','login-confirm.html','sekretaris-daftar.html','sandi-teka-teki.html','monitoring-sandi-teka-teki.html','riwayat-tts-pramuka.html','pusat-game.html','monitoring-seluruh-game.html','misi-sangga.html','monitoring-misi-sangga.html'];
   for (const page of pages) {
     const html = read(page);
     const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
@@ -197,4 +197,30 @@ test('TTS Pramuka memiliki penyimpanan hasil dan kebijakan RLS terpisah', () => 
   assert.match(migration, /private\.can_review_student/);
   assert.match(migration, /student_user_id = \(select auth\.uid\(\)\)/);
   assert.match(migration, /grant select, insert on public\.tts_pramuka_results to authenticated/);
+});
+
+
+test('Misi Sangga adalah ekspedisi visual kolaboratif lintas perangkat untuk 1–8 anggota', () => {
+  const html = read('misi-sangga.html');
+  assert.match(html, /map-board/);
+  assert.match(html, /misi_sangga_sessions/);
+  assert.match(html, /misi_sangga_members/);
+  assert.match(html, /misi_sangga_tasks/);
+  assert.match(html, /misi_sangga_team_results/);
+  assert.match(html, /setInterval\(\(\)=>refreshData\(\)/);
+  assert.match(html, /Ambil tantangan ini/);
+  assert.match(html, /post_task_counts/);
+  assert.match(html, /maksimal delapan orang/i);
+  assert.match(html, /data-goto/);
+  const migration = read('supabase/migrations/20261130150000_misi_sangga_collaborative_expedition.sql');
+  assert.match(migration, /create table if not exists public\.misi_sangga_sessions/);
+  assert.match(migration, /create table if not exists public\.misi_sangga_members/);
+  assert.match(migration, /create table if not exists public\.misi_sangga_tasks/);
+  assert.match(migration, /create table if not exists public\.misi_sangga_team_results/);
+  assert.match(migration, /v_count >= 8/);
+  assert.match(migration, /enable row level security/);
+  assert.match(migration, /user_id=\(select auth\.uid\(\)\)/);
+  const monitoring = read('monitoring-misi-sangga.html');
+  assert.match(monitoring, /misi_sangga_team_results/);
+  assert.match(monitoring, /peserta_didik.*pembina.*admin_utama/);
 });
