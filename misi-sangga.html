@@ -69,11 +69,8 @@ async function init(){
  try{
   const {data:{session},error}=await waitFor(sb.auth.getSession(),'Pemeriksaan sesi akun');if(error)throw error;
   if(!session?.user){deny('Sesi akun tidak ditemukan. Silakan masuk melalui RUANG TEGAK, lalu buka kembali Misi Sangga.');return;}
-  const {data:u,error:ue}=await waitFor(sb.from('users').select('role,status_akun').eq('id_user',session.user.id).maybeSingle(),'Pemeriksaan data akun');if(ue)throw ue;
-  if(!u||u.status_akun!=='aktif'){deny('Akun belum aktif atau profil akun tidak ditemukan. Hubungi Pembina atau Admin Utama.');return;}
-  if(u.role!=='peserta_didik'){deny('Misi Sangga dimainkan oleh Peserta Didik. Pembina dan Admin Utama dapat melihat hasil melalui menu Monitoring Game di Pusat Game.');return;}
-  const {data:p,error:pe}=await waitFor(sb.from('profil_peserta_didik').select('id_user,nama_lengkap,id_pangkalan,id_sangga,sangga,status_keanggotaan,tingkatan').eq('id_user',session.user.id).maybeSingle(),'Pemeriksaan data sangga');if(pe)throw pe;
-  if(!p||p.status_keanggotaan!=='aktif'||!p.id_pangkalan||!p.id_sangga){deny('Profil sangga belum lengkap. Minta Pembina memperbarui penempatan sangga pada data peserta didik.');return;}
+  const {data:p,error:pe}=await waitFor(sb.from('profil_peserta_didik').select('id_user,nama_lengkap,id_pangkalan,id_sangga,sangga,status_keanggotaan,tingkatan').eq('id_user',session.user.id).maybeSingle(),'Pemeriksaan profil peserta dan sangga');if(pe)throw pe;
+  if(!p||p.status_keanggotaan!=='aktif'||!p.id_pangkalan||!p.id_sangga){deny('Profil peserta atau penempatan sangga belum lengkap/aktif. Minta Pembina memeriksa data peserta didik.');return;}
   user=session.user;profile=p;teamName=p.sangga||'Sangga Penegak';
   $('team-name').textContent=teamName;$('member-name').textContent='Pencatat hasil: '+(p.nama_lengkap||'Anggota sangga');
   show('home');
