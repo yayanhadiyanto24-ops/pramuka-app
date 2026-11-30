@@ -256,8 +256,11 @@ test('Misi Sangga selalu memakai 40 tantangan yang setara dan memiliki peringkat
 
 test('Monitoring Seluruh Game memakai tabel hasil Misi Sangga yang aktif dan menghitung sesi berjalan', () => {
   const monitor = read('monitoring-seluruh-game.html');
-  assert.match(monitor, /\['misi','misi_sangga_team_results'\]/);
-  assert.match(monitor, /\['misi-active','misi_sangga_sessions', 'active'\]/);
+  assert.match(monitor, /\['misi','misi_sangga_team_results'/);
+  assert.match(monitor, /misi_sangga_sessions/);
+  assert.match(monitor, /Aktivitas Terbaru Seluruh Game/);
+  assert.match(monitor, /readTable\(table,select/);
+  assert.match(monitor, /TTS Pramuka/);
   assert.match(monitor, /id="misi-active"/);
 });
 
@@ -271,4 +274,32 @@ test('Menu monitoring TTS staf mengarah ke halaman monitoring khusus', () => {
 test('Monitoring Seluruh Game membuka halaman monitoring TTS khusus', () => {
   const html = read('monitoring-seluruh-game.html');
   assert.match(html, /href="monitoring-sandi-teka-teki\.html"[^>]*><b>🔐 Monitoring TTS Pramuka/);
+});
+
+
+test('Monitoring Seluruh Game menampilkan aktivitas terbaru dari seluruh sumber hasil', () => {
+  const monitor = read('monitoring-seluruh-game.html');
+  for (const table of ['tangga_prestasi_results','adu_cerdas_results','adu_cerdas_match_results','misi_sangga_team_results','tts_pramuka_results','misi_sangga_sessions']) {
+    assert.ok(monitor.includes(table), 'sumber monitoring hilang: ' + table);
+  }
+  assert.match(monitor, /latest-activity/);
+  assert.match(monitor, /Semua sumber data berhasil dibaca/);
+  assert.match(monitor, /Sebagian sumber data gagal dibaca/);
+});
+
+test('Halaman monitoring TTS mengambil hasil dan menghubungkan profil peserta', () => {
+  const monitor = read('monitoring-sandi-teka-teki.html');
+  assert.match(monitor, /from\('tts_pramuka_results'\)/);
+  assert.match(monitor, /from\('profil_peserta_didik'\)/);
+  assert.match(monitor, /student_user_id/);
+  assert.match(monitor, /Lihat petunjuk dan jawaban/);
+});
+
+test('Halaman monitoring Misi Sangga menampilkan sesi aktif dan hasil selesai', () => {
+  const monitor = read('monitoring-misi-sangga.html');
+  assert.match(monitor, /from\('misi_sangga_sessions'\)/);
+  assert.match(monitor, /from\('misi_sangga_team_results'\)/);
+  assert.match(monitor, /active-sessions/);
+  assert.match(monitor, /overall-ranking/);
+  assert.match(monitor, /post-rankings/);
 });
