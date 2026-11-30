@@ -143,7 +143,7 @@ test('Workflow Android mendukung keystore rilis melalui GitHub Secrets', () => {
 });
 
 test('Inline JavaScript pada halaman inti lolos pemeriksaan sintaks Node', () => {
-  const pages = ['index.html','belajar.html','admin-utama.html','admin-kwarran.html','sekretaris-kwarcab.html','login-confirm.html','sekretaris-daftar.html'];
+  const pages = ['index.html','belajar.html','admin-utama.html','admin-kwarran.html','sekretaris-kwarcab.html','login-confirm.html','sekretaris-daftar.html','sandi-teka-teki.html','monitoring-sandi-teka-teki.html','pusat-game.html','monitoring-seluruh-game.html'];
   for (const page of pages) {
     const html = read(page);
     const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
