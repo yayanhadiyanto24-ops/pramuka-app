@@ -39,7 +39,7 @@
   install.setAttribute('aria-label','Instal aplikasi RUANG TEGAK');
   install.classList.add('rt-install-action');
   // Letakkan grup persis pada posisi tombol unduh/instal sebelumnya.
-  const targetParent=install.parentElement||header.querySelector('#headerButtons')||header.querySelector('#headerActions')||header;
+  const targetParent=(install&&install.parentElement)||header.querySelector('#headerButtons')||header.querySelector('#headerActions')||header;
   if(!wrap.isConnected)targetParent.insertBefore(wrap,install.parentElement===targetParent?install:null);
   else if(wrap.parentElement!==targetParent)targetParent.insertBefore(wrap,install.parentElement===targetParent?install:null);
   if(!wrap.contains(install))wrap.appendChild(install);
