@@ -224,3 +224,30 @@ test('Misi Sangga adalah ekspedisi visual kolaboratif lintas perangkat untuk 1�
   assert.match(monitoring, /misi_sangga_team_results/);
   assert.match(monitoring, /peserta_didik.*pembina.*admin_utama/);
 });
+
+
+test('Misi Sangga selalu memakai 40 tantangan yang setara dan memiliki peringkat keseluruhan serta per pos', () => {
+  const html = read('misi-sangga.html');
+  assert.match(html, /const postCounts=\[8,8,8,8,8\]/);
+  assert.match(html, /tasks_per_post:8/);
+  assert.match(html, /5 pos × 8 tantangan = 40 tantangan/);
+  assert.match(html, /function countsUI\(\)/);
+  assert.doesNotMatch(html, /data-count=/);
+  assert.match(html, /eq\('id',session\.id\)\.eq\('status','active'\)/);
+  const bankStart = html.indexOf('const bank=[');
+  const bankEnd = html.indexOf('\\n];', bankStart);
+  assert.ok(bankStart >= 0 && bankEnd > bankStart);
+  const bankRows = html.slice(bankStart, bankEnd).split('\\n').filter(line => /^\\s*\\['/.test(line));
+  assert.equal(bankRows.length, 40, 'bank harus berisi 8 tantangan × 5 pos');
+  const migration = read('supabase/migrations/20261130153000_misi_sangga_equal_challenge_ranking.sql');
+  assert.match(migration, /new\.tasks_per_post <> 8/);
+  assert.match(migration, /\[8,8,8,8,8\]/);
+  assert.match(migration, /new\.tasks_total:=40/);
+  assert.match(migration, /new\.score:=round\(v_points::numeric\/400\*100\)/);
+  assert.match(migration, /'score',round\(coalesce\(x\.points,0\)::numeric\/80\*100\)/);
+  const monitor = read('monitoring-misi-sangga.html');
+  assert.match(monitor, /Peringkat Sangga/);
+  assert.match(monitor, /overall-ranking/);
+  assert.match(monitor, /post-rankings/);
+  assert.match(monitor, /p\.score/);
+});
