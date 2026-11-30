@@ -364,7 +364,11 @@ a[class*="rounded"]{
 .rt-role-entry:active{transform:translateY(1px)}
 @media(max-width:380px){.rt-role-entry-grid{gap:5px}.rt-role-entry{min-height:60px;padding:7px 3px;font-size:12px;border-radius:11px}}
 </style>
-<div class="px-4 py-4 bg-amber-50 border-b border-amber-100"><p class="text-center text-xs font-bold uppercase tracking-wide text-amber-900 mb-3">Pilih halaman masuk</p><div class="rt-role-entry-grid"><a href="admin-utama.html" class="rt-role-entry rt-role-admin">Admin<br>Utama</a><a href="admin-kwarran.html" class="rt-role-entry rt-role-kwarran">Admin<br>Kwarran</a><a href="belajar.html" class="rt-role-entry rt-role-pembina">Pembina</a><a href="belajar.html" class="rt-role-entry rt-role-peserta">Peserta<br>Didik</a></div><p class="text-center text-xs font-bold text-black mt-3">Belum memiliki akun?<br>Gunakan formulir pendaftaran di bawah</p></div>
+<div class="px-4 py-4 bg-amber-50 border-b border-amber-100"><p class="text-center text-xs font-bold uppercase tracking-wide text-amber-900 mb-3">Pilih halaman masuk</p><div class="rt-role-entry-grid"><a href="admin-utama.html" class="rt-role-entry rt-role-admin">Admin<br>Utama</a><a href="admin-kwarran.html" class="rt-role-entry rt-role-kwarran">Admin<br>Kwarran</a><a href="belajar.html" class="rt-role-entry rt-role-pembina">Pembina</a><a href="belajar.html" class="rt-role-entry rt-role-peserta">Peserta<br>Didik</a></div><div class="grid grid-cols-2 gap-2 mt-4" aria-label="Bagikan dan instal aplikasi">
+<button type="button" id="rt-install-app" class="rounded-xl px-3 py-3 font-extrabold text-sm border border-amber-500 bg-white text-amber-950 shadow-sm" hidden>⬇️ Instal Aplikasi</button>
+<button type="button" id="rt-share-app" class="rounded-xl px-3 py-3 font-extrabold text-sm border border-amber-500 bg-white text-amber-950 shadow-sm">↗️ Bagikan Aplikasi</button>
+</div>
+<p id="rt-app-action-status" class="text-center text-xs font-semibold text-amber-900 mt-2" role="status" aria-live="polite"></p><p class="text-center text-xs font-bold text-black mt-3">Belum memiliki akun?<br>Gunakan formulir pendaftaran di bawah</p></div>
         <style id="rt-registration-tab-style">
 button.rt-registration-tab{
  display:flex!important;align-items:center!important;justify-content:center!important;gap:5px;
@@ -811,5 +815,54 @@ button.rt-registration-tab.rt-button-active{
  text-shadow:0 1px 2px #21130999!important;box-shadow:0 3px 0 #2b1a10,0 5px 10px #21130940,inset 0 1px 0 #ffffff45!important;font-weight:850!important
 }
 </style>
+<script id="rt-share-install-actions">
+(()=>{
+ const shareBtn=document.getElementById('rt-share-app');
+ const installBtn=document.getElementById('rt-install-app');
+ const status=document.getElementById('rt-app-action-status');
+ if(!shareBtn||!installBtn||!status)return;
+ const appUrl=new URL('./',window.location.href).href;
+ const shareData={title:'RUANG TEGAK',text:'Aplikasi RUANG TEGAK — ruang belajar dan aktivitas Pramuka Penegak. Buka melalui tautan berikut:',url:appUrl};
+ let installPrompt=null;
+ const isInstalled=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ const showStatus=(message)=>{status.textContent=message;};
+ window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();installPrompt=event;
+  if(!isInstalled())installBtn.hidden=false;
+ });
+ window.addEventListener('appinstalled',()=>{
+  installPrompt=null;installBtn.hidden=true;showStatus('RUANG TEGAK berhasil dipasang di perangkat ini.');
+ });
+ if(isInstalled()){installBtn.hidden=false;installBtn.textContent='✓ Aplikasi Terpasang';installBtn.disabled=true;}
+ installBtn.addEventListener('click',async()=>{
+  if(isInstalled()){showStatus('Aplikasi RUANG TEGAK sudah terpasang.');return;}
+  if(!installPrompt){showStatus('Untuk memasang: buka menu Chrome (⋮), lalu pilih “Tambahkan ke layar utama” atau “Instal aplikasi”.');return;}
+  installBtn.disabled=true;
+  try{
+   await installPrompt.prompt();
+   const choice=await installPrompt.userChoice;
+   showStatus(choice&&choice.outcome==='accepted'?'Permintaan pemasangan diterima.':'Pemasangan belum dilakukan.');
+  }catch(error){showStatus('Pemasangan belum tersedia. Gunakan menu Chrome untuk menambahkan ke layar utama.');}
+  installPrompt=null;installBtn.hidden=true;installBtn.disabled=false;
+ });
+ shareBtn.addEventListener('click',async()=>{
+  try{
+   if(navigator.share&&(!navigator.canShare||navigator.canShare(shareData))){
+    await navigator.share(shareData);showStatus('Menu berbagi telah dibuka.');
+   }else if(navigator.clipboard&&window.isSecureContext){
+    await navigator.clipboard.writeText(appUrl);showStatus('Tautan RUANG TEGAK berhasil disalin. Silakan bagikan melalui WhatsApp atau aplikasi lain.');
+   }else{
+    const field=document.createElement('textarea');field.value=appUrl;field.setAttribute('readonly','');
+    field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();
+    const copied=document.execCommand('copy');field.remove();
+    showStatus(copied?'Tautan RUANG TEGAK berhasil disalin.':'Salin tautan ini: '+appUrl);
+   }
+  }catch(error){
+   if(error&&error.name==='AbortError')showStatus('Berbagi dibatalkan.');
+   else showStatus('Tidak dapat membuka menu berbagi. Tautan aplikasi: '+appUrl);
+  }
+ });
+})();
+</script>
 </body>
 </html>
