@@ -376,6 +376,8 @@ test('Ingatan Pramuka memiliki permainan pasangan, tray lima kartu, dan bantuan 
   assert.match(html, /sb\.rpc\('ingatan_pramuka_start_round'/);
   assert.match(html, /\$\('board'\)\.addEventListener\('click'/);
   assert.match(html, /p_session_id:sessionId/);
+  assert.match(html, /sb\.rpc\('ingatan_pramuka_use_help'/);
+  assert.match(html, /\$\('board'\)\.addEventListener\('click'/);
   assert.match(html, /Bank Koin berkurang/);
 });
 
@@ -397,6 +399,25 @@ test('Ingatan Pramuka ditautkan dari Pusat Game dan masuk cache aplikasi', () =>
   const hub = read('pusat-game.html');
   const sw = read('sw.js');
   assert.match(hub, /href="ingatan-pramuka\.html">Mainkan Ingatan Pramuka/);
-  assert.match(sw, /ruang-tegak-shell-v48/);
+  assert.match(sw, /ruang-tegak-shell-v49/);
   assert.match(sw, /\.\/ingatan-pramuka\.html/);
+});
+
+
+test('Bantuan dipotong dari persediaan saat dipakai dan dicatat pada sesi server', () => {
+  const html = read('ingatan-pramuka.html');
+  const migration = read('supabase/migrations/20261130224500_ingatan_pramuka_atomic_help_use.sql');
+  assert.match(html, /await sb\.rpc\('ingatan_pramuka_use_help'/);
+  assert.match(migration, /helps_used jsonb not null default '\[\]'/);
+  assert.match(migration, /set quantity=quantity-1/);
+  assert.match(migration, /p_helps_used is distinct from v_session\.helps_used/);
+  assert.match(migration, /v_net:=greatest\(0,100-v_total\)/);
+});
+
+test('Misi tiga kemenangan beruntun memberi satu petunjuk pasangan', () => {
+  const migration = read('supabase/migrations/20261130221500_ingatan_pramuka_three_win_streak_mission.sql');
+  const html = read('ingatan-pramuka.html');
+  assert.match(migration, /mod\(new\.current_streak,3\)=0/);
+  assert.match(migration, /values\(new\.user_id,'hint',1\)/);
+  assert.match(html, /Misi beruntun tercapai/);
 });
