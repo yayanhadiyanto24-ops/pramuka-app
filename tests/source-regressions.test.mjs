@@ -162,7 +162,7 @@ test('Bank soal aktif Tangga Prestasi memakai lima opsi unik dan indeks kunci ya
   const end = html.indexOf('\n        };', start);
   assert.ok(start >= 0 && end > start, 'bank tahap Penegak ditemukan');
   const block = html.slice(start, end);
-  const pattern = /\\{\\s*["']?cat["']?\\s*:\\s*("[^"]*"|'[^']*')\\s*,\\s*["']?q["']?\\s*:\\s*("[^"]*"|'[^']*')\\s*,\\s*["']?options["']?\\s*:\\s*\\[([\\s\\S]*?)\\]\\s*,\\s*["']?answer["']?\\s*:\\s*(\\d+)/g;
+  const pattern = /\{\s*["']?cat["']?\s*:\s*("[^"]*"|'[^']*')\s*,\s*["']?q["']?\s*:\s*("[^"]*"|'[^']*')\s*,\s*["']?options["']?\s*:\s*\[([\s\S]*?)\]\s*,\s*["']?answer["']?\s*:\s*(\d+)/g;
   const rows = [...block.matchAll(pattern)];
   assert.equal(rows.length, 50, 'lima tahap masing-masing berisi sepuluh soal');
   for (const row of rows) {
