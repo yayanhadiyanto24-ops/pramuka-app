@@ -53,6 +53,7 @@ header{background:linear-gradient(115deg,#21140d,#60402a 55%,#2b1b12);color:whit
 const URL='https://bopxmtxfrlrnywwhywne.supabase.co',KEY='sb_publishable_cVuaKtOM6yrSsQr1MNmzFg_HUv8mxw0';
 const $=id=>document.getElementById(id);
 const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'sb-bopxmtxfrlrnywwhywne-auth-token'}});
+const waitFor=(promise,label,ms=12000)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' melewati batas waktu 12 detik. Periksa koneksi atau sesi login, lalu muat ulang.')),ms))]);
 const missions=[
 {category:'PERENCANAAN KEGIATAN',title:'Sangga mendapat tugas menyiapkan kegiatan ambalan. Waktu persiapan terbatas. Apa langkah pertama?',context:'Ada beberapa pekerjaan yang harus diselesaikan dan semua anggota ingin berkontribusi.',choices:[['Menyepakati tujuan, membagi peran sesuai kemampuan, lalu membuat urutan kerja bersama.',20,'Tim memiliki arah yang jelas dan setiap anggota mendapat tanggung jawab.'],['Ketua sangga membagi tugas sendiri agar cepat.',15,'Keputusan cepat membantu, tetapi akan lebih kuat jika anggota ikut menyepakati pembagian tugas.'],['Semua anggota mengerjakan bagian yang disukai tanpa koordinasi.',10,'Semangat anggota baik, tetapi koordinasi dan pembagian tanggung jawab belum jelas.'],['Menunggu pembina menentukan semua langkah.',5,'Arahan pembina penting, namun sangga juga perlu berlatih merencanakan secara mandiri.']]},
 {category:'KOMUNIKASI DAN KEKOMPAKAN',title:'Dalam diskusi, satu anggota belum menyampaikan pendapat dan terlihat ragu. Apa yang sebaiknya dilakukan?',context:'Sangga ingin mengambil keputusan yang mempertimbangkan seluruh anggotanya.',choices:[['Memberi ruang bicara, mendengarkan tanpa menyela, dan mengajak anggota menyampaikan ide.',20,'Setiap anggota merasa dihargai dan keputusan menjadi lebih inklusif.'],['Meminta pendapatnya setelah diskusi selesai.',15,'Tetap memberi kesempatan, tetapi sebaiknya dilibatkan sejak awal.'],['Melanjutkan diskusi karena waktu terbatas.',10,'Waktu memang perlu dijaga, tetapi suara anggota tetap perlu diperhatikan.'],['Menganggap ia setuju karena tidak berbicara.',5,'Diam bukan berarti setuju. Pastikan setiap anggota mendapat kesempatan.']]},
@@ -66,12 +67,12 @@ function deny(msg){$('denied-msg').textContent=msg;show('denied');}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function init(){
  try{
-  const {data:{session},error}=await sb.auth.getSession();if(error)throw error;
+  const {data:{session},error}=await waitFor(sb.auth.getSession(),'Pemeriksaan sesi akun');if(error)throw error;
   if(!session?.user){deny('Sesi akun tidak ditemukan. Silakan masuk melalui RUANG TEGAK, lalu buka kembali Misi Sangga.');return;}
-  const {data:u,error:ue}=await sb.from('users').select('role,status_akun').eq('id_user',session.user.id).maybeSingle();if(ue)throw ue;
+  const {data:u,error:ue}=await waitFor(sb.from('users').select('role,status_akun').eq('id_user',session.user.id).maybeSingle(),'Pemeriksaan data akun');if(ue)throw ue;
   if(!u||u.status_akun!=='aktif'){deny('Akun belum aktif atau profil akun tidak ditemukan. Hubungi Pembina atau Admin Utama.');return;}
   if(u.role!=='peserta_didik'){deny('Misi Sangga dimainkan oleh Peserta Didik. Pembina dan Admin Utama dapat melihat hasil melalui menu Monitoring Game di Pusat Game.');return;}
-  const {data:p,error:pe}=await sb.from('profil_peserta_didik').select('id_user,nama_lengkap,id_pangkalan,id_sangga,sangga,status_keanggotaan,tingkatan').eq('id_user',session.user.id).maybeSingle();if(pe)throw pe;
+  const {data:p,error:pe}=await waitFor(sb.from('profil_peserta_didik').select('id_user,nama_lengkap,id_pangkalan,id_sangga,sangga,status_keanggotaan,tingkatan').eq('id_user',session.user.id).maybeSingle(),'Pemeriksaan data sangga');if(pe)throw pe;
   if(!p||p.status_keanggotaan!=='aktif'||!p.id_pangkalan||!p.id_sangga){deny('Profil sangga belum lengkap. Minta Pembina memperbarui penempatan sangga pada data peserta didik.');return;}
   user=session.user;profile=p;teamName=p.sangga||'Sangga Penegak';
   $('team-name').textContent=teamName;$('member-name').textContent='Pencatat hasil: '+(p.nama_lengkap||'Anggota sangga');
