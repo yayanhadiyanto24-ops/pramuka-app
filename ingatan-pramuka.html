@@ -52,7 +52,7 @@ const HELP=[
  {code:'shuffle',name:'Acak Kartu',price:30,icon:'🔀',desc:'Acak posisi kartu yang tersisa'},
  {code:'undo',name:'Urungkan',price:30,icon:'↩️',desc:'Kembalikan kartu terakhir dari tempat sementara'},
  {code:'hint',name:'Petunjuk Pasangan',price:50,icon:'💡',desc:'Tandai sepasang kartu yang sama'},
- {code:'reveal',name:'Buka Kartu',price:70,icon:'👁️',desc:'Buka satu kartu tertutup'}
+ {code:'reveal',name:'Buka Tumpukan',price:70,icon:'👁️',desc:'Buka akses satu kartu dari lapisan bawah'}
 ];
 const SYMBOL_ART={TUNAS:'🌱',LILIT:'🪢',KOMPAS:'🧭',TANDA:'🏅',TONGKAT:'🥾',KEMAH:'⛺',PETA:'🗺️',APIUNGGUN:'🔥',PELOPOR:'⭐',SANGGA:'⚜️',AMBALAN:'🏕️',BANTARA:'🎖️',LAKSANA:'🏵️',GARUDA:'🦅',PIONERING:'🪵',MORSE:'📯',SEMAPHORE:'🚩',P3K:'🩹'};
 function art(symbol){return SYMBOL_ART[symbol]||'⚜️'}
@@ -98,8 +98,8 @@ async function applyHelp(code){
   hintOther=available.find(x=>x.id!==hintPair.id&&x.symbol===hintPair.symbol);
  }
  if(code==='reveal'){
-  revealCard=cards.find(x=>!x.matched&&!x.open&&!tray.includes(x)&&Number(x.layer||0)===currentLayer());
-  if(!revealCard){$('help-note').textContent='Tidak ada kartu tertutup yang bisa dibuka.';return}
+  revealCard=cards.find(x=>!x.matched&&!tray.includes(x)&&Number(x.layer||0)>currentLayer());
+  if(!revealCard){$('help-note').textContent='Tidak ada kartu pada lapisan bawah yang bisa dibuka.';return}
  }
  try{
   const {data,error}=await sb.rpc('ingatan_pramuka_use_help',{p_session_id:sessionId,p_help_code:code});
@@ -113,7 +113,7 @@ async function applyHelp(code){
    renderBoard();hintIds.forEach(id=>{const el=document.querySelector('[data-card="'+id+'"]');if(el)el.style.outline='4px solid #16a34a'});
    clearTimeout(highlightTimer);highlightTimer=setTimeout(()=>{hintIds.forEach(id=>{const card=cards.find(x=>x.id===id);if(card)card.hinted=false;});hintIds=[];renderBoard()},1800);
   }
-  if(code==='reveal'){revealCard.open=true;revealCard.revealed=true;}
+  if(code==='reveal'){revealCard.layer=currentLayer();}
   renderBoard();
  }catch(e){$('help-note').textContent=e.message||'Bantuan tidak dapat digunakan.';renderHelp();}
 }
