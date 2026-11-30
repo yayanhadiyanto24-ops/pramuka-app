@@ -65,7 +65,7 @@ function cardSlot(c){return cards.filter(x=>Number(x.layer||0)===Number(c.layer|
 function isCardAccessible(c){
  if(!c||c.matched||tray.includes(c))return false;
  if(c.revealed)return true;
- const x=Number(c.x||0),y=Number(c.y||0),w=23,h=21.6,z=Number(c.z||0);
+ const x=Number(c.x||0),y=Number(c.y||0),w=23,h=108/Math.max(1,$('board').clientHeight)*100,z=Number(c.z||0);
  return !cards.some(other=>{
   if(other===c||other.matched||tray.includes(other)||Number(other.z||0)<=z)return false;
   const ox=Number(other.x||0),oy=Number(other.y||0);
@@ -84,7 +84,7 @@ function renderBoard(){
  $('board').innerHTML=cards.map(c=>{
   const active=isCardAccessible(c),gone=c.matched||tray.includes(c);
   if(gone)return '';
-  const x=Math.max(0,Math.min(77,Number(c.x||0))),y=Math.max(0,Math.min(82,Number(c.y||0)));
+  const x=Math.max(0,Math.min(77,Number(c.x||0))),y=Math.max(0,Math.min(75,Number(c.y||0)));
   return '<button class="tile face-up '+(!active?'blocked':'')+(c.hinted?' hinted':'')+'" data-card="'+c.id+'" style="left:'+x+'%;top:'+y+'%;z-index:'+Math.max(1,Number(c.z||1))+'" '+(!running||ended||!active||c.open?'disabled':'')+' aria-label="'+esc(c.symbol)+' · '+(active?'dapat dipilih':'tertutup kartu lain')+'">'+art(c.symbol)+'</button>';
  }).join('');
  $('tray').innerHTML=Array.from({length:5},(_,i)=>{const c=tray[i];return '<div class="tray-slot">'+(c?art(c.symbol):'')+'</div>'}).join('');
