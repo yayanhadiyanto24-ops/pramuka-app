@@ -19,7 +19,7 @@ async function load(){
  const results=await Promise.all(specs.map(async([id,table,fields])=>{try{return{id,table,rows:await readTable(table,fields)}}catch(error){return{id,table,rows:[],error:error.message||String(error)}}}));
  let active=[],activeError=null;try{const a=await timed(sb.from('misi_sangga_sessions').select('id,sangga_name,id_pangkalan,status,created_at').eq('status','active').order('created_at',{ascending:false}).limit(100),15000,'Membaca sesi Misi Sangga');if(a.error)throw a.error;active=a.data||[];}catch(e){activeError=e.message||String(e);}
  const byId=Object.fromEntries(results.map(x=>[x.id,x]));
- for(const x of results){$(x.id).textContent=x.error?'—':x.rows.length.toLocaleString('id-ID');}
+ for(const x of results){const metric=$(x.id);if(metric)metric.textContent=x.error?'—':x.rows.length.toLocaleString('id-ID');}
  $('misi-active').textContent=activeError?'—':active.length.toLocaleString('id-ID');
  const allStudentIds=[...new Set(results.flatMap(x=>x.rows.map(r=>r.student_user_id).filter(Boolean)))];
  const baseIds=[...new Set([...results.flatMap(x=>x.rows.map(r=>r.id_pangkalan).filter(Boolean)),...active.map(r=>r.id_pangkalan).filter(Boolean)])];
