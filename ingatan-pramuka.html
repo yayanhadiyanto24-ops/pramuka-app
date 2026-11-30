@@ -56,7 +56,7 @@ const HELP=[
 ];
 const TKK_META={
  TUNAS:{name:'JURU KEBUN',color:'#159447',icon:'<path d="M50 78V39M50 57C26 56 23 38 24 27c19 0 31 8 26 30ZM51 48c1-22 17-31 31-30 1 19-9 31-31 30Z" fill="#f8d44b" stroke="#241b13" stroke-width="4" stroke-linejoin="round"/><path d="M32 82h36" stroke="#241b13" stroke-width="5" stroke-linecap="round"/>'},
- LILIT:{name:'JURU ANYAM',color:'#159447',icon:'<path d="M22 36h56l-6 43H28z" fill="#d69b54" stroke="#241b13" stroke-width="4"/><path d="M24 47h52M26 59h48M28 71h44M35 36l-2 43M48 36v43M61 36l2 43" stroke="#fff0c2" stroke-width="5"/><path d="M35 36q15-25 30 0" fill="none" stroke="#241b13" stroke-width="5"/>'},
+ LILIT:{name:'JURU ANYAM (G,T,D)',color:'#159447',icon:'<path d="M22 36h56l-6 43H28z" fill="#d69b54" stroke="#241b13" stroke-width="4"/><path d="M24 47h52M26 59h48M28 71h44M35 36l-2 43M48 36v43M61 36l2 43" stroke="#fff0c2" stroke-width="5"/><path d="M35 36q15-25 30 0" fill="none" stroke="#241b13" stroke-width="5"/>'},
  KOMPAS:{name:'JURU PETA',color:'#159447',icon:'<path d="M20 25 43 18l17 8 20-8v56l-20 8-17-8-23 8z" fill="#fff4d4" stroke="#241b13" stroke-width="4"/><path d="m50 27 9 24-9 22-9-22z" fill="#e43d32" stroke="#241b13" stroke-width="3"/><circle cx="50" cy="51" r="5" fill="#ffd44f"/>'},
  TANDA:{name:'PENGUMPUL LENCANA',color:'#159447',icon:'<path d="M50 16 61 29 79 31 70 47 76 65 57 66 50 84 40 68 21 66 30 49 23 32 42 29z" fill="#ffd84c" stroke="#241b13" stroke-width="4"/><path d="M50 29v37M34 47h32" stroke="#d72d28" stroke-width="6"/>'},
  TONGKAT:{name:'JURU KAYU',color:'#159447',icon:'<path d="m24 76 48-51 9 8-48 51z" fill="#d69b54" stroke="#241b13" stroke-width="4"/><path d="m62 24 12-9 15 14-10 11z" fill="#e33a31" stroke="#241b13" stroke-width="4"/><path d="m20 78 10 8" stroke="#241b13" stroke-width="5"/>'},
@@ -80,7 +80,8 @@ function art(symbol,grade='Purwa'){
  const m=TKK_META[symbol]||{name:'KECAKAPAN PRAMUKA',color:'#159447',icon:'<path d="M50 18 80 78H20z" fill="#f4d04f" stroke="#241b13" stroke-width="5"/>'};
  const clip=GRADE_SHAPE[grade]||GRADE_SHAPE.Purwa;
  const outline=grade==='Purwa'?'M50 7a43 43 0 1 0 0 86a43 43 0 1 0 0-86':grade==='Madya'?'M7 7h86v86H7z':'M50 5 94 38 77 93 23 93 6 38z';
- const border=grade==='Purwa'?'#c62828':grade==='Madya'?'#f8f8f8':'#d6a600';
+ // TKK Penegak menggunakan bingkai kuning pada semua tingkat; bentuknya tetap mengikuti tingkat kecakapan.
+ const border='#ffd400';
  return '<span class="tkk-art"><svg viewBox="0 0 100 100" role="img" aria-label="'+m.name+' '+grade+'"><defs><clipPath id="clip-'+symbol+'-'+grade+'">'+clip+'</clipPath></defs><g clip-path="url(#clip-'+symbol+'-'+grade+')"><rect width="100" height="100" fill="'+m.color+'"/>'+m.icon+'</g><path d="'+outline+'" fill="none" stroke="'+border+'" stroke-width="5"/></svg></span><span class="tkk-name">'+m.name+'</span><span class="tkk-grade">'+grade.toUpperCase()+'</span>';
 }
 let user=null,level=1,playedLevel=1,unlockedLevel=1,coins=0,inventory={},cards=[],tray=[],used={},running=false,ended=false,startedAt=0,hintIds=[],highlightTimer=null,sessionId=null,totalLayers=1;
