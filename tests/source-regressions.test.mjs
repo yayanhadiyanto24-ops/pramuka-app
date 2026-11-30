@@ -235,9 +235,9 @@ test('Misi Sangga selalu memakai 40 tantangan yang setara dan memiliki peringkat
   assert.doesNotMatch(html, /data-count=/);
   assert.match(html, /eq\('id',session\.id\)\.eq\('status','active'\)/);
   const bankStart = html.indexOf('const bank=[');
-  const bankEnd = html.indexOf('\\n];', bankStart);
+  const bankEnd = html.indexOf('\n];', bankStart);
   assert.ok(bankStart >= 0 && bankEnd > bankStart);
-  const bankRows = html.slice(bankStart, bankEnd).split('\\n').filter(line => /^\\s*\\['/.test(line));
+  const bankRows = html.slice(bankStart, bankEnd).split('\n').filter(line => /^\s*\['/.test(line));
   assert.equal(bankRows.length, 40, 'bank harus berisi 8 tantangan × 5 pos');
   const migration = read('supabase/migrations/20261130153000_misi_sangga_equal_challenge_ranking.sql');
   assert.match(migration, /new\.tasks_per_post <> 8/);
