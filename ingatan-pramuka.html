@@ -133,7 +133,7 @@ async function finish(outcome){
 function chooseCard(id){
  if(!running||ended)return;const c=cards.find(x=>x.id===id);if(!c||c.matched||tray.includes(c)||c.open||Number(c.layer||0)!==currentLayer())return;
  c.open=true;c.revealed=false;c.hinted=false;
- const pair=tray.find(x=>x.symbol===c.symbol)||cards.find(x=>x!==c&&x.revealed&&!x.matched&&x.symbol===c.symbol);
+ const pair=tray.find(x=>x.symbol===c.symbol)||cards.find(x=>x!==c&&(x.revealed||x.hinted)&&!x.matched&&x.symbol===c.symbol);
  if(pair){c.matched=true;pair.matched=true;pair.revealed=false;tray=tray.filter(x=>x!==pair);cards.filter(x=>x.symbol===c.symbol).forEach(x=>{x.matched=true;x.revealed=false;});if(cards.every(x=>x.matched)){renderBoard();finish('win');return;}}
  else{tray.push(c);if(tray.length>=5){renderBoard();finish('loss');return;}}
  renderBoard();
