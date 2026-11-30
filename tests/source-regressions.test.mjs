@@ -365,7 +365,7 @@ test('Halaman monitoring memeriksa pustaka Supabase sebelum inisialisasi agar er
 
 test('Ingatan Pramuka memiliki permainan pasangan, tray lima kartu, dan bantuan berharga', () => {
   const html = read('ingatan-pramuka.html');
-  for (const text of ['Papan Ingatan','Tempat kartu sementara','0/5','Acak Kartu','Urungkan','Petunjuk Pasangan','Buka Kartu','ingatan_pramuka_init','ingatan_pramuka_purchase_help','ingatan_pramuka_finish_round']) {
+  for (const text of ['Papan Ingatan','Tempat kartu sementara','0/5','Acak Kartu','Urungkan','Petunjuk Pasangan','Buka Tumpukan','ingatan_pramuka_init','ingatan_pramuka_purchase_help','ingatan_pramuka_finish_round']) {
     assert.ok(html.includes(text), 'Fitur Ingatan Pramuka hilang: ' + text);
   }
   assert.match(html, /function candidateReward\(\)[\s\S]*?Math\.max\(0,100-/);
@@ -403,7 +403,7 @@ test('Ingatan Pramuka ditautkan dari Pusat Game dan masuk cache aplikasi', () =>
   const hub = read('pusat-game.html');
   const sw = read('sw.js');
   assert.match(hub, /href="ingatan-pramuka\.html">Mainkan Ingatan Pramuka/);
-  assert.match(sw, /ruang-tegak-shell-v52/);
+  assert.match(sw, /ruang-tegak-shell-v53/);
   assert.match(sw, /\.\/ingatan-pramuka\.html/);
 });
 
