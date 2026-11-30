@@ -143,7 +143,7 @@ test('Workflow Android mendukung keystore rilis melalui GitHub Secrets', () => {
 });
 
 test('Inline JavaScript pada halaman inti lolos pemeriksaan sintaks Node', () => {
-  const pages = ['index.html','belajar.html','admin-utama.html','admin-kwarran.html','sekretaris-kwarcab.html','login-confirm.html','sekretaris-daftar.html','sandi-teka-teki.html','monitoring-sandi-teka-teki.html','riwayat-tts-pramuka.html','pusat-game.html','monitoring-seluruh-game.html','misi-sangga.html','monitoring-misi-sangga.html'];
+  const pages = ['tantangan-pramuka.html','adu-cerdas.html','index.html','belajar.html','admin-utama.html','admin-kwarran.html','sekretaris-kwarcab.html','login-confirm.html','sekretaris-daftar.html','sandi-teka-teki.html','monitoring-sandi-teka-teki.html','riwayat-tts-pramuka.html','pusat-game.html','monitoring-seluruh-game.html','misi-sangga.html','monitoring-misi-sangga.html'];
   for (const page of pages) {
     const html = read(page);
     const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
@@ -237,7 +237,7 @@ test('Misi Sangga selalu memakai 40 tantangan yang setara dan memiliki peringkat
   const bankStart = html.indexOf('const bank=[');
   const bankEnd = html.indexOf('\n];', bankStart);
   assert.ok(bankStart >= 0 && bankEnd > bankStart);
-  const bankRows = html.slice(bankStart, bankEnd).split('\n').filter(line => /^\s*\['/.test(line));
+  const bankRows = html.slice(bankStart, bankEnd).split('\n').filter(line => /^\s*\["/.test(line));
   assert.equal(bankRows.length, 40, 'bank harus berisi 8 tantangan × 5 pos');
   const migration = read('supabase/migrations/20261130153000_misi_sangga_equal_challenge_ranking.sql');
   assert.match(migration, /new\.tasks_per_post <> 8/);
@@ -273,7 +273,7 @@ test('Menu monitoring TTS staf mengarah ke halaman monitoring khusus', () => {
 
 test('Monitoring Seluruh Game membuka halaman monitoring TTS khusus', () => {
   const html = read('monitoring-seluruh-game.html');
-  assert.match(html, /href="monitoring-sandi-teka-teki\.html"[^>]*><b>🔐 Monitoring TTS Pramuka/);
+  assert.match(html, /href="monitoring-sandi-teka-teki\.html"[^>]*><b><span class="inline-flex items-center gap-2"><svg[\s\S]*?Monitoring TTS Pramuka<\/span><\/b>/);
 });
 
 
