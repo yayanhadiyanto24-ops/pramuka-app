@@ -156,6 +156,24 @@ test('Inline JavaScript pada halaman inti lolos pemeriksaan sintaks Node', () =>
 });
 
 
+test('Bank soal aktif Tangga Prestasi memakai lima opsi unik dan indeks kunci yang valid', () => {
+  const html = read('tantangan-pramuka.html');
+  const start = html.indexOf('QUESTION_BANK.stages = {');
+  const end = html.indexOf('\n        };', start);
+  assert.ok(start >= 0 && end > start, 'bank tahap Penegak ditemukan');
+  const block = html.slice(start, end);
+  const pattern = /\\{\\s*["']?cat["']?\\s*:\\s*("[^"]*"|'[^']*')\\s*,\\s*["']?q["']?\\s*:\\s*("[^"]*"|'[^']*')\\s*,\\s*["']?options["']?\\s*:\\s*\\[([\\s\\S]*?)\\]\\s*,\\s*["']?answer["']?\\s*:\\s*(\\d+)/g;
+  const rows = [...block.matchAll(pattern)];
+  assert.equal(rows.length, 50, 'lima tahap masing-masing berisi sepuluh soal');
+  for (const row of rows) {
+    const options = JSON.parse('[' + row[3] + ']');
+    const answer = Number(row[4]);
+    assert.equal(options.length, 5);
+    assert.equal(new Set(options).size, 5);
+    assert.ok(answer >= 0 && answer < options.length);
+  }
+});
+
 test('TTS Pramuka menggantikan kuis pilihan ganda dengan lima level teka-teki silang', () => {
   const html = read('sandi-teka-teki.html');
   assert.match(html, /id="crossword" class="crossword"/);
