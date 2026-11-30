@@ -314,3 +314,19 @@ test('Misi Sangga menghindari RLS recursion pada sesi, anggota, dan tantangan', 
   assert.match(migration, /grant execute on function private\.is_misi_sangga_member\(uuid\) to authenticated/);
   assert.match(migration, /drop policy if exists "misi tasks member claim answer"/);
 });
+
+
+test('Monitoring yang diperbaiki memakai pola timeout agar tidak berhenti di Memuat', () => {
+  for (const path of ['monitoring-misi-sangga.html','monitoring-sandi-teka-teki.html','monitoring-seluruh-game.html']) {
+    const html = read(path);
+    assert.match(html, /withTimeout|timed\(/, path + ' harus membatasi waktu query');
+    assert.match(html, /catch\(e\)/, path + ' harus menampilkan kegagalan');
+  }
+});
+
+test('Monitoring Seluruh Game membaca hasil Misi Sangga versi lama dan baru', () => {
+  const html = read('monitoring-seluruh-game.html');
+  assert.match(html, /misi_sangga_results/);
+  assert.match(html, /misi_sangga_team_results/);
+  assert.match(html, /Riwayat Lama/);
+});
