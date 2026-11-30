@@ -330,3 +330,13 @@ test('Monitoring Seluruh Game membaca hasil Misi Sangga versi lama dan baru', ()
   assert.match(html, /misi_sangga_team_results/);
   assert.match(html, /Riwayat Lama/);
 });
+
+
+test('Halaman monitoring memeriksa pustaka Supabase sebelum inisialisasi agar error tidak meninggalkan spinner', () => {
+  for (const path of ['monitoring-misi-sangga.html','monitoring-sandi-teka-teki.html','monitoring-seluruh-game.html']) {
+    const html = read(path);
+    assert.match(html, /if\(!window\.supabase\?\.createClient\)throw new Error/);
+    assert.match(html, /sb=window\.supabase\.createClient/);
+    assert.doesNotMatch(html, /const sb=window\.supabase\.createClient/);
+  }
+});
