@@ -29,4 +29,5 @@ async function load(){
 }
 (async()=>{try{const {data:{session},error}=await sb.auth.getSession();if(error)throw error;if(!session?.user){deny('Silakan masuk melalui akun RUANG TEGAK.');return;}userId=session.user.id;const {data:u,error:e}=await sb.from('users').select('role,status_akun').eq('id_user',userId).maybeSingle();if(e||!u||u.status_akun!=='aktif'){deny('Akun aktif tidak ditemukan.');return;}if(!['peserta_didik','pembina','admin_utama'].includes(u.role)){deny('Halaman ini untuk peserta didik, Pembina, dan Admin Utama.');return;}role=u.role;$('scope').textContent=role==='admin_utama'?'Lingkup pemantauan Kwarcab':role==='pembina'?'Lingkup pangkalan binaan':'Riwayat sangga sendiri';$('loading').classList.add('hidden');$('content').classList.remove('hidden');await load();}catch(e){deny('Tidak dapat memuat riwayat: '+(e.message||String(e)));}})();
 $('refresh').addEventListener('click',()=>load().catch(e=>$('message').textContent='Gagal memuat: '+e.message));
-</script></body></html>
+</script><script src="./assets/ruang-tegak-share.js?v=1" defer></script>
+</body></html>
