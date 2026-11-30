@@ -11,7 +11,7 @@ header{background:linear-gradient(115deg,#21140d,#60402a 55%,#2b1b12);color:#fff
 .panel{background:#fff;border:1px solid #eadcc9;border-radius:18px;box-shadow:0 8px 24px #3b26190d}
 .btn{background:linear-gradient(115deg,#d99c00,#ffd400 48%,#e3ad00);color:#24190c;font-weight:900;border-radius:12px;padding:10px 14px}
 .btn:disabled{opacity:.45;cursor:not-allowed}.tile{min-height:76px;border-radius:14px;border:2px solid #c9a875;background:linear-gradient(145deg,#63452e,#2d1b11);color:#ffe28a;font-size:28px;font-weight:900;box-shadow:0 4px 0 #20140e;display:grid;place-items:center;position:relative}
-.tile.open{background:linear-gradient(145deg,#fff8df,#f2e2bd);color:#392719;border-color:#d2a83d}.tile.matched{visibility:hidden;pointer-events:none}.tile:disabled{opacity:.7}
+.tile.open,.tile.face-up{background:linear-gradient(145deg,#fff8df,#f2e2bd);color:#392719;border-color:#d2a83d}.tile.blocked{opacity:.78;filter:saturate(.78);box-shadow:0 3px 0 #8b6d46;transform:translateY(2px)}.tile.matched{visibility:hidden;pointer-events:none}.tile:disabled{opacity:.7}
 .tray-slot{min-height:66px;border:1px dashed #c8ae83;border-radius:12px;background:#fffaf0;display:grid;place-items:center;font-size:25px}
 .help{border:1px solid #e2d1b4;border-radius:12px;background:#fffaf0;padding:10px;text-align:left}
 .help:disabled{opacity:.45}.help strong{display:block;color:#432b13}.muted{color:#766a5b}
@@ -69,15 +69,15 @@ function renderHelp(){
 }
 function renderBoard(){
  $('board').style.gridTemplateColumns=cards.length>24?'repeat(6,minmax(0,1fr))':cards.length>16?'repeat(5,minmax(0,1fr))':'repeat(4,minmax(0,1fr))';
- $('board').innerHTML=cards.filter(c=>!c.matched&&!tray.includes(c)&&Number(c.layer||0)===currentLayer()).map(c=>'<button class="tile '+((c.open||c.hinted)?'open':'')+'" data-card="'+c.id+'" '+(!running||ended||c.open?'disabled':'')+' aria-label="'+((c.open||c.hinted)?c.symbol:'Kartu tertutup')+'">'+((c.open||c.hinted)?art(c.symbol):'✦')+'</button>').join('');
+ $('board').innerHTML=cards.filter(c=>!c.matched&&!tray.includes(c)).map(c=>{const active=Number(c.layer||0)===currentLayer();return '<button class="tile face-up '+(!active?'blocked':'')+'" data-card="'+c.id+'" '+(!running||ended||!active||c.open?'disabled':'')+' aria-label="'+esc(c.symbol)+' · '+(active?'dapat dipilih':'tertutup tumpukan')+'">'+art(c.symbol)+'</button>'}).join('');
  $('tray').innerHTML=Array.from({length:5},(_,i)=>{const c=tray[i];return '<div class="tray-slot">'+(c?art(c.symbol):'')+'</div>'}).join('');
- $('board-info').textContent='Lapisan '+(currentLayer()+1)+' dari '+totalLayers+'. Selesaikan pasangan pada lapisan ini untuk membuka lapisan berikutnya.';
+ $('board-info').textContent='Lapisan aktif '+(currentLayer()+1)+' dari '+totalLayers+'. Semua gambar terlihat; kartu lapisan bawah belum dapat dipilih sebelum tumpukan di atasnya diselesaikan.';
  renderStats();renderHelp();
 }
 async function newBoard(){
  $('start').disabled=true;$('retry').disabled=true;$('board-info').textContent='Menyiapkan papan permainan…';
  try{const {data,error}=await sb.rpc('ingatan_pramuka_start_round',{p_level:level});if(error)throw error;
- sessionId=data.session_id;totalLayers=Number(data.layer_count||1);cards=(data.board||[]).map(c=>({...c,layer:Number(c.layer||0),matched:false,open:false,revealed:false,hinted:false}));
+ sessionId=data.session_id;totalLayers=Number(data.layer_count||1);cards=(data.board||[]).map(c=>({...c,layer:Number(c.layer||0),matched:false,open:false,faceUp:true,revealed:false,hinted:false}));
  if(cards.length<8||cards.length%2!==0)throw new Error('Susunan kartu dari server tidak valid.');
  tray=[];used={};hintIds=[];running=true;ended=false;startedAt=Date.now();$('result').classList.add('hidden');$('start').classList.add('hidden');$('retry').classList.add('hidden');$('board-info').textContent=cards.length/2+' pasangan gambar. Selesaikan semua pasangan.';renderBoard();
  }catch(e){$('board-info').textContent='Tidak dapat memulai putaran: '+(e.message||'koneksi bermasalah');$('start').classList.remove('hidden');$('retry').classList.remove('hidden');}
