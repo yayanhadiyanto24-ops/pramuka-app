@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RUANG TEGAK · Misi Sangga</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2';s.onerror=function(){document.getElementById('denied-msg').textContent='Pustaka koneksi Supabase gagal dimuat dari dua sumber. Periksa koneksi internet, lalu muat ulang.';document.getElementById('loading').classList.add('hidden');document.getElementById('denied').classList.remove('hidden');};document.head.appendChild(s);"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2';s.onload=function(){window.dispatchEvent(new Event('supabase-ready'));};s.onerror=function(){document.getElementById('denied-msg').textContent='Pustaka koneksi Supabase gagal dimuat dari dua sumber. Periksa koneksi internet, lalu muat ulang.';document.getElementById('loading').classList.add('hidden');document.getElementById('denied').classList.remove('hidden');};document.head.appendChild(s);"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
 :root{--brown:#302014;--deep:#21140d;--gold:#ffd400;--red:#c62828}
@@ -52,7 +52,7 @@ header{background:linear-gradient(115deg,#21140d,#60402a 55%,#2b1b12);color:whit
 <script>
 const URL='https://bopxmtxfrlrnywwhywne.supabase.co',KEY='sb_publishable_cVuaKtOM6yrSsQr1MNmzFg_HUv8mxw0';
 const $=id=>document.getElementById(id);
-let sb=null;try{if(!window.supabase?.createClient)throw new Error('Pustaka Supabase belum tersedia. Periksa koneksi internet dan muat ulang halaman.');sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'sb-bopxmtxfrlrnywwhywne-auth-token'}});}catch(e){setTimeout(()=>deny('Gagal menyiapkan koneksi akun: '+(e.message||String(e))),0);}
+let sb=null;
 const waitFor=(promise,label,ms=12000)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' melewati batas waktu 12 detik. Periksa koneksi atau sesi login, lalu muat ulang.')),ms))]);
 const missions=[
 {category:'PERENCANAAN KEGIATAN',title:'Sangga mendapat tugas menyiapkan kegiatan ambalan. Waktu persiapan terbatas. Apa langkah pertama?',context:'Ada beberapa pekerjaan yang harus diselesaikan dan semua anggota ingin berkontribusi.',choices:[['Menyepakati tujuan, membagi peran sesuai kemampuan, lalu membuat urutan kerja bersama.',20,'Tim memiliki arah yang jelas dan setiap anggota mendapat tanggung jawab.'],['Ketua sangga membagi tugas sendiri agar cepat.',15,'Keputusan cepat membantu, tetapi akan lebih kuat jika anggota ikut menyepakati pembagian tugas.'],['Semua anggota mengerjakan bagian yang disukai tanpa koordinasi.',10,'Semangat anggota baik, tetapi koordinasi dan pembagian tanggung jawab belum jelas.'],['Menunggu pembina menentukan semua langkah.',5,'Arahan pembina penting, namun sangga juga perlu berlatih merencanakan secara mandiri.']]},
@@ -67,6 +67,7 @@ function deny(msg){$('denied-msg').textContent=msg;show('denied');}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function init(){
  try{
+  if(!sb){await waitFor(new Promise(resolve=>{if(window.supabase?.createClient){resolve();return;}window.addEventListener('supabase-ready',resolve,{once:true});}),'Memuat pustaka koneksi Supabase');if(!window.supabase?.createClient)throw new Error('Pustaka Supabase tidak tersedia.');sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'sb-bopxmtxfrlrnywwhywne-auth-token'}});}
   const {data:{session},error}=await waitFor(sb.auth.getSession(),'Pemeriksaan sesi akun');if(error)throw error;
   if(!session?.user){deny('Sesi akun tidak ditemukan. Silakan masuk melalui RUANG TEGAK, lalu buka kembali Misi Sangga.');return;}
   const {data:p,error:pe}=await waitFor(sb.from('profil_peserta_didik').select('id_user,nama_lengkap,id_pangkalan,id_sangga,sangga,status_keanggotaan,tingkatan').eq('id_user',session.user.id).maybeSingle(),'Pemeriksaan profil peserta dan sangga');if(pe)throw pe;
