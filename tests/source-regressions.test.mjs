@@ -303,3 +303,14 @@ test('Halaman monitoring Misi Sangga menampilkan sesi aktif dan hasil selesai', 
   assert.match(monitor, /overall-ranking/);
   assert.match(monitor, /post-rankings/);
 });
+
+
+test('Misi Sangga menghindari RLS recursion pada sesi, anggota, dan tantangan', () => {
+  const migration = read('supabase/migrations/20261130184500_misi_sangga_rls_recursion_fix.sql');
+  assert.match(migration, /private\.is_misi_sangga_member/);
+  assert.match(migration, /security definer/);
+  assert.match(migration, /auth\.uid\(\) is not null/);
+  assert.match(migration, /revoke all on function private\.is_misi_sangga_member\(uuid\) from public, anon, authenticated/);
+  assert.match(migration, /grant execute on function private\.is_misi_sangga_member\(uuid\) to authenticated/);
+  assert.match(migration, /drop policy if exists "misi tasks member claim answer"/);
+});
