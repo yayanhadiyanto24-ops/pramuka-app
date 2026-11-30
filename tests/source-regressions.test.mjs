@@ -191,7 +191,7 @@ test('TTS Pramuka menggantikan kuis pilihan ganda dengan lima level teka-teki si
 });
 
 test('TTS Pramuka memiliki penyimpanan hasil dan kebijakan RLS terpisah', () => {
-  const migration = read('supabase/migrations/20261130190000_create_tts_pramuka_results.sql');
+  const migration = read('supabase/migrations/20261130103851_create_tts_pramuka_results.sql');
   assert.match(migration, /create table if not exists public\.tts_pramuka_results/);
   assert.match(migration, /enable row level security/);
   assert.match(migration, /private\.can_review_student/);
