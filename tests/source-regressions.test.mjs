@@ -382,6 +382,11 @@ test('Ingatan Pramuka memiliki permainan pasangan, tray lima kartu, dan bantuan 
   assert.match(html, /Bank Koin berkurang/);
   assert.match(html, /face-up/);
   assert.match(html, /Semua gambar terlihat/);
+  assert.ok(html.includes('id="next-level"'), 'Tombol Level Berikutnya harus tersedia');
+  assert.match(html, /cards\.map\(c=>\{/);
+  assert.match(html, /tile placeholder/);
+  assert.match(html, /newBoard\(playedLevel\)/);
+  assert.match(html, /newBoard\(Math\.max\(unlockedLevel,playedLevel\+1\)\)/);
   assert.doesNotMatch(html, /Kartu tertutup/);
 });
 
@@ -403,7 +408,7 @@ test('Ingatan Pramuka ditautkan dari Pusat Game dan masuk cache aplikasi', () =>
   const hub = read('pusat-game.html');
   const sw = read('sw.js');
   assert.match(hub, /href="ingatan-pramuka\.html">Mainkan Ingatan Pramuka/);
-  assert.match(sw, /ruang-tegak-shell-v53/);
+  assert.match(sw, /ruang-tegak-shell-v54/);
   assert.match(sw, /\.\/ingatan-pramuka\.html/);
 });
 
