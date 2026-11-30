@@ -372,7 +372,9 @@ test('Ingatan Pramuka memiliki permainan pasangan, tray lima kartu, dan bantuan 
   assert.match(html, /if\(remaining<p\)/);
   assert.match(html, /finish\('loss'\)/);
   assert.match(html, /cards\.every\(x=>x\.matched\)/);
-  assert.match(html, /sb\.rpc\('ingatan_pramuka_finish_round'/);
+  assert.match(html, /sb\.rpc\('ingatan_pramuka_finish_round_v2'/);
+  assert.match(html, /sb\.rpc\('ingatan_pramuka_start_round'/);
+  assert.match(html, /p_session_id:sessionId/);
   assert.match(html, /Bank Koin berkurang/);
 });
 
