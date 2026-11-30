@@ -54,11 +54,11 @@ const HELP=[
  {code:'hint',name:'Petunjuk Pasangan',price:50,icon:'💡',desc:'Tandai sepasang kartu yang sama'},
  {code:'reveal',name:'Buka Kartu',price:70,icon:'👁️',desc:'Buka satu kartu tertutup'}
 ];
-const SYMBOLS=['⚜️','🏕️','🧭','🏅','🎒','🔥','⛺','🪢','📯','🗺️','🥾','🌲','⭐','🏵️','🧢','🪶','🧵','📜'];
-let user=null,level=1,coins=0,inventory={},cards=[],tray=[],used={},running=false,ended=false,startedAt=0,hintIds=[],highlightTimer=null;
+const SYMBOL_ART={TUNAS:'🌱',LILIT:'🪢',KOMPAS:'🧭',TANDA:'🏅',TONGKAT:'🥾',KEMAH:'⛺',PETA:'🗺️',APIUNGGUN:'🔥',PELOPOR:'⭐',SANGGA:'⚜️',AMBALAN:'🏕️',BANTARA:'🎖️',LAKSANA:'🏵️',GARUDA:'🦅',PIONERING:'🪵',MORSE:'📯',SEMAPHORE:'🚩',P3K:'🩹'};
+function art(symbol){return SYMBOL_ART[symbol]||'⚜️'}
+let user=null,level=1,coins=0,inventory={},cards=[],tray=[],used={},running=false,ended=false,startedAt=0,hintIds=[],highlightTimer=null,sessionId=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function price(code){return HELP.find(h=>h.code===code)?.price||0}
-function pairCount(){return Math.min(12,4+Math.floor((level-1)/2))}
 function shuffleArray(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function candidateReward(){return Math.max(0,100-Object.entries(used).reduce((n,[c,q])=>n+price(c)*q,0))}
 function renderStats(){$('coins').textContent=coins.toLocaleString('id-ID');$('level').textContent=level;$('reward').textContent=candidateReward();$('tray-count').textContent=tray.length+'/5';$('pairs-left').textContent=cards.filter(c=>!c.matched).length/2+' pasangan'}
@@ -67,16 +67,20 @@ function renderHelp(){
  $('shop-items').innerHTML=HELP.map(h=>'<button class="help" data-buy="'+h.code+'" '+(coins<h.price?'disabled':'')+'><span class="text-xl">'+h.icon+'</span><strong>'+h.name+'</strong><span class="text-xs muted">Harga '+h.price+' koin</span></button>').join('');
 }
 function renderBoard(){
- const active=cards.filter(c=>!c.matched);
- $('board').innerHTML=cards.filter(c=>!c.matched&&!tray.includes(c)).map(c=>'<button class="tile '+(c.open?'open':'')+'" data-card="'+c.id+'" '+(!running||ended||(c.open&&!c.revealed)?'disabled':'')+' aria-label="'+(c.open?c.symbol:'Kartu tertutup')+'">'+(c.open?c.symbol:'✦')+'</button>').join('');
- $('tray').innerHTML=Array.from({length:5},(_,i)=>{const c=tray[i];return '<div class="tray-slot">'+(c?c.symbol:'')+'</div>'}).join('');
+ $('board').style.gridTemplateColumns=cards.length>24?'repeat(6,minmax(0,1fr))':cards.length>16?'repeat(5,minmax(0,1fr))':'repeat(4,minmax(0,1fr))';
+ $('board').innerHTML=cards.filter(c=>!c.matched&&!tray.includes(c)).map(c=>'<button class="tile '+((c.open||c.hinted)?'open':'')+'" data-card="'+c.id+'" '+(!running||ended||(c.open&&!c.revealed&&!c.hinted)?'disabled':'')+' aria-label="'+((c.open||c.hinted)?c.symbol:'Kartu tertutup')+'">'+((c.open||c.hinted)?art(c.symbol):'✦')+'</button>').join('');
+ $('tray').innerHTML=Array.from({length:5},(_,i)=>{const c=tray[i];return '<div class="tray-slot">'+(c?art(c.symbol):'')+'</div>'}).join('');
  $('board-info').textContent='Pilih kartu untuk mencari pasangan. Kartu yang sama akan hilang.';
  renderStats();renderHelp();
 }
-function newBoard(){
- const count=pairCount(),symbols=shuffleArray([...SYMBOLS]).slice(0,count);
- cards=shuffleArray(symbols.flatMap((symbol,i)=>[{id:'c'+i+'a',symbol,matched:false,open:false},{id:'c'+i+'b',symbol,matched:false,open:false}]));
- tray=[];used={};hintIds=[];running=true;ended=false;startedAt=Date.now();$('result').classList.add('hidden');$('start').classList.add('hidden');$('retry').classList.add('hidden');renderBoard();
+async function newBoard(){
+ $('start').disabled=true;$('retry').disabled=true;$('board-info').textContent='Menyiapkan papan permainan…';
+ try{const {data,error}=await sb.rpc('ingatan_pramuka_start_round',{p_level:level});if(error)throw error;
+ sessionId=data.session_id;cards=(data.board||[]).map(c=>({...c,matched:false,open:false,revealed:false,hinted:false}));
+ if(cards.length<8||cards.length%2!==0)throw new Error('Susunan kartu dari server tidak valid.');
+ tray=[];used={};hintIds=[];running=true;ended=false;startedAt=Date.now();$('result').classList.add('hidden');$('start').classList.add('hidden');$('retry').classList.add('hidden');$('board-info').textContent=cards.length/2+' pasangan gambar. Selesaikan semua pasangan.';renderBoard();
+ }catch(e){$('board-info').textContent='Tidak dapat memulai putaran: '+(e.message||'koneksi bermasalah');$('start').classList.remove('hidden');$('retry').classList.remove('hidden');}
+ finally{$('start').disabled=false;$('retry').disabled=false;}
 }
 function markUsed(code){used[code]=(used[code]||0)+1;renderStats();renderHelp()}
 function applyHelp(code){
@@ -88,8 +92,8 @@ function applyHelp(code){
  if(code==='shuffle'){cards=shuffleArray(cards);}
  if(code==='undo'){const last=tray.pop();if(last){const target=cards.find(c=>c.id===last.id);if(target){target.open=false;}}else{$('help-note').textContent='Belum ada kartu di tempat sementara untuk diurungkan.';used[code]--;inventory[code]++;}}
  if(code==='hint'){
-  const available=cards.filter(c=>!c.matched&&!c.open);const pair=available.find((c,i)=>available.slice(i+1).some(x=>x.symbol===c.symbol));
-  if(pair){const other=available.find(x=>x.id!==pair.id&&x.symbol===pair.symbol);hintIds=[pair.id,other.id];renderBoard();hintIds.forEach(id=>{const el=document.querySelector('[data-card="'+id+'"]');if(el)el.style.outline='4px solid #16a34a'});clearTimeout(highlightTimer);highlightTimer=setTimeout(()=>{hintIds=[];renderBoard()},1800);}
+  const available=cards.filter(c=>!c.matched&&!c.open&&!tray.includes(c));const pair=available.find((c,i)=>available.slice(i+1).some(x=>x.symbol===c.symbol));
+  if(pair){const other=available.find(x=>x.id!==pair.id&&x.symbol===pair.symbol);hintIds=[pair.id,other.id];hintIds.forEach(id=>{const card=cards.find(x=>x.id===id);if(card)card.hinted=true;});renderBoard();hintIds.forEach(id=>{const el=document.querySelector('[data-card="'+id+'"]');if(el)el.style.outline='4px solid #16a34a'});clearTimeout(highlightTimer);highlightTimer=setTimeout(()=>{hintIds.forEach(id=>{const card=cards.find(x=>x.id===id);if(card)card.hinted=false;});hintIds=[];renderBoard()},1800);}
  }
  if(code==='reveal'){const c=cards.find(x=>!x.matched&&!x.open&&!tray.includes(x));if(c){c.open=true;c.revealed=true;}else{used[code]--;inventory[code]++;$('help-note').textContent='Tidak ada kartu tertutup yang bisa dibuka.';}}
  renderBoard();
@@ -98,7 +102,7 @@ async function finish(outcome){
  if(ended)return;ended=true;running=false;
  const helps=Object.entries(used).filter(([,quantity])=>quantity>0).map(([code,quantity])=>({code,quantity}));
  try{
-  const {data,error}=await sb.rpc('ingatan_pramuka_finish_round',{p_level:level,p_outcome:outcome,p_helps_used:helps,p_duration_seconds:Math.floor((Date.now()-startedAt)/1000)});
+  const {data,error}=await sb.rpc('ingatan_pramuka_finish_round_v2',{p_session_id:sessionId,p_outcome:outcome,p_helps_used:helps,p_matched_card_ids:cards.filter(c=>c.matched).map(c=>c.id),p_duration_seconds:Math.floor((Date.now()-startedAt)/1000)});
   if(error)throw error;
   coins=data.coins;level=data.highest_level;inventory=await loadInventory();
   $('result').classList.remove('hidden');
@@ -108,7 +112,7 @@ async function finish(outcome){
 }
 function chooseCard(id){
  if(!running||ended)return;const c=cards.find(x=>x.id===id);if(!c||c.matched||tray.includes(c)||(c.open&&!c.revealed))return;
- c.open=true;c.revealed=false;
+ c.open=true;c.revealed=false;c.hinted=false;
  const pair=tray.find(x=>x.symbol===c.symbol)||cards.find(x=>x!==c&&x.revealed&&!x.matched&&x.symbol===c.symbol);
  if(pair){c.matched=true;pair.matched=true;pair.revealed=false;tray=tray.filter(x=>x!==pair);cards.filter(x=>x.symbol===c.symbol).forEach(x=>{x.matched=true;x.revealed=false;});if(cards.every(x=>x.matched)){renderBoard();finish('win');return;}}
  else{tray.push(c);if(tray.length>=5){renderBoard();finish('loss');return;}}
