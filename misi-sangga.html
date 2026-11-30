@@ -174,7 +174,7 @@ async function refreshData(){
  $('exp-team').textContent=teamName;$('exp-members').textContent=members.length+' / 8 anggota bergabung · '+members.map(m=>m.display_name).join(', ');
  const done=tasks.filter(t=>t.status==='completed').length,total=tasks.length,score=tasks.reduce((n,t)=>n+(t.status==='completed'?Number(t.points||0):0),0);
  $('overall-count').textContent=done+'/'+total;$('overall-bar').style.width=(total?done/total*100:0)+'%';$('score-summary').textContent=score+' poin · '+done+' tantangan selesai';$('sync-state').textContent='✓ Sinkronisasi diperbarui '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
- renderMap();renderPost();$('finish').disabled=session.created_by!==user.id;$('finish').textContent=session.created_by===user.id?'Akhiri Ekspedisi':'Menunggu ketua ekspedisi';
+ renderMap();renderPost();$('finish').disabled=false;$('finish').textContent='Akhiri Ekspedisi';
  if(session.status==='completed'){renderCompleted();return;}
  if(activeTaskId){const t=tasks.find(x=>x.id===activeTaskId);if(t)renderActiveTask(t);else{$('active-task').classList.add('hidden');activeTaskId=null;}}
  if(session.status==='completed')renderCompleted();
@@ -206,7 +206,7 @@ function openTask(id){activeTaskId=id;const t=tasks.find(x=>x.id===id);if(t)rend
 function renderActiveTask(t){
  $('active-task').classList.remove('hidden');$('task-title').textContent='Tantangan '+t.task_no+' · '+t.category;$('task-owner').textContent=t.status==='completed'?'Selesai':'Ditangani olehmu';$('task-visual').textContent=t.visual;$('task-prompt').textContent=t.prompt;
  const opts=Array.isArray(t.options)?t.options:[];
- $('task-options').innerHTML=opts.map((o,i)=>'<button class="option '+(t.status==='completed'?(o===t.answer_key?'correct':o===t.answer?'wrong':''):'')+'" data-answer="'+i+'" '+(t.status==='completed'?'disabled':'')+'>'+String.fromCharCode(65+i)+'. '+esc(o)+'</button>').join('');
+ $('task-options').innerHTML=opts.map((o,i)=>'<button class="option '+(t.status==='completed'?(t.points>=10&&o===t.answer?'correct':t.points<10&&o===t.answer?'wrong':''):'')+'" data-answer="'+i+'" '+(t.status==='completed'?'disabled':'')+'>'+String.fromCharCode(65+i)+'. '+esc(o)+'</button>').join('');
  $('task-feedback').classList.toggle('hidden',t.status!=='completed');
  if(t.status==='completed'){$('task-feedback').className='rounded-xl p-3 text-sm mt-3 '+(t.answer===t.answer_key?'bg-emerald-50 text-emerald-900':'bg-amber-50 text-amber-900');$('task-feedback').textContent=(t.points>=10?'Tepat! ':'Belum tepat. ')+t.explanation+' · '+t.points+' poin';}
  else{$('task-feedback').classList.add('hidden');}
@@ -221,7 +221,6 @@ async function submitAnswer(t,index){
 async function finishExpedition(){
  const done=tasks.filter(t=>t.status==='completed').length,total=tasks.length;
  if(done<total&&!confirm('Masih ada '+(total-done)+' tantangan yang belum selesai. Akhiri ekspedisi sekarang?'))return;
- if(session.created_by!==user.id){alert('Hanya pembuat ekspedisi yang dapat mengakhiri perjalanan. Hubungi anggota yang memulai misi.');return;}
  const score=total?Math.round(tasks.reduce((n,t)=>n+(t.status==='completed'?Number(t.points||0):0),0)/(total*10)*100):0;
  const summary={posts:posts.map((p,i)=>({post:i+1,name:p.name,completed:tasks.filter(t=>t.post_no===i+1&&t.status==='completed').length,total:tasks.filter(t=>t.post_no===i+1).length})),members:members.map(m=>m.display_name)};
  const {error:re}=await sb.from('misi_sangga_team_results').insert({session_id:session.id,id_pangkalan:profile.id_pangkalan,id_sangga:profile.id_sangga,sangga_name:teamName,score,tasks_completed:done,tasks_total:total,member_count:members.length,summary});
