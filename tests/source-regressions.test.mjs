@@ -380,6 +380,9 @@ test('Ingatan Pramuka memiliki permainan pasangan, tray lima kartu, dan bantuan 
   assert.match(html, /sb\.rpc\('ingatan_pramuka_use_help'/);
   assert.match(html, /\$\('board'\)\.addEventListener\('click'/);
   assert.match(html, /Bank Koin berkurang/);
+  assert.match(html, /face-up/);
+  assert.match(html, /Semua gambar terlihat/);
+  assert.doesNotMatch(html, /Kartu tertutup/);
 });
 
 test('Bank Koin Ingatan Pramuka terpisah dan transaksi bantuan divalidasi secara atomik di database', () => {
@@ -400,7 +403,7 @@ test('Ingatan Pramuka ditautkan dari Pusat Game dan masuk cache aplikasi', () =>
   const hub = read('pusat-game.html');
   const sw = read('sw.js');
   assert.match(hub, /href="ingatan-pramuka\.html">Mainkan Ingatan Pramuka/);
-  assert.match(sw, /ruang-tegak-shell-v51/);
+  assert.match(sw, /ruang-tegak-shell-v52/);
   assert.match(sw, /\.\/ingatan-pramuka\.html/);
 });
 
