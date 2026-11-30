@@ -78,8 +78,10 @@ const GRADE_SHAPE={Purwa:'<circle cx="50" cy="50" r="43"/>',Madya:'<rect x="7" y
 function pairKey(c){return String(c.symbol)+'|'+String(c.grade||'Purwa')}
 function art(symbol,grade='Purwa'){
  const m=TKK_META[symbol]||{name:'KECAKAPAN PRAMUKA',color:'#159447',icon:'<path d="M50 18 80 78H20z" fill="#f4d04f" stroke="#241b13" stroke-width="5"/>'};
- const shape=GRADE_SHAPE[grade]||GRADE_SHAPE.Purwa;
- return '<span class="tkk-art"><svg viewBox="0 0 100 100" role="img" aria-label="'+m.name+' '+grade+'"><defs><clipPath id="clip-'+symbol+'-'+grade+'">'+shape+'</clipPath></defs><g>'+shape.replace(/<[^>]+>/,'<path d="M50 5 94 38 77 93 23 93 6 38z"').replace(/\/>/,'/>')+'</g><g clip-path="url(#clip-'+symbol+'-'+grade+')"><rect width="100" height="100" fill="'+m.color+'"/>'+m.icon+'</g><path d="'+(grade==='Purwa'?'M50 7a43 43 0 1 0 0 86a43 43 0 1 0 0-86':grade==='Madya'?'M7 7h86v86H7z':'M50 5 94 38 77 93 23 93 6 38z')+'" fill="none" stroke="'+(grade==='Purwa'?'#c62828':grade==='Madya'?'#f8f8f8':'#d6a600')+'" stroke-width="5"/></svg></span><span class="tkk-name">'+m.name+'</span><span class="tkk-grade">'+grade.toUpperCase()+'</span>';
+ const clip=GRADE_SHAPE[grade]||GRADE_SHAPE.Purwa;
+ const outline=grade==='Purwa'?'M50 7a43 43 0 1 0 0 86a43 43 0 1 0 0-86':grade==='Madya'?'M7 7h86v86H7z':'M50 5 94 38 77 93 23 93 6 38z';
+ const border=grade==='Purwa'?'#c62828':grade==='Madya'?'#f8f8f8':'#d6a600';
+ return '<span class="tkk-art"><svg viewBox="0 0 100 100" role="img" aria-label="'+m.name+' '+grade+'"><defs><clipPath id="clip-'+symbol+'-'+grade+'">'+clip+'</clipPath></defs><g clip-path="url(#clip-'+symbol+'-'+grade+')"><rect width="100" height="100" fill="'+m.color+'"/>'+m.icon+'</g><path d="'+outline+'" fill="none" stroke="'+border+'" stroke-width="5"/></svg></span><span class="tkk-name">'+m.name+'</span><span class="tkk-grade">'+grade.toUpperCase()+'</span>';
 }
 let user=null,level=1,playedLevel=1,unlockedLevel=1,coins=0,inventory={},cards=[],tray=[],used={},running=false,ended=false,startedAt=0,hintIds=[],highlightTimer=null,sessionId=null,totalLayers=1;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -110,7 +112,7 @@ function renderBoard(){
   const active=isCardAccessible(c),gone=c.matched||tray.includes(c);
   if(gone)return '';
   const x=Math.max(0,Math.min(77,Number(c.x||0))),y=Math.max(0,Math.min(75,Number(c.y||0)));
-  return '<button class="tile face-up '+(!active?'blocked':'')+(c.hinted?' hinted':'')+'" data-card="'+c.id+'" style="left:'+x+'%;top:'+y+'%;z-index:'+Math.max(1,Number(c.z||1))+'" '+(!running||ended||!active||c.open?'disabled':'')+' aria-label="'+esc(c.symbol)+' · '+(active?'dapat dipilih':'tertutup kartu lain')+'" aria-label="'+esc(TKK_META[c.symbol]?.name||c.symbol)+' · '+c.grade+'">'+art(c.symbol,c.grade)+'</button>';
+  return '<button class="tile face-up '+(!active?'blocked':'')+(c.hinted?' hinted':'')+'" data-card="'+c.id+'" style="left:'+x+'%;top:'+y+'%;z-index:'+Math.max(1,Number(c.z||1))+'" '+(!running||ended||!active||c.open?'disabled':'')+' aria-label="'+esc(TKK_META[c.symbol]?.name||c.symbol)+' · '+c.grade+'">'+art(c.symbol,c.grade)+'</button>';
  }).join('');
  $('tray').innerHTML=Array.from({length:5},(_,i)=>{const c=tray[i];return '<div class="tray-slot">'+(c?art(c.symbol,c.grade):'')+'</div>'}).join('');
  $('board-info').textContent=cards.length/2+' pasangan · '+totalLayers+' tingkat tumpukan. Kartu yang bebas dari tumpang-tindih dapat langsung dipilih.';
@@ -178,7 +180,7 @@ async function finish(outcome){
 function chooseCard(id){
  if(!running||ended)return;const c=cards.find(x=>x.id===id);if(!c||c.matched||tray.includes(c)||c.open||!isCardAccessible(c))return;
  c.open=true;c.revealed=false;c.hinted=false;
- const pair=tray.find(x=>x.symbol===c.symbol)||cards.find(x=>x!==c&&(x.revealed||x.hinted)&&!x.matched&&x.symbol===c.symbol);
+ const pair=tray.find(x=>pairKey(x)===pairKey(c))||cards.find(x=>x!==c&&(x.revealed||x.hinted)&&!x.matched&&pairKey(x)===pairKey(c));
  if(pair){c.matched=true;pair.matched=true;pair.revealed=false;tray=tray.filter(x=>x!==pair);cards.filter(x=>pairKey(x)===pairKey(c)).forEach(x=>{x.matched=true;x.revealed=false;});if(cards.every(x=>x.matched)){renderBoard();finish('win');return;}}
  else{tray.push(c);if(tray.length>=5){renderBoard();finish('loss');return;}}
  renderBoard();
