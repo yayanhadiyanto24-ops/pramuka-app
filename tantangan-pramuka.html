@@ -2012,7 +2012,7 @@
             audio.playSelect();
 
             // Sorot pilihan yang sedang dipilih
-            for (let i = 0; i < 4; i++) {
+            for (let i = 0; i < 5; i++) {
                 const btn = document.getElementById(`opt-btn-${i}`);
                 btn.classList.remove('border-amber-300', 'bg-amber-800/60');
                 if (i === index) {
@@ -2030,7 +2030,7 @@
         function cancelSelection() {
             if (state.isAnswerLocked) return;
             state.selectedOptionIndex = null;
-            for (let i = 0; i < 4; i++) {
+            for (let i = 0; i < 5; i++) {
                 document.getElementById(`opt-btn-${i}`).classList.remove('border-amber-300', 'bg-amber-800/60');
             }
             document.getElementById('lock-confirm-bar').classList.add('hidden');
@@ -2048,7 +2048,7 @@
             document.getElementById('btn-walk-away').disabled = true;
 
             // Nonaktifkan semua tombol dan beri efek terkunci (Oranye) pada pilihan pemain
-            for (let i = 0; i < 4; i++) {
+            for (let i = 0; i < 5; i++) {
                 document.getElementById(`opt-btn-${i}`).disabled = true;
             }
             const chosenBtn = document.getElementById(`opt-btn-${state.selectedOptionIndex}`);
@@ -2105,7 +2105,7 @@
             audio.playWrong();
 
             const qData = state.sessionQuestions[state.currentLevelIndex];
-            for (let i = 0; i < 4; i++) {
+            for (let i = 0; i < 5; i++) {
                 document.getElementById(`opt-btn-${i}`).disabled = true;
             }
             document.getElementById(`opt-btn-${qData.answer}`).classList.add('state-correct');
@@ -2161,7 +2161,7 @@
             btn.classList.add('opacity-35', 'pointer-events-none', 'line-through');
 
             const qData = state.sessionQuestions[state.currentLevelIndex];
-            const letters = ['A', 'B', 'C', 'D'];
+            const letters = ['A', 'B', 'C', 'D', 'E'];
             const level = state.currentLevelIndex + 1;
 
             // Tingkat keyakinan Kakak Pembina menyesuaikan tingkat kesulitan soal
@@ -2227,11 +2227,11 @@
                 }
             });
 
-            const letters = ['A', 'B', 'C', 'D'];
+            const letters = ['A', 'B', 'C', 'D', 'E'];
             const chartEl = document.getElementById('troop-chart');
             chartEl.innerHTML = '';
 
-            for (let i = 0; i < 4; i++) {
+            for (let i = 0; i < qData.options.length; i++) {
                 const isElim = state.eliminatedIndices.includes(i);
                 const pct = percentages[i];
                 const barRow = document.createElement('div');
