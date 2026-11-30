@@ -13,6 +13,7 @@ async function load(){
  ['adu','adu_cerdas_results','student_user_id,id_pangkalan,mode,group_name,correct_count,score,accuracy_percent,completed_at'],
  ['sangga','adu_cerdas_match_results','team_name,id_pangkalan,score,correct_count,participant_count,completed_at'],
  ['misi','misi_sangga_team_results','sangga_name,id_pangkalan,id_sangga,score,tasks_completed,tasks_total,member_count,completed_at'],
+ ['misi-legacy','misi_sangga_results','student_user_id,id_pangkalan,id_sangga,sangga_name,missions_total,score,duration_seconds,completed_at'],
  ['tts','tts_pramuka_results','student_user_id,id_pangkalan,level_name,level_order,score,correct_words,total_words,duration_seconds,completed_at']
  ];
  const results=await Promise.all(specs.map(async([id,table,fields])=>{try{return{id,table,rows:await readTable(table,fields)}}catch(error){return{id,table,rows:[],error:error.message||String(error)}}}));
@@ -23,14 +24,15 @@ async function load(){
  const allStudentIds=[...new Set(results.flatMap(x=>x.rows.map(r=>r.student_user_id).filter(Boolean)))];
  const baseIds=[...new Set([...results.flatMap(x=>x.rows.map(r=>r.id_pangkalan).filter(Boolean)),...active.map(r=>r.id_pangkalan).filter(Boolean)])];
  let profiles=[],bases=[];
- if(allStudentIds.length){const p=await sb.from('profil_peserta_didik').select('id_user,nama_lengkap').in('id_user',allStudentIds);if(!p.error)profiles=p.data||[];}
- if(baseIds.length){const p=await sb.from('pangkalan').select('id_pangkalan,nama_pangkalan').in('id_pangkalan',baseIds);if(!p.error)bases=p.data||[];}
+ if(allStudentIds.length){const p=await timed(sb.from('profil_peserta_didik').select('id_user,nama_lengkap').in('id_user',allStudentIds),12000,'Membaca profil peserta');if(!p.error)profiles=p.data||[];}
+ if(baseIds.length){const p=await timed(sb.from('pangkalan').select('id_pangkalan,nama_pangkalan').in('id_pangkalan',baseIds),12000,'Membaca pangkalan');if(!p.error)bases=p.data||[];}
  const pm=new Map(profiles.map(p=>[p.id_user,p.nama_lengkap])),bm=new Map(bases.map(p=>[String(p.id_pangkalan),p.nama_pangkalan]));
  const activities=[],push=(rows,type,make)=>rows.forEach(r=>activities.push({type,time:r.completed_at||r.created_at||null,html:make(r)}));
  push(byId.tangga.rows,'Tangga Prestasi',r=>'<b>'+esc(pm.get(r.student_user_id)||'Peserta didik')+'</b> · '+Number(r.correct_count||0)+' benar · '+Number(r.accuracy_percent||0)+'% · '+esc(r.highest_level||'—')+' <span class="text-slate-500">('+esc(bm.get(String(r.id_pangkalan))||'Pangkalan')+')</span>');
  push(byId.adu.rows,'Adu Cerdas Individu',r=>'<b>'+esc(pm.get(r.student_user_id)||'Peserta didik')+'</b> · '+Number(r.correct_count||0)+' benar · nilai '+Number(r.score||0)+' · '+esc(r.mode||'individu')+' <span class="text-slate-500">('+esc(bm.get(String(r.id_pangkalan))||'Pangkalan')+')</span>');
  push(byId.sangga.rows,'Adu Cerdas Antarsangga',r=>'<b>'+esc(r.team_name||'Sangga')+'</b> · '+Number(r.correct_count||0)+' benar · nilai '+Number(r.score||0)+' · '+Number(r.participant_count||0)+' anggota');
- push(byId.misi.rows,'Misi Sangga',r=>'<b>'+esc(r.sangga_name||'Sangga')+'</b> · '+Number(r.tasks_completed||0)+'/'+Number(r.tasks_total||40)+' tantangan · nilai '+Number(r.score||0)+'/100 · '+Number(r.member_count||0)+' anggota');
+ push(byId.misi.rows,'Misi Sangga · Ekspedisi Tim',r=>'<b>'+esc(r.sangga_name||'Sangga')+'</b> · '+Number(r.tasks_completed||0)+'/'+Number(r.tasks_total||40)+' tantangan · nilai '+Number(r.score||0)+'/100 · '+Number(r.member_count||0)+' anggota');
+ push(byId['misi-legacy'].rows,'Misi Sangga · Riwayat Lama',r=>'<b>'+esc(pm.get(r.student_user_id)||r.sangga_name||'Peserta didik')+'</b> · '+Number(r.missions_total||5)+' pos · nilai '+Number(r.score||0)+'/100 · '+Number(r.duration_seconds||0)+' detik');
  push(byId.tts.rows,'TTS Pramuka',r=>'<b>'+esc(pm.get(r.student_user_id)||'Peserta didik')+'</b> · '+esc(r.level_name||'Level')+' · nilai '+Number(r.score||0)+' · '+Number(r.correct_words||0)+'/'+Number(r.total_words||0)+' kata <span class="text-slate-500">('+esc(bm.get(String(r.id_pangkalan))||'Pangkalan')+')</span>');
  active.forEach(r=>activities.push({type:'Misi Sangga · Sedang Berlangsung',time:r.created_at,html:'<b>'+esc(r.sangga_name||'Sangga')+'</b> · ekspedisi aktif <span class="text-slate-500">('+esc(bm.get(String(r.id_pangkalan))||'Pangkalan')+')</span>'}));
  activities.sort((a,b)=>new Date(b.time||0)-new Date(a.time||0));
