@@ -127,7 +127,7 @@ async function newBoard(targetLevel=unlockedLevel){
  sessionId=data.session_id;totalLayers=Number(data.layer_count||1);const gradeBySymbol=new Map();(data.board||[]).forEach(c=>{if(!gradeBySymbol.has(c.symbol)){const grades=['Purwa','Madya','Utama'];gradeBySymbol.set(c.symbol,grades[Math.floor(Math.random()*grades.length)]);}});cards=(data.board||[]).map(c=>({...c,grade:gradeBySymbol.get(c.symbol),layer:Number(c.layer||0),x:Number(c.x||0),y:Number(c.y||0),z:Number(c.z||0),matched:false,open:false,faceUp:true,faceDown:false,revealed:false,hinted:false}));
  if(cards.length<8||cards.length%2!==0)throw new Error('Susunan kartu dari server tidak valid.');
  const maxFaceDown=Math.max(1,Math.floor(cards.length/2));
- const faceDownCount=Math.min(maxFaceDown,1+Math.floor((level-1)/2));
+ const faceDownCount=Math.min(maxFaceDown,level);
  shuffleArray([...cards]).slice(0,faceDownCount).forEach(c=>{c.faceDown=true;});
  tray=[];used={};hintIds=[];pendingRevealId=null;running=true;ended=false;startedAt=Date.now();$('result').classList.add('hidden');$('start').classList.add('hidden');$('retry').classList.add('hidden');$('next-level').classList.add('hidden');$('board-info').textContent=cards.length/2+' pasangan TKK. Cocokkan gambar beserta tingkatnya.';renderBoard();
  }catch(e){$('board-info').textContent='Tidak dapat memulai putaran: '+(e.message||'koneksi bermasalah');$('start').classList.remove('hidden');$('retry').classList.remove('hidden');}
