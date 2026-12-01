@@ -381,13 +381,15 @@ test('Ingatan Pramuka memiliki permainan pasangan, tray lima kartu, dan bantuan 
   assert.match(html, /\$\('board'\)\.addEventListener\('click'/);
   assert.match(html, /Bank Koin berkurang/);
   assert.match(html, /face-up/);
-  assert.match(html, /Semua gambar terlihat/);
+  assert.match(html, /faceDownCount=Math\.min\(maxFaceDown,level\)/);
+  assert.match(html, /Kartu tertutup/);
+  assert.match(html, /pendingRevealId/);
   assert.ok(html.includes('id="next-level"'), 'Tombol Level Berikutnya harus tersedia');
   assert.match(html, /cards\.map\(c=>\{/);
   assert.match(html, /tile placeholder/);
   assert.match(html, /newBoard\(playedLevel\)/);
   assert.match(html, /newBoard\(Math\.max\(unlockedLevel,playedLevel\+1\)\)/);
-  assert.doesNotMatch(html, /Kartu tertutup/);
+  assert.match(html, /Kartu tertutup/);
 });
 
 test('Bank Koin Ingatan Pramuka terpisah dan transaksi bantuan divalidasi secara atomik di database', () => {
@@ -438,7 +440,7 @@ test('Ingatan Pramuka membuka lapisan kartu secara bertahap pada level lanjutan'
   assert.match(html, /function isCardAccessible\(c\)/);
   assert.match(html, /return !cards\.some\(other=>/);
   assert.match(html, /Number\(other\.z\|\|0\)<=z/);
-  assert.match(html, /Semua gambar terlihat/);
+  assert.match(html, /faceDownCount=Math\.min\(maxFaceDown,level\)/);
   assert.match(html, /data\.layer_count/);
   assert.match(migration, /v_layers:=least\(4,1\+floor/);
   assert.match(migration, /'layer',case when v_layers=1 then 0/);
