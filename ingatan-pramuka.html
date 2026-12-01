@@ -92,7 +92,7 @@ function art(symbol,grade='Purwa'){
  const border='#111111';
  return '<span class="tkk-art"><svg viewBox="0 0 100 100" role="img" aria-label="'+m.name+' '+grade+'"><defs><clipPath id="clip-'+symbol+'-'+grade+'">'+clip+'</clipPath></defs><g clip-path="url(#clip-'+symbol+'-'+grade+')"><rect width="100" height="100" fill="'+m.color+'"/>'+m.icon+'</g><path d="'+outline+'" fill="none" stroke="'+border+'" stroke-width="2.5"/></svg></span><span class="tkk-name">'+m.name+'</span><span class="tkk-grade">'+grade.toUpperCase()+'</span>';
 }
-let user=null,level=1,playedLevel=1,unlockedLevel=1,coins=0,inventory={},cards=[],tray=[],used={},running=false,ended=false,startedAt=0,hintIds=[],highlightTimer=null,sessionId=null,totalLayers=1,
+let user=null,level=1,playedLevel=1,unlockedLevel=1,coins=0,inventory={},cards=[],tray=[],used={},running=false,ended=false,startedAt=0,hintIds=[],highlightTimer=null,sessionId=null,totalLayers=1;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function price(code){return HELP.find(h=>h.code===code)?.price||0}
 function shuffleArray(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -117,6 +117,7 @@ function renderHelp(){
  $('shop-items').innerHTML=HELP.map(h=>'<button class="help" data-buy="'+h.code+'" '+(coins<h.price?'disabled':'')+'><span class="text-xl">'+h.icon+'</span><strong>'+h.name+'</strong><span class="text-xs muted">Harga '+h.price+' koin</span></button>').join('');
 }
 function renderBoard(){
+ // Kartu yang sudah cocok disembunyikan; tidak perlu membuat tile placeholder kosong.
  $('board').innerHTML=cards.map(c=>{
   const active=isCardAccessible(c),gone=c.matched||tray.includes(c);
   if(gone)return '';
