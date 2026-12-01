@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RUANG TEGAK · Monitoring Ingatan Pramuka</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.tailwindcss.com"></script>
+<style>body{background:#f7f2e9;color:#29231d}header{background:linear-gradient(115deg,#24150e,#60402a 55%,#2b1b12);color:#fff;border-bottom:6px solid #c62828}.panel{background:#fff;border:1px solid #e9ddc9;border-radius:16px;box-shadow:0 5px 18px #3b26190d}.btn{display:inline-block;background:linear-gradient(115deg,#d99c00,#ffd400 48%,#e3ad00);color:#261b0b;font-weight:800;border-radius:10px;padding:9px 13px}.metric{font-size:1.8rem;font-weight:900;color:#4a301c}.muted{color:#766a5b}</style></head>
+<body class="min-h-screen">
+<header class="px-4 py-4"><div class="max-w-5xl mx-auto flex items-center justify-between gap-3"><div class="flex items-center gap-3"><img src="https://bopxmtxfrlrnywwhywne.supabase.co/storage/v1/object/public/ruang-tegak-brand/brand/logo.png" class="w-12 h-12 object-contain" alt="Logo"><div><p class="text-xs font-black tracking-widest text-amber-200">RUANG TEGAK</p><h1 class="text-xl font-black">MONITORING INGATAN PRAMUKA</h1><p id="scope" class="text-xs text-amber-100">Hasil permainan dan perkembangan peserta didik</p></div></div><a href="monitoring-seluruh-game.html" class="border border-amber-200/50 rounded-lg px-3 py-2 text-xs font-bold">Monitoring Game</a></div></header>
+<main class="max-w-5xl mx-auto p-4 md:p-6 space-y-4">
+<div class="flex items-center justify-between gap-3"><a href="pusat-game.html" class="text-sm font-bold text-amber-900">← Pusat Game</a><button id="refresh" class="btn">↻ Muat Ulang</button></div>
+<section id="loading" class="panel p-5 text-center text-sm">Memeriksa akun dan mengambil hasil permainan...</section>
+<section id="denied" class="hidden panel p-5 text-center"><h2 class="font-black text-lg">Akses tidak tersedia</h2><p id="denied-msg" class="text-sm text-slate-600 mt-2"></p><a href="belajar.html" class="btn mt-4">Kembali</a></section>
+<section id="content" class="hidden space-y-4">
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+<article class="panel p-3"><p class="text-xs muted">Total putaran</p><b id="total" class="metric">0</b></article>
+<article class="panel p-3"><p class="text-xs muted">Menang</p><b id="wins" class="metric text-emerald-700">0</b></article>
+<article class="panel p-3"><p class="text-xs muted">Belum berhasil</p><b id="losses" class="metric text-rose-700">0</b></article>
+<article class="panel p-3"><p class="text-xs muted">Peserta bermain</p><b id="players" class="metric">0</b></article>
+</div>
+<div class="panel p-4 space-y-3"><div class="flex flex-wrap justify-between items-center gap-2"><div><h2 class="font-black text-lg text-amber-950">Hasil Permainan</h2><p class="text-xs muted">Admin Utama melihat seluruh Kwarcab; Pembina hanya melihat peserta di pangkalan binaannya.</p></div><div class="flex flex-wrap gap-2"><input id="search" type="search" placeholder="Cari nama peserta / pangkalan" class="border rounded-lg px-3 py-2 text-sm"><select id="filter" class="border rounded-lg px-3 py-2 text-sm"><option value="all">Semua hasil</option><option value="win">Menang</option><option value="loss">Belum berhasil</option></select></div></div>
+<div id="results" class="space-y-2"><p class="text-sm muted">Menunggu data...</p></div><p id="message" class="text-xs muted" role="status"></p></div>
+</section></main>
+<script>
+const SUPABASE_URL='https://bopxmtxfrlrnywwhywne.supabase.co',KEY='sb_publishable_cVuaKtOM6yrSsQr1MNmzFg_HUv8mxw0';
+const sb=window.supabase?.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage,storageKey:'sb-bopxmtxfrlrnywwhywne-auth-token'}});
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>v?new Date(v).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'Waktu tidak tersedia';
+function deny(m){$('loading').classList.add('hidden');$('denied').classList.remove('hidden');$('denied-msg').textContent=m;}
+let rows=[],people=new Map(),bases=new Map();
+function render(){
+ const term=$('search').value.trim().toLocaleLowerCase('id-ID'),mode=$('filter').value;
+ const shown=rows.filter(r=>(mode==='all'||r.outcome===mode)&&((people.get(r.user_id)||'').toLocaleLowerCase('id-ID').includes(term)||(bases.get(r.user_id)||'').toLocaleLowerCase('id-ID').includes(term)));
+ $('results').innerHTML=shown.length?shown.map(r=>{
+ const win=r.outcome==='win',helps=Array.isArray(r.helps_used)?r.helps_used:[];
+ const helpText=helps.length?helps.map(h=>({shuffle:'Acak kartu',undo:'Urungkan',hint:'Petunjuk pasangan',reveal:'Buka tumpukan'}[h.code]||h.code)+' ×'+Number(h.quantity||0)).join(', '):'Tanpa bantuan';
+ return '<article class="rounded-xl border '+(win?'border-emerald-200 bg-emerald-50/50':'border-amber-200 bg-amber-50/40')+' p-3"><div class="flex flex-wrap justify-between gap-2"><div><span class="text-xs font-black '+(win?'text-emerald-800':'text-amber-900')+'">'+(win?'🏆 MENANG':'🧩 BELUM BERHASIL')+'</span><h3 class="font-black text-amber-950">'+esc(people.get(r.user_id)||'Peserta didik')+'</h3><p class="text-xs muted">'+esc(bases.get(r.user_id)||'Pangkalan tidak tersedia')+'</p></div><div class="text-right"><b>Level '+Number(r.level_no)+'</b><time class="block text-[11px] text-slate-500">'+esc(fmt(r.completed_at))+'</time></div></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 text-sm"><div><span class="block text-xs muted">Hadiah bersih</span><b class="text-emerald-700">+'+Number(r.net_reward||0)+' koin</b></div><div><span class="block text-xs muted">Potongan bantuan</span><b>'+Number(r.help_deduction||0)+' koin</b></div><div><span class="block text-xs muted">Durasi</span><b>'+Math.floor(Number(r.duration_seconds||0)/60)+' mnt '+(Number(r.duration_seconds||0)%60)+' dtk</b></div><div><span class="block text-xs muted">Hadiah dasar</span><b>'+Number(r.base_reward||100)+' koin</b></div></div><p class="text-xs muted mt-2">Bantuan: '+esc(helpText)+'</p></article>';
+ }).join(''):'<p class="text-sm muted">Tidak ada hasil yang sesuai dengan pencarian.</p>';
+}
+async function load(){
+ $('message').textContent='Mengambil data hasil permainan...';
+ const {data:{session},error:se}=await sb.auth.getSession();if(se)throw se;if(!session?.user){deny('Silakan masuk melalui akun RUANG TEGAK.');return;}
+ const {data:u,error:ue}=await sb.from('users').select('role,status_akun').eq('id_user',session.user.id).maybeSingle();if(ue)throw ue;
+ if(!u||u.status_akun!=='aktif'||!['pembina','admin_utama'].includes(u.role)){deny('Halaman ini khusus Pembina dan Admin Utama aktif.');return;}
+ $('scope').textContent=u.role==='admin_utama'?'Admin Utama · Seluruh Kwarcab':'Pembina · Pangkalan binaan';
+ const {data:rr,error:re}=await sb.from('ingatan_pramuka_round_results').select('id,user_id,level_no,outcome,base_reward,help_deduction,net_reward,helps_used,duration_seconds,completed_at').order('completed_at',{ascending:false}).limit(500);if(re)throw re;
+ rows=rr||[];const ids=[...new Set(rows.map(r=>r.user_id))];people=new Map();bases=new Map();
+ if(ids.length){
+  const {data:profiles,error:pe}=await sb.from('profil_peserta_didik').select('id_user,nama_lengkap,id_pangkalan').in('id_user',ids);if(pe)throw pe;
+  const p=profiles||[];p.forEach(x=>people.set(x.id_user,x.nama_lengkap));
+  const baseIds=[...new Set(p.map(x=>x.id_pangkalan).filter(x=>x!==null))];
+  if(baseIds.length){const {data:bb,error:be}=await sb.from('pangkalan').select('id_pangkalan,nama_pangkalan').in('id_pangkalan',baseIds);if(be)throw be;const bm=new Map((bb||[]).map(x=>[String(x.id_pangkalan),x.nama_pangkalan]));p.forEach(x=>bases.set(x.id_user,bm.get(String(x.id_pangkalan))||'Pangkalan'));}
+ }
+ const wins=rows.filter(r=>r.outcome==='win').length;$('total').textContent=rows.length.toLocaleString('id-ID');$('wins').textContent=wins.toLocaleString('id-ID');$('losses').textContent=(rows.length-wins).toLocaleString('id-ID');$('players').textContent=ids.length.toLocaleString('id-ID');
+ $('loading').classList.add('hidden');$('content').classList.remove('hidden');render();$('message').textContent=rows.length===500?'Menampilkan maksimal 500 hasil terbaru.':'Data hasil permainan berhasil dimuat.';
+}
+async function boot(){try{if(!sb)throw new Error('Pustaka Supabase belum termuat. Periksa koneksi internet.');await load();}catch(e){deny('Gagal memuat monitoring: '+(e.message||String(e)));}}
+$('refresh').onclick=()=>{$('loading').classList.remove('hidden');$('content').classList.add('hidden');boot();};$('search').oninput=render;$('filter').onchange=render;boot();
+</script><script src="./assets/ruang-tegak-share.js?v=1" defer></script>
+</body></html>
