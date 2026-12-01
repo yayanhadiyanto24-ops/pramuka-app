@@ -408,7 +408,7 @@ test('Ingatan Pramuka ditautkan dari Pusat Game dan masuk cache aplikasi', () =>
   const hub = read('pusat-game.html');
   const sw = read('sw.js');
   assert.match(hub, /href="ingatan-pramuka\.html">Mainkan Ingatan Pramuka/);
-  assert.match(sw, /ruang-tegak-shell-v\\d+/);
+  assert.match(sw, /ruang-tegak-shell-v\d+/);
   assert.match(sw, /\.\/ingatan-pramuka\.html/);
 });
 
