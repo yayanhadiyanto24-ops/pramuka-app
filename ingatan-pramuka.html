@@ -77,10 +77,20 @@ const TKK_META={
 const GRADE_SHAPE={Purwa:'<circle cx="50" cy="50" r="43"/>',Madya:'<rect x="7" y="7" width="86" height="86" rx="5"/>',Utama:'<polygon points="50,5 94,38 77,93 23,93 6,38"/>'};
 function jabatanArt(style='metal'){
  const cloth=style==='cloth';
- const gear='<path d="M46 5h8v9h-8zM46 86h8v9h-8zM5 46h9v8H5zM86 46h9v8h-9zM17 17l7-7 7 7-7 7zM69 76l7-7 7 7-7 7zM76 17l7-7 7 7-7 7zM17 76l7-7 7 7-7 7zM27 7h7v9h-7zM66 84h7v9h-7z" fill="#e9b72f"/><circle cx="50" cy="50" r="38" fill="#d9a72b" stroke="#f7d978" stroke-width="2"/><circle cx="50" cy="50" r="31" fill="#142c55" stroke="#e9b72f" stroke-width="2"/><path d="M50 24 56 42 75 42 60 53 66 72 50 61 34 72 40 53 25 42 44 42Z" fill="#f6d45e" stroke="#a97817" stroke-width="1"/><path d="M47 78Q28 66 31 48Q43 54 47 67Q42 51 47 43Q55 53 53 67Q59 54 70 48Q72 66 53 78Z" fill="#e9b72f" stroke="#f7d978" stroke-width="1.5"/>';
- const shape=cloth?'<path d="M50 3 97 50 50 97 3 50Z" fill="#142c55" stroke="#d6a52d" stroke-width="4"/>':'<circle cx="50" cy="50" r="47" fill="#142c55" stroke="#d6a52d" stroke-width="4"/>';
- const border=cloth?'<path d="M50 8 92 50 50 92 8 50Z" fill="none" stroke="#f3d56a" stroke-width="1.5" stroke-dasharray="2 2"/>':'<circle cx="50" cy="50" r="42" fill="none" stroke="#f3d56a" stroke-width="1.5"/>';
- return '<span class="tkk-art"><svg viewBox="0 0 100 100" role="img" aria-label="Tanda Jabatan Dewan Ambalan"><defs><clipPath id="jabatan-clip-'+(cloth?'kain':'logam')+'">'+(cloth?'<path d="M50 5 95 50 50 95 5 50Z"/>':'<circle cx="50" cy="50" r="45"/>')+'</clipPath></defs>'+shape+border+'<g clip-path="url(#jabatan-clip-'+(cloth?'kain':'logam')+')">'+gear+'</g></svg></span><span class="tkk-name">TANDA JABATAN</span><span class="tkk-grade">DEWAN AMBALAN</span>';
+ // Roda gigi 10 gigi: empat titik sudut untuk setiap gigi, bukan roda kemudi.
+ const gearPoints=[];
+ for(let i=0;i<10;i++){
+  const a=-Math.PI/2+i*Math.PI/5;
+  [[31,a-Math.PI/25],[35,a-Math.PI/25],[35,a+Math.PI/25],[31,a+Math.PI/25]].forEach(([r,t])=>gearPoints.push((50+r*Math.cos(t)).toFixed(2)+','+(50+r*Math.sin(t)).toFixed(2)));
+ }
+ const gearPath=gearPoints.join(' ');
+ const outer=cloth
+  ?'<path d="M50 2 98 50 50 98 2 50Z" fill="#142c55" stroke="#d6a52d" stroke-width="2"/>'
+  :'<circle cx="50" cy="50" r="47" fill="#d6a52d" stroke="#a97817" stroke-width="1.5"/><circle cx="50" cy="50" r="44" fill="#142c55" stroke="#f3d56a" stroke-width="1"/>';
+ const star='<path d="M50 43.5 51.9 48 56.8 48.2 53 51.2 54.3 56 50 53.3 45.7 56 47 51.2 43.2 48.2 48.1 48Z" fill="#f4d45e" stroke="#b88720" stroke-width=".45"/>';
+ const shoots='<g fill="none" stroke="#e9b72f" stroke-linecap="round" stroke-linejoin="round"><path d="M49 79C43 70 39 62 39 53M51 79C57 70 61 62 61 53" stroke-width="2.1"/><path d="M40 64Q31 57 29 49Q38 51 42 59M42 57Q33 48 35 41Q43 46 44 54M60 64Q69 57 71 49Q62 51 58 59M58 57Q67 48 65 41Q57 46 56 54" stroke-width="1.8"/><path d="M39 53Q45 48 49 47M61 53Q55 48 51 47" stroke-width="1.4"/></g>';
+ const clothBorder=cloth?'<path d="M50 7 93 50 50 93 7 50Z" fill="none" stroke="#f3d56a" stroke-width="1"/>':'';
+ return '<span class="tkk-art"><svg viewBox="0 0 100 100" role="img" aria-label="Tanda Pengurus Dewan Ambalan"><defs><clipPath id="jabatan-clip-'+(cloth?'kain':'logam')+'">'+(cloth?'<path d="M50 3 97 50 50 97 3 50Z"/>':'<circle cx="50" cy="50" r="44"/>')+'</clipPath></defs>'+outer+clothBorder+'<g clip-path="url(#jabatan-clip-'+(cloth?'kain':'logam')+')"><circle cx="50" cy="50" r="44" fill="#142c55"/><polygon points="'+gearPath+'" fill="#e9b72f" stroke="#f7d978" stroke-width=".8"/><circle cx="50" cy="50" r="29" fill="#142c55" stroke="#c89522" stroke-width=".8"/>'+shoots+star+'</g></svg></span><span class="tkk-name">TANDA JABATAN</span><span class="tkk-grade">DEWAN AMBALAN</span>';
 }
 function cardArt(c){return c.badgeStyle?jabatanArt(c.badgeStyle):art(c.symbol, c.grade)}
 function pairKey(c){return String(c.symbol)+'|'+String(c.grade||'Purwa')}
