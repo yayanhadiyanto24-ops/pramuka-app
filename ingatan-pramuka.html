@@ -77,7 +77,8 @@ const TKK_META={
 const GRADE_SHAPE={Purwa:'<circle cx="50" cy="50" r="43"/>',Madya:'<rect x="7" y="7" width="86" height="86" rx="5"/>',Utama:'<polygon points="50,5 94,38 77,93 23,93 6,38"/>'};
 function pairKey(c){return String(c.symbol)+'|'+String(c.grade||'Purwa')}
 function art(symbol,grade='Purwa'){
- const m=TKK_META[symbol]||{name:'KECAKAPAN PRAMUKA',color:'#159447',icon:'<path d="M50 18 80 78H20z" fill="#f4d04f" stroke="#241b13" stroke-width="5"/>'};
+ const key=symbol==='PELOPOR'?'TONGKAT':symbol; // Satu ilustrasi Penabung untuk semua pemetaan lama.
+ const m=TKK_META[key]||{name:'KECAKAPAN PRAMUKA',color:'#159447',icon:'<path d="M50 18 80 78H20z" fill="#f4d04f" stroke="#241b13" stroke-width="5"/>'};
  const clip=GRADE_SHAPE[grade]||GRADE_SHAPE.Purwa;
  const outline=grade==='Purwa'?'M50 7a43 43 0 1 0 0 86a43 43 0 1 0 0-86':grade==='Madya'?'M7 7h86v86H7z':'M50 5 94 38 77 93 23 93 6 38z';
  const border='#111111';
