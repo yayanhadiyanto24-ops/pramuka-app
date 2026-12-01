@@ -81,7 +81,7 @@ function art(symbol,grade='Purwa'){
  const clip=GRADE_SHAPE[grade]||GRADE_SHAPE.Purwa;
  const outline=grade==='Purwa'?'M50 7a43 43 0 1 0 0 86a43 43 0 1 0 0-86':grade==='Madya'?'M7 7h86v86H7z':'M50 5 94 38 77 93 23 93 6 38z';
  const border='#111111';
- return '<span class="tkk-art"><svg viewBox="0 0 100 100" role="img" aria-label="'+m.name+' '+grade+'"><defs><clipPath id="clip-'+symbol+'-'+grade+'">'+clip+'</clipPath></defs><g clip-path="url(#clip-'+symbol+'-'+grade+')"><rect width="100" height="100" fill="'+m.color+'"/>'+m.icon+'</g><path d="'+outline+'" fill="none" stroke="'+border+'" stroke-width="5"/></svg></span><span class="tkk-name">'+m.name+'</span><span class="tkk-grade">'+grade.toUpperCase()+'</span>';
+ return '<span class="tkk-art"><svg viewBox="0 0 100 100" role="img" aria-label="'+m.name+' '+grade+'"><defs><clipPath id="clip-'+symbol+'-'+grade+'">'+clip+'</clipPath></defs><g clip-path="url(#clip-'+symbol+'-'+grade+')"><rect width="100" height="100" fill="'+m.color+'"/>'+m.icon+'</g><path d="'+outline+'" fill="none" stroke="'+border+'" stroke-width="2.5"/></svg></span><span class="tkk-name">'+m.name+'</span><span class="tkk-grade">'+grade.toUpperCase()+'</span>';
 }
 let user=null,level=1,playedLevel=1,unlockedLevel=1,coins=0,inventory={},cards=[],tray=[],used={},running=false,ended=false,startedAt=0,hintIds=[],highlightTimer=null,sessionId=null,totalLayers=1;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
