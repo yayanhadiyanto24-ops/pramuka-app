@@ -75,6 +75,14 @@ const TKK_META={
  P3K:{name:'PPPK',color:'#287fc0',icon:'<path d="M40 18h20v22h22v20H60v22H40V60H18V40h22z" fill="#fff" stroke="#241b13" stroke-width="4"/>'}
 };
 const GRADE_SHAPE={Purwa:'<circle cx="50" cy="50" r="43"/>',Madya:'<rect x="7" y="7" width="86" height="86" rx="5"/>',Utama:'<polygon points="50,5 94,38 77,93 23,93 6,38"/>'};
+function jabatanArt(style='metal'){
+ const cloth=style==='cloth';
+ const gear='<path d="M46 5h8v9h-8zM46 86h8v9h-8zM5 46h9v8H5zM86 46h9v8h-9zM17 17l7-7 7 7-7 7zM69 76l7-7 7 7-7 7zM76 17l7-7 7 7-7 7zM17 76l7-7 7 7-7 7zM27 7h7v9h-7zM66 84h7v9h-7z" fill="#e9b72f"/><circle cx="50" cy="50" r="38" fill="#d9a72b" stroke="#f7d978" stroke-width="2"/><circle cx="50" cy="50" r="31" fill="#142c55" stroke="#e9b72f" stroke-width="2"/><path d="M50 24 56 42 75 42 60 53 66 72 50 61 34 72 40 53 25 42 44 42Z" fill="#f6d45e" stroke="#a97817" stroke-width="1"/><path d="M47 78Q28 66 31 48Q43 54 47 67Q42 51 47 43Q55 53 53 67Q59 54 70 48Q72 66 53 78Z" fill="#e9b72f" stroke="#f7d978" stroke-width="1.5"/>';
+ const shape=cloth?'<path d="M50 3 97 50 50 97 3 50Z" fill="#142c55" stroke="#d6a52d" stroke-width="4"/>':'<circle cx="50" cy="50" r="47" fill="#142c55" stroke="#d6a52d" stroke-width="4"/>';
+ const border=cloth?'<path d="M50 8 92 50 50 92 8 50Z" fill="none" stroke="#f3d56a" stroke-width="1.5" stroke-dasharray="2 2"/>':'<circle cx="50" cy="50" r="42" fill="none" stroke="#f3d56a" stroke-width="1.5"/>';
+ return '<span class="tkk-art"><svg viewBox="0 0 100 100" role="img" aria-label="Tanda Jabatan Dewan Ambalan"><defs><clipPath id="jabatan-clip-'+(cloth?'kain':'logam')+'">'+(cloth?'<path d="M50 5 95 50 50 95 5 50Z"/>':'<circle cx="50" cy="50" r="45"/>')+'</clipPath></defs>'+shape+border+'<g clip-path="url(#jabatan-clip-'+(cloth?'kain':'logam')+')">'+gear+'</g></svg></span><span class="tkk-name">TANDA JABATAN</span><span class="tkk-grade">DEWAN AMBALAN</span>';
+}
+function cardArt(c){return c.badgeStyle?jabatanArt(c.badgeStyle):art(c.symbol, c.grade)}
 function pairKey(c){return String(c.symbol)+'|'+String(c.grade||'Purwa')}
 function art(symbol,grade='Purwa'){
  const key=symbol==='PELOPOR'?'TONGKAT':symbol; // Satu ilustrasi Penabung untuk semua pemetaan lama.
@@ -113,9 +121,9 @@ function renderBoard(){
   const active=isCardAccessible(c),gone=c.matched||tray.includes(c);
   if(gone)return '';
   const x=Math.max(0,Math.min(77,Number(c.x||0))),y=Math.max(0,Math.min(75,Number(c.y||0)));
-  return '<button class="tile face-up '+(!active?'blocked':'')+(c.hinted?' hinted':'')+'" data-card="'+c.id+'" style="left:'+x+'%;top:'+y+'%;z-index:'+Math.max(1,Number(c.z||1))+'" '+(!running||ended||!active||c.open?'disabled':'')+' aria-label="'+esc(TKK_META[c.symbol]?.name||c.symbol)+' · '+c.grade+'">'+art(c.symbol,c.grade)+'</button>';
+  return '<button class="tile face-up '+(!active?'blocked':'')+(c.hinted?' hinted':'')+'" data-card="'+c.id+'" style="left:'+x+'%;top:'+y+'%;z-index:'+Math.max(1,Number(c.z||1))+'" '+(!running||ended||!active||c.open?'disabled':'')+' aria-label="'+esc(TKK_META[c.symbol]?.name||c.symbol)+' · '+c.grade+'">'+cardArt(c)+'</button>';
  }).join('');
- $('tray').innerHTML=Array.from({length:5},(_,i)=>{const c=tray[i];return '<div class="tray-slot">'+(c?art(c.symbol,c.grade):'')+'</div>'}).join('');
+ $('tray').innerHTML=Array.from({length:5},(_,i)=>{const c=tray[i];return '<div class="tray-slot">'+(c?cardArt(c):'')+'</div>'}).join('');
  $('board-info').textContent=cards.length/2+' pasangan · '+totalLayers+' tingkat tumpukan. Semua gambar terlihat; kartu yang tidak tertutup kartu lain langsung dapat dipilih.';
  renderStats();renderHelp();
 }
@@ -124,6 +132,14 @@ async function newBoard(targetLevel=unlockedLevel){
  $('start').disabled=true;$('retry').disabled=true;$('next-level').disabled=true;$('board-info').textContent='Menyiapkan papan permainan…';
  try{const {data,error}=await sb.rpc('ingatan_pramuka_start_round',{p_level:level});if(error)throw error;
  sessionId=data.session_id;totalLayers=Number(data.layer_count||1);const gradeBySymbol=new Map();(data.board||[]).forEach(c=>{if(!gradeBySymbol.has(c.symbol)){const grades=['Purwa','Madya','Utama'];gradeBySymbol.set(c.symbol,grades[Math.floor(Math.random()*grades.length)]);}});cards=(data.board||[]).map(c=>({...c,grade:gradeBySymbol.get(c.symbol),layer:Number(c.layer||0),x:Number(c.x||0),y:Number(c.y||0),z:Number(c.z||0),matched:false,open:false,faceUp:true,faceDown:false,revealed:false,hinted:false}));
+ // Sesekali satu pasangan kartu menampilkan tanda jabatan Dewan Ambalan.
+ // Kunci pasangan dari server tetap utuh; hanya ilustrasi visual yang diganti.
+ const pairKeys=[...new Set(cards.map(c=>pairKey(c)))];
+ if(pairKeys.length && Math.random()<0.35){
+  const chosen=pairKeys[Math.floor(Math.random()*pairKeys.length)];
+  const style=Math.random()<0.5?'metal':'cloth';
+  cards.forEach(c=>{if(pairKey(c)===chosen)c.badgeStyle=style;});
+ }
  if(cards.length<8||cards.length%2!==0)throw new Error('Susunan kartu dari server tidak valid.');
  tray=[];used={};hintIds=[];running=true;ended=false;startedAt=Date.now();$('result').classList.add('hidden');$('start').classList.add('hidden');$('retry').classList.add('hidden');$('next-level').classList.add('hidden');$('board-info').textContent=cards.length/2+' pasangan TKK. Cocokkan gambar beserta tingkatnya.';renderBoard();
  }catch(e){$('board-info').textContent='Tidak dapat memulai putaran: '+(e.message||'koneksi bermasalah');$('start').classList.remove('hidden');$('retry').classList.remove('hidden');}
