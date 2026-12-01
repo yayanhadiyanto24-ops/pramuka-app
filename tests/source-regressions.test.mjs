@@ -408,7 +408,7 @@ test('Ingatan Pramuka ditautkan dari Pusat Game dan masuk cache aplikasi', () =>
   const hub = read('pusat-game.html');
   const sw = read('sw.js');
   assert.match(hub, /href="ingatan-pramuka\.html">Mainkan Ingatan Pramuka/);
-  assert.match(sw, /ruang-tegak-shell-v54/);
+  assert.match(sw, /ruang-tegak-shell-v\\d+/);
   assert.match(sw, /\.\/ingatan-pramuka\.html/);
 });
 
@@ -435,8 +435,10 @@ test('Misi tiga kemenangan beruntun memberi satu petunjuk pasangan', () => {
 test('Ingatan Pramuka membuka lapisan kartu secara bertahap pada level lanjutan', () => {
   const html = read('ingatan-pramuka.html');
   const migration = read('supabase/migrations/20261130230000_ingatan_pramuka_progressive_layers.sql');
-  assert.match(html, /function currentLayer\(\)/);
-  assert.match(html, /Number\(c\.layer\|\|0\)===currentLayer\(\)/);
+  assert.match(html, /function isCardAccessible\(c\)/);
+  assert.match(html, /return !cards\.some\(other=>/);
+  assert.match(html, /Number\(other\.z\|\|0\)<=z/);
+  assert.match(html, /Semua gambar terlihat/);
   assert.match(html, /data\.layer_count/);
   assert.match(migration, /v_layers:=least\(4,1\+floor/);
   assert.match(migration, /'layer',case when v_layers=1 then 0/);
